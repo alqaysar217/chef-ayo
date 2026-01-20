@@ -1,37 +1,13 @@
 'use client';
 
-import { analyzeSpendingHabits } from '@/ai/flows/spending-habits-analysis';
 import { useAppStore } from '@/lib/store';
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
-import { AlertCircle, Lightbulb } from 'lucide-react';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { PackageOpen } from 'lucide-react';
 
 export default function InsightsPage() {
   const { expenses } = useAppStore();
-  const [insights, setInsights] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (expenses.length > 0) {
-      const fetchInsights = async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-          const spendingData = JSON.stringify(expenses.map(({ category, amount }) => ({ category, amount })));
-          const result = await analyzeSpendingHabits({ spendingData });
-          setInsights(result.insights);
-        } catch (e) {
-          console.error("Failed to fetch insights", e);
-          setError("لا يمكن تحليل عادات الإنفاق في الوقت الحالي.");
-        } finally {
-          setIsLoading(false);
-        }
-      };
-      fetchInsights();
-    }
-  }, [expenses]);
   
   const chartData = useMemo(() => {
     const categoryTotals = expenses.reduce((acc, expense) => {
@@ -47,12 +23,12 @@ export default function InsightsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <header>
+      <header className="animate-fade-in-up">
         <h1 className="text-3xl font-bold text-foreground">إحصائيات إنفاقك</h1>
         <p className="text-muted-foreground">اكتشف الأنماط في عادات الإنفاق لديك.</p>
       </header>
 
-      <Card>
+      <Card className="shadow-lg animate-fade-in-up" style={{animationDelay: '0.1s'}}>
         <CardHeader>
           <CardTitle>أعلى فئات الإنفاق</CardTitle>
           <CardDescription>هنا تذهب معظم أموالك.</CardDescription>
@@ -60,62 +36,47 @@ export default function InsightsPage() {
         <CardContent>
           {expenses.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData} layout="vertical">
+              <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 0, left: 10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis
                   type="number"
-                  stroke="#888888"
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(value) => `${value} ر.ي`}
+                  tickFormatter={(value) => `${Number(value).toLocaleString()}`}
                 />
                 <YAxis
                   type="category"
                   dataKey="name"
-                  stroke="#888888"
+                  stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
                   width={80}
+                  dx={-5}
                 />
-                <Tooltip cursor={{fill: 'hsl(var(--muted))'}} contentStyle={{backgroundColor: 'hsl(var(--background))'}} formatter={(value) => `${value} ر.ي`} />
-                <Bar dataKey="total" fill="var(--color-chart-1)" radius={[0, 4, 4, 0]} />
+                <Tooltip 
+                    cursor={{fill: 'hsl(var(--accent))'}} 
+                    contentStyle={{
+                        backgroundColor: 'hsl(var(--background))', 
+                        borderRadius: 'var(--radius)',
+                        border: '1px solid hsl(var(--border))'
+                    }} 
+                    formatter={(value) => `${Number(value).toLocaleString()} ر.ي`} 
+                    labelStyle={{fontWeight: 'bold'}}
+                />
+                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[0, 8, 8, 0]} barSize={20} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-center text-muted-foreground py-10">لا توجد بيانات كافية لعرض الرسم البياني. ابدأ بإضافة المصاريف!</p>
+            <div className="text-center text-muted-foreground py-16 flex flex-col items-center gap-4">
+              <PackageOpen className="w-16 h-16 text-muted-foreground/50"/>
+              <p>لا توجد بيانات كافية لعرض الرسم البياني. <br/> ابدأ بإضافة المصاريف!</p>
+            </div>
           )}
         </CardContent>
       </Card>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lightbulb className="w-6 h-6 text-primary"/>
-            إحصاءات ذكية
-          </CardTitle>
-          <CardDescription>نصائح مخصصة من بيانات الإنفاق الخاصة بك.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <p>جاري تحليل إنفاقك...</p>
-          ) : error ? (
-            <div className="text-destructive flex items-center gap-2"><AlertCircle /> {error}</div>
-          ) : insights.length > 0 ? (
-            <ul className="space-y-3">
-              {insights.map((insight, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <span className="text-primary mt-1">✓</span>
-                  <p>{insight}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-center text-muted-foreground py-10">أضف المزيد من المصاريف للحصول على إحصاءات ذكية.</p>
-          )}
-        </CardContent>
-      </Card>
-
     </div>
   );
 }

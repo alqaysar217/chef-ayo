@@ -4,58 +4,79 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { useAppStore } from '@/lib/store';
-import { generatePersonalizedChallenge } from '@/ai/flows/personalized-savings-challenge';
 import type { WeeklyChallenge } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Award, RefreshCw } from 'lucide-react';
+import { Award, RefreshCw, Target } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+
+const staticChallenges: Omit<WeeklyChallenge, 'id' | 'isCompleted' | 'progress'>[] = [
+    {
+        challenge: 'أنفق أقل من 7500 ر.ي على القهوة هذا الأسبوع',
+        rewardPoints: 30,
+        estimatedSavings: 2500,
+        category: 'قهوة',
+        target: 7500,
+    },
+    {
+        challenge: 'حافظ على مصاريف الأكل تحت 25000 ر.ي',
+        rewardPoints: 50,
+        estimatedSavings: 5000,
+        category: 'أكل',
+        target: 25000,
+    },
+     {
+        challenge: 'أنفق أقل من 10000 ر.ي على المواصلات',
+        rewardPoints: 20,
+        estimatedSavings: 2000,
+        category: 'مواصلات',
+        target: 10000,
+    },
+];
+
 
 export default function ChallengesPage() {
-  const { profile, expenses, challenge, setChallenge } = useAppStore();
-  const [isLoading, setIsLoading] = useState(false);
+  const { expenses, challenge, setChallenge, updateChallengeProgress, completeChallenge } = useAppStore();
+  const [isLoading, setIsLoading] = useState(!challenge);
+  const { toast } = useToast();
 
-  const fetchChallenge = async () => {
+  const fetchChallenge = () => {
     setIsLoading(true);
-    try {
-      const spendingData = JSON.stringify(expenses.slice(-20)); // Last 20 expenses
-      const result = await generatePersonalizedChallenge({
-        spendingData,
-        userLevel: profile.level,
-        streakDays: profile.streak,
-        totalSavedAmount: profile.totalSaved,
-      });
-
-      const newChallenge: WeeklyChallenge = {
+    // get random challenge
+    const randomChallenge = staticChallenges[Math.floor(Math.random() * staticChallenges.length)];
+    const newChallenge: WeeklyChallenge = {
         id: new Date().toISOString(),
-        ...result,
+        ...randomChallenge,
         isCompleted: false,
         progress: 0,
-      };
-      setChallenge(newChallenge);
-    } catch (error) {
-      console.error("Failed to generate challenge", error);
-      // set a default challenge as fallback
-      setChallenge({
-        id: 'fallback-1',
-        challenge: 'أنفق أقل من 25000 ر.ي على الطعام هذا الأسبوع.',
-        rewardPoints: 20,
-        estimatedSavings: 5000,
-        insight: 'تقليل مصاريف الطعام طريقة ممتازة للتوفير.',
-        isCompleted: false,
-        progress: 0,
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    };
+    // set timeout to simulate loading
+    setTimeout(() => {
+        setChallenge(newChallenge);
+        updateChallengeProgress();
+        setIsLoading(false);
+    }, 1000);
   };
+
+  const handleCompleteChallenge = () => {
+    if (challenge && !challenge.isCompleted) {
+        completeChallenge();
+        toast({
+            title: '🎉 تهانينا!',
+            description: `لقد أكملت التحدي ووفرت ما يقدر بـ ${challenge.estimatedSavings} ر.ي!`,
+        })
+    }
+}
 
   useEffect(() => {
     if (!challenge) {
       fetchChallenge();
+    } else {
+      updateChallengeProgress();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [challenge]);
+  }, [expenses, challenge?.id]);
 
   if (isLoading) {
     return (
@@ -64,7 +85,7 @@ export default function ChallengesPage() {
           <h1 className="text-3xl font-bold text-foreground">تحديك الأسبوعي</h1>
           <p className="text-muted-foreground">يتم إعداد تحدٍ جديد لك...</p>
         </header>
-        <Card>
+        <Card className="animate-pulse">
           <CardHeader>
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
@@ -88,26 +109,25 @@ export default function ChallengesPage() {
           <h1 className="text-3xl font-bold text-foreground">تحديك الأسبوعي</h1>
           <p className="text-muted-foreground">أكمله لتربح مكافآت وتوفر أكثر!</p>
         </div>
-        <Button variant="ghost" size="icon" onClick={fetchChallenge}>
-          <RefreshCw className="h-5 w-5" />
+        <Button variant="ghost" size="icon" onClick={fetchChallenge} disabled={isLoading}>
+          <RefreshCw className={`h-5 w-5 ${isLoading ? 'animate-spin' : ''}`} />
         </Button>
       </header>
       
       {challenge ? (
-        <Card className="bg-gradient-to-br from-accent/20 to-background shadow-lg transition-all duration-500 animate-fade-in-up">
+        <Card className="bg-gradient-to-br from-card to-background shadow-lg animate-fade-in-up">
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle className="text-2xl font-bold">{challenge.challenge}</CardTitle>
-              {challenge.isCompleted && <Badge variant="default" className="bg-primary"><Award className="mr-2 h-4 w-4" />مكتمل</Badge>}
+              <CardTitle className="text-2xl font-bold flex items-center gap-2"><Target className="text-primary"/>{challenge.challenge}</CardTitle>
+              {challenge.isCompleted && <Badge variant="default" className="bg-green-500 text-white"><Award className="mr-2 h-4 w-4" />مكتمل</Badge>}
             </div>
-            <CardDescription>{challenge.insight}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <Progress value={challenge.progress} className="h-3" />
-              <p className="text-sm text-muted-foreground text-center mt-2">{challenge.progress}% مكتمل</p>
+              <p className="text-sm text-muted-foreground text-center mt-2">{challenge.progress.toFixed(0)}% مكتمل</p>
             </div>
-            <div className="flex justify-around text-center">
+            <div className="flex justify-around text-center pt-4">
               <div>
                 <p className="text-2xl font-bold">{challenge.estimatedSavings} ر.ي</p>
                 <p className="text-sm text-muted-foreground">توفير تقديري</p>
@@ -119,13 +139,13 @@ export default function ChallengesPage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button disabled={challenge.isCompleted} className="w-full">
+            <Button onClick={handleCompleteChallenge} disabled={challenge.isCompleted || challenge.progress < 100} className="w-full h-12 text-lg">
               {challenge.isCompleted ? 'اكتمل التحدي!' : 'تحديد كمكتمل'}
             </Button>
           </CardFooter>
         </Card>
       ) : (
-        <div className="text-center py-10">
+        <div className="text-center py-10 animate-fade-in-up">
           <p>لا يوجد تحدي نشط. لنقم بإنشاء واحد!</p>
           <Button onClick={fetchChallenge} className="mt-4">إنشاء تحدي</Button>
         </div>

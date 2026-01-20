@@ -26,7 +26,8 @@ export interface WeeklyChallenge {
   challenge: string;
   rewardPoints: number;
   estimatedSavings: number;
-  insight: string;
   isCompleted: boolean;
   progress: number;
+  category?: ExpenseCategory;
+  target?: number; 
 }

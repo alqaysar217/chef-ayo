@@ -6,10 +6,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFo
 import { CATEGORIES } from '@/lib/constants';
 import { useAppStore } from '@/lib/store';
 import type { ExpenseCategory } from '@/lib/types';
-import { categorizeExpense } from '@/ai/flows/categorize-expense';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Save } from 'lucide-react';
 
 const predefinedAmounts = [500, 1000, 2000, 5000];
 
@@ -19,7 +19,6 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const addExpense = useAppStore((state) => state.addExpense);
-  const expenses = useAppStore((state) => state.expenses);
   const { toast } = useToast();
 
   const handleSave = async () => {
@@ -29,33 +28,22 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
       return;
     }
 
-    if (!selectedCategory && !description) {
-      toast({ title: 'الفئة مطلوبة', description: 'الرجاء اختيار فئة أو إضافة وصف.', variant: 'destructive' });
+    if (!selectedCategory) {
+      toast({ title: 'الفئة مطلوبة', description: 'الرجاء اختيار فئة للمصروف.', variant: 'destructive' });
       return;
     }
     
     setIsSubmitting(true);
     
-    let finalCategory = selectedCategory;
-
-    if (!finalCategory && description) {
-      try {
-        const pastHistory = expenses.slice(-10).map(e => `${e.description || e.category}: ${e.amount} ر.ي`).join(', ');
-        const result = await categorizeExpense({ description, amount: numericAmount, pastHistory });
-        finalCategory = result.category as ExpenseCategory;
-      } catch (error) {
-        console.error("AI categorization failed:", error);
-        finalCategory = 'أخرى'; // Fallback category
-      }
-    }
+    addExpense({ amount: numericAmount, category: selectedCategory, description });
+    toast({ title: 'تمت إضافة المصروف!', description: `تمت إضافة ${numericAmount} ر.ي إلى ${selectedCategory}.` });
     
-    if (finalCategory) {
-      addExpense({ amount: numericAmount, category: finalCategory, description });
-      toast({ title: 'تمت إضافة المصروف!', description: `تمت إضافة ${numericAmount} ر.ي إلى ${finalCategory}.` });
-      resetForm();
-      onOpenChange(false);
-    }
-    setIsSubmitting(false);
+    // Short delay to allow user to see feedback, then close.
+    setTimeout(() => {
+        resetForm();
+        onOpenChange(false);
+        setIsSubmitting(false);
+    }, 300);
   };
   
   const resetForm = () => {
@@ -69,7 +57,7 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
       onOpenChange(isOpen);
       if (!isOpen) resetForm();
     }}>
-      <SheetContent>
+      <SheetContent side="bottom" className="rounded-t-lg">
         <SheetHeader>
           <SheetTitle>صرفت فلوس</SheetTitle>
           <SheetDescription>أضف مصروفاً جديداً بسرعة. لا حاجة للوحة المفاتيح للأساسيات.</SheetDescription>
@@ -83,12 +71,12 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
               placeholder="0 ر.ي" 
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="text-2xl h-14 font-bold text-center"
+              className="text-3xl h-16 font-bold text-center"
             />
             <div className="grid grid-cols-4 gap-2">
               {predefinedAmounts.map((val) => (
-                <Button key={val} variant="outline" onClick={() => setAmount(String(val))}>
-                  {val} ر.ي
+                <Button key={val} variant="outline" size="lg" className="h-12" onClick={() => setAmount(String(val))}>
+                  {val.toLocaleString()}
                 </Button>
               ))}
             </div>
@@ -97,17 +85,16 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
           {/* Category */}
           <div className="space-y-2">
             <label className="text-sm font-medium">الفئة</label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-5 gap-2">
               {CATEGORIES.map(({ name, icon: Icon }) => (
                 <Button 
                   key={name} 
                   variant="outline" 
-                  size="icon" 
-                  className={cn("h-16 w-full flex-col gap-1", selectedCategory === name && "bg-accent text-accent-foreground ring-2 ring-primary")}
+                  className={cn("h-20 w-full flex-col gap-1 text-xs", selectedCategory === name && "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2")}
                   onClick={() => setSelectedCategory(name)}
                 >
                   <Icon className="w-6 h-6" />
-                  <span className="text-xs">{name}</span>
+                  <span>{name}</span>
                 </Button>
               ))}
             </div>
@@ -121,15 +108,15 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-             <p className="text-xs text-muted-foreground">إذا لم تختر فئة، سنستخدم الذكاء الاصطناعي لتصنيف هذا المصروف لك.</p>
           </div>
         </div>
         <SheetFooter>
           <Button 
-            className="w-full h-12 text-lg" 
+            className="w-full h-14 text-lg" 
             onClick={handleSave} 
             disabled={isSubmitting}
           >
+            <Save className="mr-2"/>
             {isSubmitting ? 'جاري الحفظ...' : 'حفظ المصروف'}
           </Button>
         </SheetFooter>

@@ -5,26 +5,23 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { Wallet, BarChart2, Target, MoveRight } from 'lucide-react';
 
 const onboardingSlides = [
   {
-    image: "/onboarding-1.svg",
+    icon: Wallet,
     title: "افهم أين تذهب أموالك",
     description: "احصل على صورة واضحة لمصاريفك بدون أي مجهود.",
-    imageHint: "data analysis graph"
   },
   {
-    image: "/onboarding-2.svg",
+    icon: BarChart2,
     title: "ابنِ عادات مالية أفضل",
     description: "تحدياتنا الذكية تساعدك على تطوير عادات مالية إيجابية، خطوة بخطوة.",
-    imageHint: "growing plant money"
   },
   {
-    image: "/onboarding-3.svg",
+    icon: Target,
     title: "وفّر بدون أن تشعر",
     description: "حقق أهدافك بسهولة مع نصائح مخصصة ومدرب مالي في جيبك.",
-    imageHint: "piggy bank rocket"
   }
 ];
 
@@ -46,7 +43,9 @@ export default function OnboardingPage() {
               <div className="p-1">
                 <Card className="bg-card/80 backdrop-blur-sm border-none shadow-xl">
                   <CardContent className="flex flex-col aspect-square items-center justify-center p-6 text-center space-y-4">
-                    <Image src={slide.image} alt={slide.title} width={200} height={200} data-ai-hint={slide.imageHint}/>
+                    <div className="w-24 h-24 bg-primary/10 text-primary rounded-full flex items-center justify-center animate-bounce-in">
+                       <slide.icon className="w-12 h-12" />
+                    </div>
                     <h2 className="text-2xl font-bold font-headline">{slide.title}</h2>
                     <p className="text-muted-foreground">{slide.description}</p>
                   </CardContent>
@@ -55,17 +54,18 @@ export default function OnboardingPage() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="left-2"/>
-        <CarouselNext className="right-2" />
+        <CarouselPrevious className="left-2 bg-card/80"/>
+        <CarouselNext className="right-2 bg-card/80" />
       </Carousel>
 
       <div className="mt-8 w-full max-w-sm">
         <Button 
           size="lg" 
-          className="w-full h-14 text-lg font-bold bg-accent text-primary-foreground shadow-lg hover:bg-accent/90 transition-all"
+          className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform hover:scale-105"
           onClick={handleStart}
         >
           ابدأ التوفير
+          <MoveRight className="mr-4" />
         </Button>
       </div>
     </div>
