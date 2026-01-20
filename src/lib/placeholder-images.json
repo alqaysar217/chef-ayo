@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "onboarding-1",
+      "description": "Illustration for understanding spending",
+      "imageUrl": "/onboarding-1.svg",
+      "imageHint": "data analysis graph"
+    },
+    {
+      "id": "onboarding-2",
+      "description": "Illustration for building better habits",
+      "imageUrl": "/onboarding-2.svg",
+      "imageHint": "growing plant money"
+    },
+    {
+      "id": "onboarding-3",
+      "description": "Illustration for saving effortlessly",
+      "imageUrl": "/onboarding-3.svg",
+      "imageHint": "piggy bank rocket"
+    },
+    {
+      "id": "saving-goal-travel",
+      "description": "Image for a travel saving goal",
+      "imageUrl": "https://images.unsplash.com/photo-1742327648952-5babf1d04ae4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx0cmF2ZWwlMjB2YWNhdGlvbnxlbnwwfHx8fDE3Njg4Mjk1MjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "travel vacation"
+    },
+    {
+      "id": "profile-avatar",
+      "description": "Default profile avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1630841539293-bd20634c5d72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cHJvZmlsZSUyMGF2YXRhcnxlbnwwfHx8fDE3Njg5MDg2MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "profile avatar"
+    }
+  ]
 }

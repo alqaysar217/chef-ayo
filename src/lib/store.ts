@@ -1,0 +1,105 @@
+'use client';
+
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import type { Expense, SavingGoal, UserProfile, WeeklyChallenge } from './types';
+
+interface AppState {
+  _hydrated: boolean;
+  onboardingComplete: boolean;
+  expenses: Expense[];
+  profile: UserProfile;
+  goal: SavingGoal;
+  challenge: WeeklyChallenge | null;
+  
+  setHydrated: (value: boolean) => void;
+  completeOnboarding: () => void;
+  addExpense: (expense: Omit<Expense, 'id' | 'date'>) => void;
+  incrementStreak: () => void;
+  resetStreak: () => void;
+  setGoal: (goal: Partial<SavingGoal>) => void;
+  addToGoal: (amount: number) => void;
+  setChallenge: (challenge: WeeklyChallenge) => void;
+  updateChallengeProgress: (progress: number) => void;
+  completeChallenge: () => void;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      _hydrated: false,
+      onboardingComplete: false,
+      expenses: [],
+      profile: {
+        level: 'Smart Saver',
+        streak: 0,
+        totalSaved: 0,
+      },
+      goal: {
+        title: 'Dream Vacation',
+        targetAmount: 1000,
+        currentAmount: 0,
+        imageUrl: 'https://picsum.photos/seed/10/600/400'
+      },
+      challenge: null,
+      
+      setHydrated: (value) => set({ _hydrated: value }),
+      completeOnboarding: () => set({ onboardingComplete: true }),
+      addExpense: (expense) => {
+        const newExpense: Expense = {
+          ...expense,
+          id: new Date().toISOString() + Math.random(),
+          date: new Date().toISOString(),
+        };
+        set((state) => ({ expenses: [...state.expenses, newExpense] }));
+        get().resetStreak();
+      },
+      incrementStreak: () => {
+        set((state) => ({
+          profile: { ...state.profile, streak: state.profile.streak + 1 },
+        }));
+      },
+      resetStreak: () => {
+        set((state) => ({
+          profile: { ...state.profile, streak: 0 },
+        }));
+      },
+      setGoal: (goal) => {
+        set((state) => ({ goal: { ...state.goal, ...goal } }));
+      },
+      addToGoal: (amount) => {
+        set((state) => ({
+          goal: { ...state.goal, currentAmount: state.goal.currentAmount + amount },
+          profile: { ...state.profile, totalSaved: state.profile.totalSaved + amount }
+        }));
+      },
+      setChallenge: (challenge) => set({ challenge }),
+      updateChallengeProgress: (progress) => {
+        set((state) => {
+          if (!state.challenge) return {};
+          return {
+            challenge: {
+              ...state.challenge,
+              progress: Math.min(100, Math.max(0, progress)),
+            },
+          };
+        });
+      },
+      completeChallenge: () => {
+        set((state) => {
+          if (!state.challenge) return {};
+          return {
+            challenge: { ...state.challenge, isCompleted: true },
+          };
+        });
+      },
+    }),
+    {
+      name: 'pennywise-storage',
+      storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHydrated(true);
+      },
+    }
+  )
+);

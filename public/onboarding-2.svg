@@ -1,0 +1,9 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="200" height="200" rx="20" fill="hsl(var(--accent))" fill-opacity="0.1"/>
+<path d="M100 160V90" stroke="hsl(var(--accent))" stroke-width="6" stroke-linecap="round"/>
+<path d="M130 110C130 126.569 116.569 140 100 140C83.4315 140 70 126.569 70 110" stroke="hsl(var(--accent))" stroke-width="6" stroke-linecap="round"/>
+<path d="M100 90C100 73.4315 113.431 60 130 60" stroke="hsl(var(--accent))" stroke-width="6" stroke-linecap="round"/>
+<path d="M100 90C100 73.4315 86.5685 60 70 60" stroke="hsl(var(--accent))" stroke-width="6" stroke-linecap="round"/>
+<path d="M140 40H130V50" stroke="hsl(var(--primary))" stroke-width="6" stroke-linecap="round"/>
+<path d="M60 40H70V50" stroke="hsl(var(--primary))" stroke-width="6" stroke-linecap="round"/>
+</svg>
