@@ -1,7 +1,13 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { Wallet, BarChart2, Target, MoveRight } from 'lucide-react';
@@ -11,28 +17,29 @@ import { createUserProfile } from '@/lib/firebase';
 const onboardingSlides = [
   {
     icon: Wallet,
-    title: "افهم أين تذهب أموالك",
-    description: "احصل على صورة واضحة لمصاريفك بدون أي مجهود.",
+    title: 'افهم أين تذهب أموالك',
+    description: 'احصل على صورة واضحة لمصاريفك بدون أي مجهود.',
   },
   {
     icon: BarChart2,
-    title: "ابنِ عادات مالية أفضل",
-    description: "تحدياتنا الذكية تساعدك على تطوير عادات مالية إيجابية، خطوة بخطوة.",
+    title: 'ابنِ عادات مالية أفضل',
+    description:
+      'تحدياتنا الذكية تساعدك على تطوير عادات مالية إيجابية، خطوة بخطوة.',
   },
   {
     icon: Target,
-    title: "وفّر بدون أن تشعر",
-    description: "حقق أهدافك بسهولة مع نصائح مخصصة ومدرب مالي في جيبك.",
-  }
+    title: 'وفّر بدون أن تشعر',
+    description: 'حقق أهدافك بسهولة مع نصائح مخصصة ومدرب مالي في جيبك.',
+  },
 ];
 
 export default function OnboardingPage() {
   const router = useRouter();
   const { firestore, user } = useFirebase();
 
-  const handleStart = async () => {
+  const handleStart = () => {
     if (user && firestore) {
-      await createUserProfile(firestore, user.uid);
+      createUserProfile(firestore, user.uid);
       router.replace('/');
     }
   };
@@ -47,9 +54,11 @@ export default function OnboardingPage() {
                 <Card className="bg-card/80 backdrop-blur-sm border-none shadow-xl">
                   <CardContent className="flex flex-col aspect-square items-center justify-center p-6 text-center space-y-4">
                     <div className="w-24 h-24 bg-primary/10 text-primary rounded-full flex items-center justify-center animate-bounce-in">
-                       <slide.icon className="w-12 h-12" />
+                      <slide.icon className="w-12 h-12" />
                     </div>
-                    <h2 className="text-2xl font-bold font-headline">{slide.title}</h2>
+                    <h3 className="text-2xl font-bold font-headline">
+                      {slide.title}
+                    </h3>
                     <p className="text-muted-foreground">{slide.description}</p>
                   </CardContent>
                 </Card>
@@ -57,19 +66,19 @@ export default function OnboardingPage() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="left-2 bg-card/80"/>
+        <CarouselPrevious className="left-2 bg-card/80" />
         <CarouselNext className="right-2 bg-card/80" />
       </Carousel>
 
       <div className="mt-8 w-full max-w-sm">
-        <Button 
-          size="lg" 
-          className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform hover:scale-105"
+        <Button
+          size="lg"
+          className="w-full h-14 text-lg font-bold bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg hover:shadow-primary/50 transition-all hover:scale-105"
           onClick={handleStart}
           disabled={!user || !firestore}
         >
           ابدأ التوفير
-          <MoveRight className="mr-4" />
+          <MoveRight className="mr-4 animate-pulse" />
         </Button>
       </div>
     </div>
