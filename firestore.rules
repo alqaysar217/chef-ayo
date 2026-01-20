@@ -1,0 +1,178 @@
+/**
+ * This ruleset enforces a strict user-ownership model for the PennyWise application.
+ *
+ * Core Philosophy:
+ * The security model ensures that users can only access their own data. All
+ * sensitive information, including user profiles, expenses, challenges, and
+ * saving goals, is isolated and inaccessible to other users. This prevents
+ * unauthorized data access and modification. The default security posture is to
+ * deny access, granting permissions explicitly and granularly.
+ *
+ * Data Structure:
+ * All application data is nested under the `/users/{userId}` path. This
+ * hierarchical structure naturally enforces data segregation by user, simplifying
+ * security rules and aligning with the user-ownership model. Each user's
+ * expenses, challenges, and saving goals are stored in dedicated subcollections
+ * under their user document.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: To protect user privacy, it is not possible to list
+ *   all users in the database.
+ * - Strict Ownership: All subcollections (expenses, challenges, savingGoals)
+ *   can only be read or written to by the parent user.
+ * - Profile Deletion Disabled: User profile deletion is disallowed directly via
+ *   client requests. This is a sensitive operation that should be handled by a
+ *   trusted server-side process or cloud function.
+ * - Relational Integrity: On creation, documents in subcollections must contain a
+ *   `userId` field that matches the parent user's ID in the path, ensuring
+ *   data consistency and correct ownership linkage. This `userId` is enforced
+ *   as immutable on updates.
+ *
+ * Denormalization for Authorization:
+ * Each document within a user's subcollections (e.g., an `Expense` document)
+ * contains a denormalized `userId` field. This allows for simple, performant
+ * authorization checks directly on the document being accessed, without needing
+ * slow and costly `get()` calls to parent documents.
+ *
+ * Structural Segregation:
+ * The data model uses structural segregation by placing all user-specific
+ * private data into subcollections under a user-specific root document
+ * (`/users/{userId}`). This is a highly secure and performant pattern for
+ * managing private user data.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    //-------------------------------------------------------------------------
+    // Helper Functions
+    //-------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the core function for verifying data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that the document being modified already exists.
+     * Crucial for secure update and delete operations.
+     */
+    function docExists() {
+      return resource != null;
+    }
+
+    /**
+     * Combines ownership and existence checks for secure state changes.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && docExists();
+    }
+    
+    /**
+     * Validates that the incoming document's 'id' field matches the user's UID.
+     * Ensures relational integrity when a user creates their own profile document.
+     */
+    function isCreatingValidUserDoc(userId) {
+      return request.resource.data.id == userId;
+    }
+    
+    /**
+     * Ensures the 'id' field of a User document is immutable on update.
+     */
+    function isUserDocIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+    
+    /**
+     * Validates that the incoming subcollection document's 'userId' field
+     * matches the owner's UID from the path.
+     * Enforces correct ownership linkage on creation.
+     */
+    function isCreatingValidChildDoc(userId) {
+      return request.resource.data.userId == userId;
+    }
+    
+    /**
+     * Ensures the 'userId' ownership field of a subcollection document
+     * is immutable on update.
+     */
+    function isChildDocUserIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    //-------------------------------------------------------------------------
+    // Collection Rules
+    //-------------------------------------------------------------------------
+
+    /**
+     * @description Users can create, read, and update their own profile document.
+     *              Listing all users or deleting profiles is prohibited.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own user profile document for the first time.
+     * @deny  (list) Any user, authenticated or not, attempting to get a list of all users.
+     * @principle Restricts access to a user's own data tree and enforces relational integrity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isCreatingValidUserDoc(userId);
+      allow update: if isExistingOwner(userId) && isUserDocIdImmutable();
+      allow delete: if false;
+
+      /**
+       * @description A user can perform all operations (CRUD) on their own expenses.
+       * @path /users/{userId}/expenses/{expenseId}
+       * @allow (create) An authenticated user adding a new expense to their own expense list.
+       * @deny  (get) User 'A' trying to read an expense belonging to User 'B'.
+       * @principle Enforces document ownership for all reads and writes within a user's private subcollection.
+       */
+      match /expenses/{expenseId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingValidChildDoc(userId);
+        allow update: if isExistingOwner(userId) && isChildDocUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user can perform all operations (CRUD) on their own challenges.
+       * @path /users/{userId}/challenges/{challengeId}
+       * @allow (update) An authenticated user updating the status of one of their own challenges.
+       * @deny  (create) User 'A' trying to create a new challenge for User 'B'.
+       * @principle Enforces document ownership for all reads and writes within a user's private subcollection.
+       */
+      match /challenges/{challengeId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingValidChildDoc(userId);
+        allow update: if isExistingOwner(userId) && isChildDocUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user can perform all operations (CRUD) on their own saving goals.
+       * @path /users/{userId}/savingGoals/{savingGoalId}
+       * @allow (delete) An authenticated user deleting one of their own saving goals.
+       * @deny  (list) An unauthenticated user trying to list saving goals.
+       * @principle Enforces document ownership for all reads and writes within a user's private subcollection.
+       */
+      match /savingGoals/{savingGoalId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingValidChildDoc(userId);
+        allow update: if isExistingOwner(userId) && isChildDocUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

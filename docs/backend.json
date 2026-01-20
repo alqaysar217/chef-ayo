@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the PennyWise application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "level": {
+          "type": "string",
+          "description": "User's current level (e.g., Smart Saver)."
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Number of consecutive days without spending."
+        },
+        "totalSaved": {
+          "type": "number",
+          "description": "Total amount saved by the user."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Expense": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Expense",
+      "type": "object",
+      "description": "Represents a single expense transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the expense."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Expense)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the expense."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the expense (e.g., Food, Transport)."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date and time of the expense.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "amount",
+        "category",
+        "date"
+      ]
+    },
+    "Challenge": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Challenge",
+      "type": "object",
+      "description": "Represents a personalized saving challenge.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the challenge."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Challenge)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the challenge (e.g., '3 days without food delivery')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the challenge.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the challenge.",
+          "format": "date-time"
+        },
+        "rewardPoints": {
+          "type": "number",
+          "description": "Reward points for completing the challenge."
+        },
+        "savedAmount": {
+          "type": "number",
+          "description": "Estimated amount saved by completing the challenge."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates if the challenge has been completed."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "description",
+        "startDate",
+        "endDate",
+        "rewardPoints",
+        "savedAmount",
+        "completed"
+      ]
+    },
+    "SavingGoal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavingGoal",
+      "type": "object",
+      "description": "Represents a user's saving goal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the saving goal."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N SavingGoal)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the saving goal (e.g., 'Travel', 'Phone')."
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Target amount to be saved."
+        },
+        "currentAmount": {
+          "type": "number",
+          "description": "Current amount saved towards the goal."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "Target date for achieving the saving goal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "targetAmount",
+        "currentAmount",
+        "targetDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. The 'userId' parameter represents the unique identifier for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/expenses/{expenseId}",
+        "definition": {
+          "entityName": "Expense",
+          "schema": {
+            "$ref": "#/backend/entities/Expense"
+          },
+          "description": "Stores expense transactions for each user. Includes denormalized 'userId' to ensure authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "expenseId",
+              "description": "The unique identifier of the expense."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/challenges/{challengeId}",
+        "definition": {
+          "entityName": "Challenge",
+          "schema": {
+            "$ref": "#/backend/entities/Challenge"
+          },
+          "description": "Stores personalized saving challenges for each user. Includes denormalized 'userId' to ensure authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "challengeId",
+              "description": "The unique identifier of the challenge."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/savingGoals/{savingGoalId}",
+        "definition": {
+          "entityName": "SavingGoal",
+          "schema": {
+            "$ref": "#/backend/entities/SavingGoal"
+          },
+          "description": "Stores saving goals for each user. Includes denormalized 'userId' to ensure authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "savingGoalId",
+              "description": "The unique identifier of the saving goal."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and easily debuggable, following the core design principles and strategy mandates. The structure prioritizes authorization independence by avoiding hierarchical authorization dependencies and denormalizing authorization context where necessary. It also emphasizes clarity of intent and aims to enable secure list operations. All collections are designed to ensure homogeneous security postures. User data and associated entities (expenses, challenges, saving goals) are structured under the `/users/{userId}` path to enforce clear ownership and simplify security rules.\n\n**Authorization Independence:** The design achieves Authorization Independence by structuring data in a way that avoids the need for `get()` calls in security rules. Specifically, the `expenses`, `challenges`, and `savingGoals` subcollections under each user's document (`/users/{userId}`) inherit the user's ID, making it straightforward to enforce ownership-based access control without needing to retrieve the parent user document. This denormalization ensures that all necessary authorization context is available within the child documents themselves.\n\n**QAPs (Rules are not Filters):** The structure supports the required QAPs by using segregation and path-based ownership. Each user's data (expenses, challenges, and saving goals) is stored under their specific user ID, ensuring that listing operations can be securely limited to only the data owned by the authenticated user. This prevents unauthorized access and ensures that rules do not act as filters, as data is already segregated by ownership."
+  }
+}
