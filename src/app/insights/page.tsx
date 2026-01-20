@@ -4,7 +4,7 @@ import { analyzeSpendingHabits } from '@/ai/flows/spending-habits-analysis';
 import { useAppStore } from '@/lib/store';
 import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { AlertCircle, Lightbulb } from 'lucide-react';
 
 export default function InsightsPage() {
@@ -24,7 +24,7 @@ export default function InsightsPage() {
           setInsights(result.insights);
         } catch (e) {
           console.error("Failed to fetch insights", e);
-          setError("Could not analyze spending habits at the moment.");
+          setError("لا يمكن تحليل عادات الإنفاق في الوقت الحالي.");
         } finally {
           setIsLoading(false);
         }
@@ -48,38 +48,42 @@ export default function InsightsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6">
       <header>
-        <h1 className="text-3xl font-bold text-foreground">Your Spending Insights</h1>
-        <p className="text-muted-foreground">Discover patterns in your spending habits.</p>
+        <h1 className="text-3xl font-bold text-foreground">إحصائيات إنفاقك</h1>
+        <p className="text-muted-foreground">اكتشف الأنماط في عادات الإنفاق لديك.</p>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Top Spending Categories</CardTitle>
-          <CardDescription>This is where most of your money goes.</CardDescription>
+          <CardTitle>أعلى فئات الإنفاق</CardTitle>
+          <CardDescription>هنا تذهب معظم أموالك.</CardDescription>
         </CardHeader>
         <CardContent>
           {expenses.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
+              <BarChart data={chartData} layout="vertical">
                 <XAxis
+                  type="number"
+                  stroke="#888888"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value) => `${value} ر.ي`}
+                />
+                <YAxis
+                  type="category"
                   dataKey="name"
                   stroke="#888888"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
+                  width={80}
                 />
-                <YAxis
-                  stroke="#888888"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(value) => `$${value}`}
-                />
-                <Bar dataKey="total" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
+                <Tooltip cursor={{fill: 'hsl(var(--muted))'}} contentStyle={{backgroundColor: 'hsl(var(--background))'}} formatter={(value) => `${value} ر.ي`} />
+                <Bar dataKey="total" fill="var(--color-chart-1)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-center text-muted-foreground py-10">Not enough data to show chart. Start adding expenses!</p>
+            <p className="text-center text-muted-foreground py-10">لا توجد بيانات كافية لعرض الرسم البياني. ابدأ بإضافة المصاريف!</p>
           )}
         </CardContent>
       </Card>
@@ -88,13 +92,13 @@ export default function InsightsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Lightbulb className="w-6 h-6 text-primary"/>
-            Smart Insights
+            إحصاءات ذكية
           </CardTitle>
-          <CardDescription>Personalized tips from your spending data.</CardDescription>
+          <CardDescription>نصائح مخصصة من بيانات الإنفاق الخاصة بك.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p>Analyzing your spending...</p>
+            <p>جاري تحليل إنفاقك...</p>
           ) : error ? (
             <div className="text-destructive flex items-center gap-2"><AlertCircle /> {error}</div>
           ) : insights.length > 0 ? (
@@ -107,7 +111,7 @@ export default function InsightsPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-center text-muted-foreground py-10">Add more expenses to unlock smart insights.</p>
+            <p className="text-center text-muted-foreground py-10">أضف المزيد من المصاريف للحصول على إحصاءات ذكية.</p>
           )}
         </CardContent>
       </Card>

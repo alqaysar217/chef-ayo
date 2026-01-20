@@ -29,26 +29,26 @@ export default function ProfilePage() {
             <AvatarImage src="https://picsum.photos/seed/user/200" data-ai-hint="profile avatar"/>
             <AvatarFallback>PW</AvatarFallback>
           </Avatar>
-          <h1 className="text-2xl font-bold">Your Profile</h1>
+          <h1 className="text-2xl font-bold">ملفك الشخصي</h1>
           <Badge variant="outline" className="mt-2 text-base px-4 py-1 border-primary text-primary">{profile.level}</Badge>
         </CardContent>
       </Card>
 
       <Card className="w-full max-w-lg mx-auto">
         <CardHeader>
-          <CardTitle>Your Progress</CardTitle>
+          <CardTitle>تقدمك</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4">
           <StatCard
             icon={<Flame className="w-6 h-6 text-white" />}
-            title="No-Spend Streak"
-            value={`${profile.streak} Days`}
+            title="أيام بلا صرف"
+            value={`${profile.streak} أيام`}
             color="bg-orange-400"
           />
           <StatCard
             icon={<TrendingUp className="w-6 h-6 text-white" />}
-            title="Total Saved"
-            value={`$${profile.totalSaved.toFixed(2)}`}
+            title="إجمالي التوفير"
+            value={`${profile.totalSaved.toFixed(0)} ر.ي`}
             color="bg-green-500"
           />
         </CardContent>
@@ -56,10 +56,10 @@ export default function ProfilePage() {
 
       <Card className="w-full max-w-lg mx-auto">
         <CardHeader>
-          <CardTitle>Settings</CardTitle>
+          <CardTitle>الإعدادات</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground text-center">Minimal settings for a minimal app. More options coming soon!</p>
+          <p className="text-muted-foreground text-center">إعدادات بسيطة لتطبيق بسيط. المزيد من الخيارات قريباً!</p>
         </CardContent>
       </Card>
     </div>

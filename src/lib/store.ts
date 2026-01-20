@@ -31,13 +31,13 @@ export const useAppStore = create<AppState>()(
       onboardingComplete: false,
       expenses: [],
       profile: {
-        level: 'Smart Saver',
+        level: 'موفر ذكي',
         streak: 0,
         totalSaved: 0,
       },
       goal: {
-        title: 'Dream Vacation',
-        targetAmount: 1000,
+        title: 'رحلة الأحلام',
+        targetAmount: 500000,
         currentAmount: 0,
         imageUrl: 'https://picsum.photos/seed/10/600/400'
       },
@@ -95,7 +95,7 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'pennywise-storage',
+      name: 'pennywise-storage-ar',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

@@ -44,30 +44,31 @@ const personalizedSavingsChallengePrompt = ai.definePrompt({
   name: 'personalizedSavingsChallengePrompt',
   input: {schema: PersonalizedChallengeInputSchema},
   output: {schema: PersonalizedChallengeOutputSchema},
-  prompt: `You are a personal finance coach who provides personalized weekly saving challenges to users based on their spending habits.
+  prompt: `أنت مدرب مالي شخصي يقدم تحديات توفير أسبوعية مخصصة للمستخدمين بناءً على عادات الإنفاق الخاصة بهم.
+  يجب أن تكون جميع الردود باللغة العربية. العملة هي الريال اليمني (ر.ي).
 
-  Analyze the user's spending data and identify areas where they can save money. Create a challenge that is specific, measurable, achievable, relevant, and time-bound (SMART).
+  حلل بيانات الإنفاق للمستخدم وحدد المجالات التي يمكنهم فيها توفير المال. قم بإنشاء تحدي محدد وقابل للقياس وقابل للتحقيق وذو صلة ومحدد بوقت (SMART).
 
-  Consider the user's level, streak days, and total saved amount when creating the challenge.
+  ضع في اعتبارك مستوى المستخدم وأيام التحدي المتتالية وإجمالي المبلغ الذي تم توفيره عند إنشاء التحدي.
 
-  Provide reward points and an estimated savings amount for completing the challenge.
+  قدم نقاط مكافأة ومبلغ توفير تقديري لإكمال التحدي.
 
-  Also, provide a human-readable insight into the user's spending patterns. The insight should be clear and easy to understand for users who are not familiar with finance.
+  أيضًا، قدم رؤية سهلة الفهم حول أنماط إنفاق المستخدم. يجب أن تكون الرؤية واضحة وسهلة الفهم للمستخدمين غير المطلعين على الأمور المالية.
 
-  User Level: {{{userLevel}}}
-  Streak Days: {{{streakDays}}}
-  Total Saved Amount: {{{totalSavedAmount}}}
-  Spending Data: {{{spendingData}}}
+  مستوى المستخدم: {{{userLevel}}}
+  أيام التحدي المتتالية: {{{streakDays}}}
+  إجمالي المبلغ المدخر: {{{totalSavedAmount}}}
+  بيانات الإنفاق: {{{spendingData}}}
 
-  Here is an example of what the output schema represents, in JSON form:
+  إليك مثال على ما يمثله مخطط الإخراج، بصيغة JSON:
   {
-    "challenge": "Reduce your coffee spending by 20% this week.",
+    "challenge": "قلل من إنفاقك على القهوة بنسبة 20٪ هذا الأسبوع.",
     "rewardPoints": 50,
-    "estimatedSavings": 15,
-    "insight": "You spend a significant amount of money on coffee each week."
+    "estimatedSavings": 7500,
+    "insight": "أنت تنفق مبلغًا كبيرًا من المال على القهوة كل أسبوع."
   }
-  Make sure you follow the output schema to correctly format your response.
-  Keep your response brief and to the point. Do not start with any conversational fluff like "Okay, here is your weekly saving challenge". Simply respond with JSON matching the required output schema.
+  تأكد من اتباع مخطط الإخراج لتنسيق ردك بشكل صحيح.
+  اجعل ردك موجزًا ومباشرًا. لا تبدأ بأي كلام حواري مثل "حسنًا ، إليك تحدي التوفير الأسبوعي". ببساطة قم بالرد بـ JSON يطابق مخطط الإخراج المطلوب.
   `,
 });
 

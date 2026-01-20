@@ -16,7 +16,7 @@ export default function Home() {
   const todaysSpending = todaysExpenses.reduce((sum, e) => sum + e.amount, 0);
   
   // Placeholder logic for safe spending limit
-  const dailyBudget = 50; 
+  const dailyBudget = 5000; 
   const safeToSpend = Math.max(0, dailyBudget - todaysSpending);
   const progress = todaysSpending > 0 ? (todaysSpending / dailyBudget) * 100 : 0;
 
@@ -28,22 +28,22 @@ export default function Home() {
   return (
     <div className="p-4 md:p-6 space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-foreground">Good Morning!</h1>
-        <p className="text-muted-foreground">Here's your financial snapshot for today.</p>
+        <h1 className="text-3xl font-bold text-foreground">صباح الخير!</h1>
+        <p className="text-muted-foreground">هنا ملخصك المالي لهذا اليوم.</p>
       </header>
 
       <Card className="bg-primary/10 border-primary/20 shadow-lg animate-fade-in-up">
         <CardHeader>
-          <CardDescription className="text-foreground/80">Safe to spend today</CardDescription>
+          <CardDescription className="text-foreground/80">المبلغ المتاح للإنفاق اليوم</CardDescription>
           <CardTitle className="text-5xl font-extrabold text-primary-foreground tracking-tight bg-primary p-2 rounded-lg inline-block">
-            ${safeToSpend.toFixed(2)}
+            {safeToSpend.toFixed(0)} ر.ي
           </CardTitle>
         </CardHeader>
         <CardContent>
           <Progress value={progress} className="h-3" />
           <div className="flex justify-between text-sm text-muted-foreground mt-2">
-            <span>Spent: ${todaysSpending.toFixed(2)}</span>
-            <span>Remaining: ${safeToSpend.toFixed(2)}</span>
+            <span>أنفقت: {todaysSpending.toFixed(0)} ر.ي</span>
+            <span>المتبقي: {safeToSpend.toFixed(0)} ر.ي</span>
           </div>
         </CardContent>
       </Card>
@@ -54,7 +54,7 @@ export default function Home() {
           className="h-20 text-lg font-semibold bg-white text-primary-foreground shadow-md hover:bg-gray-100 border-2 border-primary/20"
           onClick={() => setSheetOpen(true)}
         >
-          I spent money
+          صرفت فلوس
         </Button>
         <Button 
           size="lg" 
@@ -62,12 +62,12 @@ export default function Home() {
           className="h-20 text-lg font-semibold shadow-md"
           onClick={handleNoSpend}
         >
-          I didn’t spend today
+          لم أنفق شيئاً اليوم
         </Button>
       </div>
 
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Today's Transactions</h2>
+        <h2 className="text-xl font-semibold">معاملات اليوم</h2>
         {todaysExpenses.length > 0 ? (
           <Card>
             <CardContent className="p-4 space-y-4">
@@ -77,13 +77,13 @@ export default function Home() {
                     <p className="font-medium">{expense.category}</p>
                     {expense.description && <p className="text-sm text-muted-foreground">{expense.description}</p>}
                   </div>
-                  <p className="font-bold text-lg">${expense.amount.toFixed(2)}</p>
+                  <p className="font-bold text-lg">{expense.amount.toFixed(0)} ر.ي</p>
                 </div>
               ))}
             </CardContent>
           </Card>
         ) : (
-          <p className="text-center text-muted-foreground py-8">No expenses logged today. Keep it up!</p>
+          <p className="text-center text-muted-foreground py-8">لم تسجل أي مصاريف اليوم. استمر!</p>
         )}
       </div>
 

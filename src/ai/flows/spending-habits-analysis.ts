@@ -29,18 +29,18 @@ const prompt = ai.definePrompt({
   name: 'spendingHabitsPrompt',
   input: {schema: SpendingHabitsInputSchema},
   output: {schema: SpendingHabitsOutputSchema},
-  prompt: `You are a personal finance advisor. Analyze the following spending data and provide a list of insights about the user's spending habits.
+  prompt: `أنت مستشار مالي شخصي. حلل بيانات الإنفاق التالية وقدم قائمة من الأفكار حول عادات الإنفاق لدى المستخدم. يجب أن تكون جميع الردود باللغة العربية.
 
-Spending Data:
+بيانات الإنفاق:
 {{spendingData}}
 
-Provide insights such as:
-* You spend more on weekends.
-* Coffee is your top expense.
-* You are spending a lot on food deliveries.
-* You are saving money by cooking at home.
+قدم رؤى مثل:
+* أنت تنفق أكثر في عطلات نهاية الأسبوع.
+* القهوة هي أكبر مصروفاتك.
+* أنت تنفق الكثير على توصيل الطعام.
+* أنت توفر المال عن طريق الطهي في المنزل.
 
-Format your response as a JSON array of strings. Do not include any intro or conclusion.
+نسق ردك كمصفوفة JSON من السلاسل النصية. لا تقم بتضمين أي مقدمة أو خاتمة.
 `, // Ensure output is a JSON array
 });
 

@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-const predefinedAmounts = [5, 10, 20, 50];
+const predefinedAmounts = [500, 1000, 2000, 5000];
 
 export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const [amount, setAmount] = useState('');
@@ -25,12 +25,12 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
   const handleSave = async () => {
     const numericAmount = parseFloat(amount);
     if (isNaN(numericAmount) || numericAmount <= 0) {
-      toast({ title: 'Invalid Amount', description: 'Please enter a valid amount.', variant: 'destructive' });
+      toast({ title: 'مبلغ غير صالح', description: 'الرجاء إدخال مبلغ صحيح.', variant: 'destructive' });
       return;
     }
 
     if (!selectedCategory && !description) {
-      toast({ title: 'Category Required', description: 'Please select a category or add a description.', variant: 'destructive' });
+      toast({ title: 'الفئة مطلوبة', description: 'الرجاء اختيار فئة أو إضافة وصف.', variant: 'destructive' });
       return;
     }
     
@@ -40,18 +40,18 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
 
     if (!finalCategory && description) {
       try {
-        const pastHistory = expenses.slice(-10).map(e => `${e.description || e.category}: $${e.amount}`).join(', ');
+        const pastHistory = expenses.slice(-10).map(e => `${e.description || e.category}: ${e.amount} ر.ي`).join(', ');
         const result = await categorizeExpense({ description, amount: numericAmount, pastHistory });
         finalCategory = result.category as ExpenseCategory;
       } catch (error) {
         console.error("AI categorization failed:", error);
-        finalCategory = 'Others'; // Fallback category
+        finalCategory = 'أخرى'; // Fallback category
       }
     }
     
     if (finalCategory) {
       addExpense({ amount: numericAmount, category: finalCategory, description });
-      toast({ title: 'Expense Added!', description: `Added $${numericAmount} to ${finalCategory}.` });
+      toast({ title: 'تمت إضافة المصروف!', description: `تمت إضافة ${numericAmount} ر.ي إلى ${finalCategory}.` });
       resetForm();
       onOpenChange(false);
     }
@@ -71,16 +71,16 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
     }}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>I spent money</SheetTitle>
-          <SheetDescription>Quickly add a new expense. No keyboard needed for the basics.</SheetDescription>
+          <SheetTitle>صرفت فلوس</SheetTitle>
+          <SheetDescription>أضف مصروفاً جديداً بسرعة. لا حاجة للوحة المفاتيح للأساسيات.</SheetDescription>
         </SheetHeader>
         <div className="py-4 space-y-6">
           {/* Amount */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Amount</label>
+            <label className="text-sm font-medium">المبلغ</label>
             <Input 
               type="number" 
-              placeholder="$0.00" 
+              placeholder="0 ر.ي" 
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="text-2xl h-14 font-bold text-center"
@@ -88,7 +88,7 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
             <div className="grid grid-cols-4 gap-2">
               {predefinedAmounts.map((val) => (
                 <Button key={val} variant="outline" onClick={() => setAmount(String(val))}>
-                  ${val}
+                  {val} ر.ي
                 </Button>
               ))}
             </div>
@@ -96,7 +96,7 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
 
           {/* Category */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Category</label>
+            <label className="text-sm font-medium">الفئة</label>
             <div className="grid grid-cols-4 gap-2">
               {CATEGORIES.map(({ name, icon: Icon }) => (
                 <Button 
@@ -115,13 +115,13 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
           
           {/* Optional Description */}
            <div className="space-y-2">
-            <label className="text-sm font-medium">Description (Optional)</label>
+            <label className="text-sm font-medium">الوصف (اختياري)</label>
              <Input 
-              placeholder="e.g., Lunch with team" 
+              placeholder="مثلاً، غداء مع الفريق" 
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-             <p className="text-xs text-muted-foreground">If you skip category, we'll use AI to categorize this for you.</p>
+             <p className="text-xs text-muted-foreground">إذا لم تختر فئة، سنستخدم الذكاء الاصطناعي لتصنيف هذا المصروف لك.</p>
           </div>
         </div>
         <SheetFooter>
@@ -130,7 +130,7 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
             onClick={handleSave} 
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Saving...' : 'Save Expense'}
+            {isSubmitting ? 'جاري الحفظ...' : 'حفظ المصروف'}
           </Button>
         </SheetFooter>
       </SheetContent>

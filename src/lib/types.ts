@@ -1,4 +1,4 @@
-export type ExpenseCategory = 'Food' | 'Transport' | 'Coffee' | 'Fun' | 'Groceries' | 'Utilities' | 'Rent' | 'Salary' | 'Shopping' | 'Entertainment' | 'Bills' | 'Others';
+export type ExpenseCategory = 'أكل' | 'مواصلات' | 'قهوة' | 'ترفيه' | 'بقالة' | 'خدمات' | 'إيجار' | 'راتب' | 'تسوق' | 'فواتير' | 'أخرى';
 
 export interface Expense {
   id: string;

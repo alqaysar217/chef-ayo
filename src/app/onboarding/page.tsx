@@ -10,20 +10,20 @@ import Image from 'next/image';
 const onboardingSlides = [
   {
     image: "/onboarding-1.svg",
-    title: "Understand your spending",
-    description: "Get a clear picture of where your money goes without the hard work.",
+    title: "افهم أين تذهب أموالك",
+    description: "احصل على صورة واضحة لمصاريفك بدون أي مجهود.",
     imageHint: "data analysis graph"
   },
   {
     image: "/onboarding-2.svg",
-    title: "Build better habits",
-    description: "Our smart challenges help you develop positive financial habits, one step at a time.",
+    title: "ابنِ عادات مالية أفضل",
+    description: "تحدياتنا الذكية تساعدك على تطوير عادات مالية إيجابية، خطوة بخطوة.",
     imageHint: "growing plant money"
   },
   {
     image: "/onboarding-3.svg",
-    title: "Save without feeling it",
-    description: "Effortlessly reach your goals with personalized tips and a coach in your pocket.",
+    title: "وفّر بدون أن تشعر",
+    description: "حقق أهدافك بسهولة مع نصائح مخصصة ومدرب مالي في جيبك.",
     imageHint: "piggy bank rocket"
   }
 ];
@@ -65,7 +65,7 @@ export default function OnboardingPage() {
           className="w-full h-14 text-lg font-bold bg-accent text-primary-foreground shadow-lg hover:bg-accent/90 transition-all"
           onClick={handleStart}
         >
-          Start Saving
+          ابدأ التوفير
         </Button>
       </div>
     </div>

@@ -1,16 +1,16 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Home, Shield, BarChart2, Flag, User, Plus } from 'lucide-react';
+import { Home, Shield, BarChart2, User, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/insights', label: 'Insights', icon: BarChart2 },
-  { href: 'add', label: 'Add', icon: Plus },
-  { href: '/challenges', label: 'Challenges', icon: Shield },
-  { href: '/profile', label: 'Profile', icon: User },
+  { href: '/', label: 'الرئيسية', icon: Home },
+  { href: '/insights', label: 'إحصائيات', icon: BarChart2 },
+  { href: 'add', label: 'إضافة', icon: Plus },
+  { href: '/challenges', label: 'التحديات', icon: Shield },
+  { href: '/profile', label: 'ملفي', icon: User },
 ];
 
 export default function BottomNav({ onAddExpenseClick }: { onAddExpenseClick: () => void }) {
@@ -26,7 +26,7 @@ export default function BottomNav({ onAddExpenseClick }: { onAddExpenseClick: ()
                 key={item.href}
                 onClick={onAddExpenseClick}
                 className="-translate-y-4 flex flex-col items-center justify-center w-16 h-16 bg-accent rounded-full shadow-md transition-transform hover:scale-105 active:scale-95"
-                aria-label="Add Expense"
+                aria-label="إضافة مصروف"
               >
                 <item.icon className="w-8 h-8 text-primary-foreground" />
               </button>

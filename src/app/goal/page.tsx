@@ -47,7 +47,7 @@ const ProgressRing = ({ progress }: { progress: number }) => {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-bold">{progress.toFixed(0)}%</span>
-        <span className="text-muted-foreground">Funded</span>
+        <span className="text-muted-foreground">تم تمويله</span>
       </div>
     </div>
   );
@@ -77,8 +77,8 @@ export default function GoalPage() {
   return (
     <div className="p-4 md:p-6 space-y-6">
       <header>
-        <h1 className="text-3xl font-bold text-foreground">Your Saving Goal</h1>
-        <p className="text-muted-foreground">Stay motivated and track your progress towards your dreams.</p>
+        <h1 className="text-3xl font-bold text-foreground">هدفك للتوفير</h1>
+        <p className="text-muted-foreground">حافظ على حماسك وتتبع تقدمك نحو أحلامك.</p>
       </header>
 
       <Card className="overflow-hidden shadow-lg">
@@ -94,14 +94,14 @@ export default function GoalPage() {
         <CardContent className="pt-6 flex flex-col items-center gap-6">
           <ProgressRing progress={progress} />
           <div className="text-center">
-            <p className="text-3xl font-bold">${goal.currentAmount.toFixed(2)}</p>
-            <p className="text-muted-foreground">of ${goal.targetAmount.toFixed(2)}</p>
+            <p className="text-3xl font-bold">{goal.currentAmount.toFixed(0)} ر.ي</p>
+            <p className="text-muted-foreground">من أصل {goal.targetAmount.toFixed(0)} ر.ي</p>
           </div>
           <div className="w-full space-y-2">
-            <Label htmlFor="add-funds">Add Funds to Goal</Label>
+            <Label htmlFor="add-funds">إضافة أموال للهدف</Label>
             <div className="flex gap-2">
-              <Input id="add-funds" type="number" placeholder="Amount" value={addAmount} onChange={(e) => setAddAmount(e.target.value)} />
-              <Button onClick={handleAddFunds}>Add</Button>
+              <Input id="add-funds" type="number" placeholder="المبلغ" value={addAmount} onChange={(e) => setAddAmount(e.target.value)} />
+              <Button onClick={handleAddFunds}>إضافة</Button>
             </div>
           </div>
         </CardContent>
@@ -110,20 +110,20 @@ export default function GoalPage() {
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Your Goal</DialogTitle>
+            <DialogTitle>تعديل هدفك</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="goal-title">Goal Title</Label>
+              <Label htmlFor="goal-title">عنوان الهدف</Label>
               <Input id="goal-title" value={editForm.title} onChange={(e) => setEditForm({...editForm, title: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="goal-amount">Target Amount</Label>
+              <Label htmlFor="goal-amount">المبلغ المستهدف</Label>
               <Input id="goal-amount" type="number" value={editForm.targetAmount} onChange={(e) => setEditForm({...editForm, targetAmount: Number(e.target.value)})} />
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleSaveEdit}>Save Changes</Button>
+            <Button onClick={handleSaveEdit}>حفظ التغييرات</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

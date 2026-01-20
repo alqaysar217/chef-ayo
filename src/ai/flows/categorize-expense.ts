@@ -35,14 +35,14 @@ const prompt = ai.definePrompt({
   output: {schema: CategorizeExpenseOutputSchema},
   prompt: `You are an AI assistant that categorizes user expenses.
 
-  Based on the description of the expense, amount, and the user\'s past expense history, predict the most likely category for the expense.
+  Based on the description of the expense, amount, and the user's past expense history, predict the most likely category for the expense.
 
   Description: {{{description}}}
   Amount: {{{amount}}}
   Past History: {{{pastHistory}}}
 
   Return the category and a confidence level (0-1) for your prediction.
-  Possible categories are: Food, Transport, Coffee, Fun, Groceries, Utilities, Rent, Salary, Shopping, Entertainment, Bills, Others.
+  Possible categories are: أكل, مواصلات, قهوة, ترفيه, بقالة, خدمات, إيجار, راتب, تسوق, فواتير, أخرى.
   Ensure that the category is one of the above possible categories.
   If no past history is available, make your best guess based on the description and amount.
   Make sure to always return a category.
