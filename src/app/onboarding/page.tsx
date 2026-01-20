@@ -3,9 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
-import { useAppStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
 import { Wallet, BarChart2, Target, MoveRight } from 'lucide-react';
+import { useFirebase } from '@/firebase';
+import { createUserProfile } from '@/lib/firebase';
 
 const onboardingSlides = [
   {
@@ -27,11 +28,13 @@ const onboardingSlides = [
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const completeOnboarding = useAppStore((state) => state.completeOnboarding);
+  const { firestore, user } = useFirebase();
 
-  const handleStart = () => {
-    completeOnboarding();
-    router.replace('/');
+  const handleStart = async () => {
+    if (user && firestore) {
+      await createUserProfile(firestore, user.uid);
+      router.replace('/');
+    }
   };
 
   return (
@@ -63,6 +66,7 @@ export default function OnboardingPage() {
           size="lg" 
           className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform hover:scale-105"
           onClick={handleStart}
+          disabled={!user || !firestore}
         >
           ابدأ التوفير
           <MoveRight className="mr-4" />

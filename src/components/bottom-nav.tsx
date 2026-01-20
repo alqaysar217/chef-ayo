@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Home, Shield, BarChart2, User, Plus, Target } from 'lucide-react';
+import { Home, BarChart2, User, Plus, Target } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -9,7 +9,7 @@ const navItems = [
   { href: '/', label: 'الرئيسية', icon: Home },
   { href: '/insights', label: 'إحصائيات', icon: BarChart2 },
   { href: 'add', label: 'إضافة', icon: Plus },
-  { href: '/challenges', label: 'التحديات', icon: Shield },
+  { href: '/goal', label: 'الأهداف', icon: Target },
   { href: '/profile', label: 'ملفي', icon: User },
 ];
 
@@ -33,10 +33,7 @@ export default function BottomNav({ onAddExpenseClick }: { onAddExpenseClick: ()
             );
           }
           
-          // A special case for goal page to highlight the challenges tab
-          const isChallengesActive = pathname === item.href || (item.href === '/challenges' && pathname === '/goal');
           const isActive = item.href === '/' ? pathname === item.href : pathname.startsWith(item.href);
-
 
           return (
             <Link href={item.href} key={item.href} className="flex-1">

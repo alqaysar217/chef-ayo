@@ -2,28 +2,86 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { useAppStore } from "@/lib/store";
-import { format } from "date-fns";
 import { useState } from "react";
 import { AddExpenseSheet } from "@/components/add-expense-sheet";
 import { CheckCircle, PlusCircle, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
+import { collection, doc, query, where, Timestamp } from "firebase/firestore";
+import type { Expense } from "@/lib/types";
+import { addExpense, incrementStreak } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
-  const { profile, expenses, incrementStreak } = useAppStore();
+  const { user, isUserLoading, firestore, auth } = useFirebase();
   const [isSheetOpen, setSheetOpen] = useState(false);
 
-  const today = format(new Date(), 'yyyy-MM-dd');
-  const todaysExpenses = expenses.filter(e => e.date.startsWith(today));
-  const todaysSpending = todaysExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const expensesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+        collection(firestore, 'users', user.uid, 'expenses'),
+        where('date', '>=', Timestamp.fromDate(today)),
+        where('date', '<', Timestamp.fromDate(tomorrow))
+    );
+  }, [firestore, user]);
+
+  const { data: todaysExpenses, isLoading: expensesLoading } = useCollection<Expense>(expensesQuery);
+  
+  const userProfileRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const {data: profile, isLoading: profileLoading} = useDoc(userProfileRef);
+
+  const todaysSpending = todaysExpenses?.reduce((sum, e) => sum + e.amount, 0) ?? 0;
   
   const dailyBudget = 5000; 
   const safeToSpend = Math.max(0, dailyBudget - todaysSpending);
   const progress = dailyBudget > 0 ? (todaysSpending / dailyBudget) * 100 : 0;
 
   const handleNoSpend = () => {
-    incrementStreak();
+    if(user) {
+      incrementStreak(firestore, user.uid);
+    }
   };
+
+  const handleAddExpense = (expense: Omit<Expense, 'id' | 'date' | 'userId'>) => {
+    if (user) {
+      addExpense(firestore, user.uid, expense);
+    }
+  }
+
+  const isLoading = isUserLoading || expensesLoading || profileLoading;
+
+  if (isLoading) {
+    return (
+        <div className="p-4 md:p-6 space-y-6">
+            <header className="space-y-1">
+                <Skeleton className="h-9 w-48" />
+                <Skeleton className="h-5 w-64" />
+            </header>
+            <Card className="shadow-lg">
+                <CardHeader>
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-12 w-52" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-2 w-full" />
+                </CardContent>
+            </Card>
+            <div className="grid grid-cols-2 gap-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+            </div>
+            <div className="space-y-4">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-20 w-full" />
+            </div>
+        </div>
+    )
+  }
   
   return (
     <div className="p-4 md:p-6 space-y-6">
@@ -48,7 +106,7 @@ export default function Home() {
             </span>
             <span>
               <TrendingUp className="inline w-4 h-4 ml-1"/>
-              المتبقي: {safeToSpend.toLocaleString()} ر.ي
+              المتبقي: {dailyBudget.toLocaleString()} ر.ي
             </span>
           </div>
         </CardContent>
@@ -76,7 +134,7 @@ export default function Home() {
 
       <div className="space-y-4 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
         <h2 className="text-xl font-semibold">معاملات اليوم</h2>
-        {todaysExpenses.length > 0 ? (
+        {todaysExpenses && todaysExpenses.length > 0 ? (
           <Card>
             <CardContent className="p-2 sm:p-4">
               <ul className="space-y-2">
@@ -99,7 +157,7 @@ export default function Home() {
         )}
       </div>
 
-      <AddExpenseSheet open={isSheetOpen} onOpenChange={setSheetOpen} />
+      <AddExpenseSheet open={isSheetOpen} onOpenChange={setSheetOpen} onAddExpense={handleAddExpense}/>
     </div>
   );
 }

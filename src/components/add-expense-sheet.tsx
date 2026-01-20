@@ -4,8 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { CATEGORIES } from '@/lib/constants';
-import { useAppStore } from '@/lib/store';
-import type { ExpenseCategory } from '@/lib/types';
+import type { Expense, ExpenseCategory } from '@/lib/types';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -13,12 +12,17 @@ import { Save } from 'lucide-react';
 
 const predefinedAmounts = [500, 1000, 2000, 5000];
 
-export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
+interface AddExpenseSheetProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onAddExpense: (expense: Omit<Expense, 'id' | 'date' | 'userId'>) => void;
+}
+
+export function AddExpenseSheet({ open, onOpenChange, onAddExpense }: AddExpenseSheetProps) {
   const [amount, setAmount] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | null>(null);
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const addExpense = useAppStore((state) => state.addExpense);
   const { toast } = useToast();
 
   const handleSave = async () => {
@@ -35,7 +39,7 @@ export function AddExpenseSheet({ open, onOpenChange }: { open: boolean, onOpenC
     
     setIsSubmitting(true);
     
-    addExpense({ amount: numericAmount, category: selectedCategory, description });
+    onAddExpense({ amount: numericAmount, category: selectedCategory, description });
     toast({ title: 'تمت إضافة المصروف!', description: `تمت إضافة ${numericAmount} ر.ي إلى ${selectedCategory}.` });
     
     // Short delay to allow user to see feedback, then close.
