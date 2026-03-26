@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    /* Royal Blue #1414B8 */
-    --primary: 240 80% 40%; 
+    /* Emerald Green #1FAF9A */
+    --primary: 171 70% 40%; 
     --primary-foreground: 0 0% 100%;
     
     --background: 210 20% 98%;
@@ -17,13 +17,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 221 39% 11%;
     
-    --secondary: 240 10% 96%;
-    --secondary-foreground: 240 80% 40%;
+    --secondary: 171 10% 96%;
+    --secondary-foreground: 171 70% 40%;
     
     --muted: 240 10% 92%;
     --muted-foreground: 215 14% 46%;
     
-    --accent: 240 80% 40%;
+    --accent: 171 70% 40%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 84% 60%;
@@ -31,9 +31,9 @@
     
     --border: 240 10% 90%;
     --input: 240 10% 90%;
-    --ring: 240 80% 40%;
+    --ring: 171 70% 40%;
     
-    --radius: 24px; 
+    --radius: 10px; 
   }
 }
 
@@ -48,7 +48,7 @@
 }
 
 .admin-card {
-  @apply bg-white rounded-[32px] border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden;
+  @apply bg-white rounded-[24px] border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden;
 }
 
 .glass-panel {

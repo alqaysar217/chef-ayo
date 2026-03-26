@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { useEffect, useState } from "react"
 import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase"
-import { collection, query, limit, doc, setDoc, serverTimestamp, where, orderBy, getDocs } from "firebase/firestore"
+import { collection, query, limit, doc, setDoc, serverTimestamp, where, orderBy } from "firebase/firestore"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -37,7 +37,6 @@ export default function Home() {
     if (!db) return
     setSeedStatus('testing')
     try {
-      // محاولة إضافة فئة واحدة للاختبار
       const cats = [
         { id: 'cat_1', name: 'مطاعم', icon: 'Utensils', order: 1 },
         { id: 'cat_2', name: 'سوبر ماركت', icon: 'ShoppingBag', order: 2 },
@@ -54,11 +53,8 @@ export default function Home() {
       setSeedStatus('success')
       toast({ title: "تم تهيئة البيانات بنجاح" })
     } catch (e: any) {
-      if (e.message?.includes('permissions') || e.message?.includes('denied')) {
-        setSeedStatus('error')
-      } else {
-        setSeedStatus('error')
-      }
+      setSeedStatus('error')
+      console.warn("Seeding Note:", e.message)
     }
   }
 
@@ -114,7 +110,7 @@ export default function Home() {
                 <p className={cn("text-xs font-black", seedStatus === 'success' ? "text-white" : "text-gray-900")}>
                   {seedStatus === 'idle' ? "قاعدة البيانات جاهزة" : 
                    seedStatus === 'testing' ? "جاري فحص الاتصال..." :
-                   seedStatus === 'success' ? "تم الاتصال بنجاح (Emerald)" : 
+                   seedStatus === 'success' ? "تم الاتصال بنجاح (Success)" : 
                    seedStatus === 'suspended' ? "الخدمة معلقة مؤقتاً" : "بانتظار مزامنة القواعد"}
                 </p>
                 <p className={cn("text-[9px] font-bold opacity-70", seedStatus === 'success' ? "text-white" : "text-gray-400")}>
