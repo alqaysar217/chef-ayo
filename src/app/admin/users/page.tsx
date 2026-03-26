@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -23,7 +24,6 @@ export default function AdminUsersPage() {
   const [balanceAmount, setBalanceAmount] = useState("")
   const [isUpdating, setIsUpdating] = useState(false)
 
-  // Force-Open: Removed filters and sorting that might conflict with rules during sync
   const usersQuery = useMemoFirebase(() => {
     if (!db) return null
     return collection(db, "users")
@@ -33,8 +33,8 @@ export default function AdminUsersPage() {
 
   const filteredUsers = users?.filter(u => 
     (u.name?.toLowerCase().includes(searchTerm.toLowerCase()) || u.phone?.includes(searchTerm)) &&
-    u.type === "customer"
-  )
+    (u.type === "customer" || !u.type)
+  ) || []
 
   const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
     if (!db) return
@@ -89,7 +89,6 @@ export default function AdminUsersPage() {
             <TableHeader className="bg-gray-50/50">
               <TableRow className="border-b border-gray-50 hover:bg-transparent">
                 <TableHead className="px-6 py-4 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">المستخدم</TableHead>
-                <TableHead className="px-6 py-4 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">تاريخ الانضمام</TableHead>
                 <TableHead className="px-6 py-4 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">الرصيد</TableHead>
                 <TableHead className="px-6 py-4 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">الحالة</TableHead>
                 <TableHead className="px-6 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">الإجراءات</TableHead>
@@ -97,13 +96,15 @@ export default function AdminUsersPage() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                [1, 2, 3].map(i => <TableRow key={i} className="animate-pulse"><TableCell colSpan={5} className="h-16 bg-gray-50/20" /></TableRow>)
-              ) : filteredUsers?.map((user) => (
+                [1, 2, 3].map(i => <TableRow key={i} className="animate-pulse"><TableCell colSpan={4} className="h-16 bg-gray-50/20" /></TableRow>)
+              ) : filteredUsers.length === 0 ? (
+                <TableRow><TableCell colSpan={4} className="h-32 text-center text-gray-400 font-bold">لا يوجد مستخدمين مسجلين</TableCell></TableRow>
+              ) : filteredUsers.map((user) => (
                 <TableRow key={user.id} className="hover:bg-gray-50/50 transition-colors border-b border-gray-50">
                   <TableCell className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
-                        <Users className="h-5 w-5 text-gray-400" />
+                      <div className="h-10 w-10 rounded-full bg-primary/5 flex items-center justify-center shrink-0">
+                        <Users className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-black text-sm text-gray-900">{user.name || "مستخدم أبشر"}</span>
@@ -112,14 +113,9 @@ export default function AdminUsersPage() {
                     </div>
                   </TableCell>
                   <TableCell className="px-6 py-4">
-                    <span className="text-xs font-bold text-gray-600">
-                      {user.createdAt ? format(user.createdAt.toDate(), "PPP", { locale: ar }) : "---"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="px-6 py-4">
                     <div className="flex items-center gap-1.5">
                       <span className="font-black text-sm text-primary">{(user.balance || 0).toLocaleString()}</span>
-                      <small className="text-[9px] font-black text-gray-400 uppercase">ريال</small>
+                      <small className="text-[9px] font-black text-gray-400">ريال</small>
                     </div>
                   </TableCell>
                   <TableCell className="px-6 py-4">

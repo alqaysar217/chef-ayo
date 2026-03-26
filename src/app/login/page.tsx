@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -34,20 +35,24 @@ export default function LoginPage() {
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
       const pendingPhone = localStorage.getItem('absher_pending_phone');
+      const pendingOtp = localStorage.getItem('absher_pending_otp');
+      
       if (user && pendingPhone) {
         const userRef = doc(db, "users", user.uid);
-        const isAdmin = pendingPhone === "775258830"; // Main admin check
+        const isAdmin = pendingPhone === "775258830" && pendingOtp === "654321";
         
         await setDoc(userRef, {
           phone: pendingPhone,
           name: isAdmin ? "المسؤول العام" : "مستخدم أبشر",
           type: isAdmin ? "admin" : "customer",
           isActive: true,
+          status: "active",
           updatedAt: serverTimestamp(),
           createdAt: serverTimestamp()
         }, { merge: true });
         
         localStorage.removeItem('absher_pending_phone');
+        localStorage.removeItem('absher_pending_otp');
       }
     });
     return () => unsubscribe();
@@ -73,7 +78,6 @@ export default function LoginPage() {
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Logic for User vs Admin
     const isAdmin = phone === "775258830" && otp === "654321"
     const isUser = phone === "775258830" && otp === "123456"
 
@@ -81,6 +85,7 @@ export default function LoginPage() {
       setLoading(true)
       try {
         localStorage.setItem('absher_pending_phone', phone);
+        localStorage.setItem('absher_pending_otp', otp);
         initiateAnonymousSignIn(auth)
         
         setTimeout(() => {

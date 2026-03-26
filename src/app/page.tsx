@@ -1,6 +1,7 @@
+
 "use client"
 
-import { Search, MapPin, Star, Heart, Database, Utensils, ShoppingBasket, Pill, Coffee, Laptop, Flame, Flower2, ShoppingBag, Gift, Sparkles, Leaf, Beef, Navigation, LogIn, LayoutGrid } from "lucide-react"
+import { Search, MapPin, Star, Heart, Database, Utensils, ShoppingBasket, Pill, Coffee, Laptop, Flame, Flower2, ShoppingBag, Gift, Sparkles, Leaf, Beef, Navigation, LogIn, LayoutGrid, PlusSquare } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -65,98 +66,61 @@ export default function Home() {
 
   const { data: stores, isLoading: isStoresLoading } = useCollection(storesQuery);
 
-  const displayStores = useMemo(() => {
-    if (!stores) return [];
-    let list = [...stores];
-
-    if (activeFilter === 'favorites') {
-      return list.filter(s => userData?.favoritesStoreIds?.includes(s.id));
-    }
-
-    if (activeFilter === 'top_rated') {
-      return list.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
-    }
-    
-    return list;
-  }, [stores, activeFilter, userData?.favoritesStoreIds]);
-
-  const toggleFavorite = (e: React.MouseEvent, storeId: string) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (!user || !db) {
-      toast({ title: "تنبيه", description: "يرجى تسجيل الدخول لاستخدام المفضلة" })
-      router.push('/login')
-      return
-    }
-
-    const isFav = userData?.favoritesStoreIds?.includes(storeId)
-    const ref = doc(db, "users", user.uid)
-    const updateData = {
-      favoritesStoreIds: isFav ? arrayRemove(storeId) : arrayUnion(storeId),
-      updatedAt: serverTimestamp()
-    }
-
-    setDoc(ref, updateData, { merge: true })
-      .catch(async () => {
-        const permissionError = new FirestorePermissionError({
-          path: ref.path,
-          operation: 'write',
-          requestResourceData: updateData,
-        })
-        errorEmitter.emit('permission-error', permissionError)
-      })
-  }
-
   const seedData = async () => {
     if (!db) return
     setIsSeeding(true)
     try {
+      // 1. Seed Cities
+      await setDoc(doc(db, "cities", "mukalla"), {
+        cityName: "المكلا",
+        supportNumber: "775258830",
+        isActive: true,
+        createdAt: serverTimestamp()
+      })
+
+      // 2. Seed Categories
       const categoriesToSeed = [
-        { id: "restaurants", name: "مطاعم", color: "bg-rose-50", textColor: "text-rose-600", order: 1, icon: "🍔" },
-        { id: "gifts", name: "هدايا", color: "bg-purple-50", textColor: "text-purple-600", order: 2, icon: "🎁" },
-        { id: "cafe", name: "كافيهات", color: "bg-amber-50", textColor: "text-amber-800", order: 3, icon: "☕" },
-        { id: "pharmacy", name: "صيدليات", color: "bg-blue-50", textColor: "text-blue-600", order: 4, icon: "💊" },
-        { id: "grocery", name: "ماركت", color: "bg-green-50", textColor: "text-green-600", order: 5, icon: "🛒" },
-        { id: "electronics", name: "إلكترونيات", color: "bg-slate-100", textColor: "text-slate-700", order: 6, icon: "💻" },
-        { id: "beauty", name: "تجميل", color: "bg-pink-50", textColor: "text-pink-600", order: 7, icon: "✨" },
-        { id: "vegetables", name: "خضروات", color: "bg-emerald-50", textColor: "text-emerald-700", order: 8, icon: "🥦" },
-        { id: "meat", name: "لحوم", color: "bg-red-50", textColor: "text-red-700", order: 9, icon: "🥩" },
-        { id: "honey", name: "عسل", color: "bg-yellow-50", textColor: "text-yellow-800", order: 10, icon: "🍯" }
+        { id: "restaurants", name: "مطاعم", icon: "Utensils", active: true, order: 1, color: "bg-rose-50", textColor: "text-rose-600" },
+        { id: "supermarket", name: "سوبر ماركت", icon: "ShoppingBag", active: true, order: 2, color: "bg-green-50", textColor: "text-green-600" },
+        { id: "pharmacy", name: "صيدلية", icon: "PlusSquare", active: true, order: 3, color: "bg-blue-50", textColor: "text-blue-600" }
       ]
       for (const cat of categoriesToSeed) {
         await setDoc(doc(db, "categories", cat.id), cat)
       }
 
-      const adsToSeed = [
-        { id: "ad1", imageUrl: "https://picsum.photos/seed/ad1/800/400", storeId: "mathaqi_rest" },
-        { id: "ad2", imageUrl: "https://picsum.photos/seed/ad2/800/400", storeId: "al_khaleej_market" },
-        { id: "ad3", imageUrl: "https://picsum.photos/seed/ad3/800/400", storeId: "sweet_home" }
-      ]
-      for (const ad of adsToSeed) {
-        await setDoc(doc(db, "ads", ad.id), ad)
+      // 3. Seed Ads
+      await setDoc(doc(db, "ads", "welcome"), {
+        imageUrl: "https://picsum.photos/seed/absher800/800/400",
+        active: true,
+        title: "مرحباً بك في أبشر",
+        createdAt: serverTimestamp()
+      })
+
+      // 4. Update Current Admin if exists
+      if (user && user.phoneNumber === "+967775258830") {
+        await setDoc(doc(db, "users", user.uid), {
+          type: "admin",
+          name: "المسؤول العام",
+          isActive: true,
+          status: "active"
+        }, { merge: true })
       }
 
-      const storesToSeed = [
-        { id: "mathaqi_rest", name: "مطعم مذاقي", logoUrl: "https://picsum.photos/seed/mathaqi/600/400", categoryIds: ["restaurants"], address: "المكلا", status: "مفتوح", averageRating: 4.9, deliveryTime: "30-45 دقيقة" },
-        { id: "al_khaleej_market", name: "سوبر ماركت الخليج", logoUrl: "https://picsum.photos/seed/grocery_yem/600/400", categoryIds: ["grocery"], address: "المكلا", status: "مفتوح", averageRating: 4.7, deliveryTime: "20-30 دقيقة" },
-        { id: "sweet_home", name: "عسل حضرمي", logoUrl: "https://picsum.photos/seed/honey/600/400", categoryIds: ["honey"], address: "المكلا", status: "مفتوح", averageRating: 4.5, deliveryTime: "15-25 دقيقة" }
-      ]
-      for (const s of storesToSeed) {
-        await setDoc(doc(db, "stores", s.id), s)
-      }
-
-      toast({ title: "تمت التهيئة بنجاح" })
+      toast({ title: "تمت تهيئة البيانات بنجاح", description: "التطبيق جاهز الآن للاستخدام" })
     } catch (e) {
       console.error(e)
-      toast({ title: "خطأ", variant: "destructive" })
+      toast({ title: "خطأ في التهيئة", variant: "destructive" })
     } finally {
       setIsSeeding(false)
     }
   }
 
   const getCategoryIcon = (cat: any) => {
-    if (cat.icon) return <span className="text-2xl">{cat.icon}</span>;
-    return <span className="text-2xl">📦</span>
+    const s = "h-6 w-6"
+    if (cat.id === 'restaurants') return <Utensils className={s} />
+    if (cat.id === 'supermarket') return <ShoppingBag className={s} />
+    if (cat.id === 'pharmacy') return <PlusSquare className={s} />
+    return <LayoutGrid className={s} />
   }
 
   if (!mounted) return null;
@@ -164,21 +128,6 @@ export default function Home() {
   return (
     <div className="bg-[#F5F7F6] min-h-screen font-body transition-all duration-300" dir="rtl">
       <Header />
-
-      {!isUserLoading && !user && (
-        <div className="px-5 pt-4 animate-in fade-in slide-in-from-top-2 duration-500">
-          <div className="bg-amber-50 border border-amber-100 p-4 rounded-[10px] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <LogIn className="h-5 w-5 text-amber-600" />
-              <div className="text-right">
-                <p className="text-[11px] font-black text-amber-900 leading-none">تتصفح كزائر</p>
-                <p className="text-[9px] font-bold text-amber-700 mt-1">سجل دخولك لتتمكن من الطلب</p>
-              </div>
-            </div>
-            <Button onClick={() => router.push('/login')} size="sm" className="h-8 rounded-md bg-amber-600 text-[10px] font-black">دخول</Button>
-          </div>
-        </div>
-      )}
 
       <section className="py-4 bg-white border-b border-gray-100 shadow-sm overflow-hidden">
         <div className="flex gap-5 overflow-x-auto px-6 pb-2 scrollbar-hide" dir="rtl">
@@ -188,25 +137,24 @@ export default function Home() {
           >
             <div className={cn(
               "h-16 w-16 rounded-[20px] flex items-center justify-center transition-all duration-300 shadow-lg border-2",
-              activeCategory === null ? "bg-primary text-white border-primary scale-105 shadow-primary/30 rotate-3" : "bg-secondary/20 text-gray-500 border-transparent"
+              activeCategory === null ? "bg-primary text-white border-primary scale-105 shadow-primary/30" : "bg-secondary/20 text-gray-500 border-transparent"
             )}>
               <span className="text-sm font-black">الكل</span>
             </div>
-            <span className={cn(
-              "text-[11px] font-bold transition-colors",
-              activeCategory === null ? "text-primary" : "text-gray-500"
-            )}>
-              الكل
-            </span>
+            <span className={cn("text-[11px] font-bold", activeCategory === null ? "text-primary" : "text-gray-500")}>الكل</span>
           </button>
 
           {isCategoriesLoading ? (
-            [1, 2, 3, 4].map(i => (
+            [1, 2, 3].map(i => (
               <div key={i} className="flex flex-col items-center gap-2 shrink-0">
-                <div className="h-16 w-16 rounded-[20px] bg-gray-100 animate-pulse" />
-                <div className="h-2 w-10 bg-gray-100 rounded animate-pulse" />
+                <div className="h-16 w-16 rounded-[20px] bg-primary/5 animate-pulse" />
+                <div className="h-2 w-10 bg-primary/5 rounded animate-pulse" />
               </div>
             ))
+          ) : categories?.length === 0 ? (
+            <Button onClick={seedData} disabled={isSeeding} variant="outline" className="h-16 w-32 rounded-[20px] border-dashed border-primary text-primary font-black text-xs">
+              {isSeeding ? "جاري التهيئة..." : "إضافة البيانات الأولية"}
+            </Button>
           ) : (categories || []).sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
             <button 
               key={cat.id} 
@@ -215,18 +163,11 @@ export default function Home() {
             >
               <div className={cn(
                 "h-16 w-16 rounded-[20px] flex items-center justify-center transition-all duration-300 shadow-lg border-2",
-                cat.color || "bg-white",
-                activeCategory === cat.id ? "ring-4 ring-primary/10 border-primary scale-105 -rotate-3" : "border-transparent bg-white shadow-gray-100",
-                cat.textColor || "text-gray-600"
+                activeCategory === cat.id ? "bg-primary text-white border-primary scale-105" : "bg-white text-gray-500 border-gray-100 shadow-gray-100",
               )}>
                 {getCategoryIcon(cat)}
               </div>
-              <span className={cn(
-                "text-[11px] font-bold transition-colors",
-                activeCategory === cat.id ? "text-primary" : "text-gray-500"
-              )}>
-                {cat.name}
-              </span>
+              <span className={cn("text-[11px] font-bold", activeCategory === cat.id ? "text-primary" : "text-gray-500")}>{cat.name}</span>
             </button>
           ))}
         </div>
@@ -245,7 +186,9 @@ export default function Home() {
               </CarouselItem>
             )) : (
               <CarouselItem>
-                <div className="h-44 bg-white rounded-[10px] animate-pulse" />
+                <div className="h-44 bg-primary/5 rounded-[10px] animate-pulse flex items-center justify-center text-primary/20">
+                  <Database className="h-10 w-10" />
+                </div>
               </CarouselItem>
             )}
           </CarouselContent>
@@ -253,111 +196,53 @@ export default function Home() {
       </section>
 
       <section className="px-5 pb-24">
-        <div className="flex items-center justify-between px-1 mb-4">
-          <h3 className="font-bold text-primary">المتاجر المتاحة</h3>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide -mx-1 px-1 mb-2">
-          {[
-            { id: 'all', label: 'الكل', icon: LayoutGrid },
-            { id: 'nearest', label: 'الأقرب', icon: Navigation },
-            { id: 'favorites', label: 'المفضلة', icon: Heart },
-            { id: 'top_rated', label: 'الأعلى تقييماً', icon: Star },
-          ].map((f) => {
-            const Icon = f.icon;
-            const isActive = activeFilter === f.id;
-            return (
-              <button
-                key={f.id}
-                onClick={() => setActiveFilter(f.id)}
-                className={cn(
-                  "flex items-center gap-1.5 px-4 py-2 rounded-full whitespace-nowrap transition-all text-[10px] font-black border",
-                  isActive 
-                    ? "bg-primary text-white border-primary shadow-sm" 
-                    : "bg-white text-gray-500 border-gray-100"
-                )}
-              >
-                <Icon className={cn("h-3 w-3", isActive ? "fill-current" : "")} />
-                {f.label}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {isStoresLoading ? (
-            [1, 2, 3].map(i => <div key={i} className="h-32 w-full bg-white rounded-[10px] animate-pulse" />)
-          ) : displayStores && displayStores.length > 0 ? (
-            displayStores.map((store: any) => {
-              const isOpen = store.status === 'مفتوح' || store.status === 'open'
-              const isFav = userData?.favoritesStoreIds?.includes(store.id)
-              const categoryObj = categories?.find(c => (store.categoryIds || []).includes(c.id));
-              const categoryName = categoryObj?.name || "متجر";
-
-              return (
-                <Link key={store.id} href={`/store/${store.id}`}>
-                  <Card className="border-none shadow-sm rounded-[10px] overflow-hidden bg-white active:scale-[0.98] transition-all">
-                    <CardContent className="p-3 flex items-start gap-4" dir="rtl">
-                      <div className="relative w-20 h-20 shadow-sm overflow-hidden rounded-[10px] bg-secondary/10 shrink-0">
-                        <Image src={store.logoUrl || `https://picsum.photos/seed/${store.id}/200`} alt={store.name} fill className="object-cover" />
+        <h3 className="font-bold text-primary mb-4">المتاجر المتاحة</h3>
+        {isStoresLoading ? (
+          [1, 2].map(i => <div key={i} className="h-32 w-full bg-primary/5 rounded-[10px] animate-pulse mb-4" />)
+        ) : stores?.length === 0 ? (
+          <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-primary/20">
+            <p className="text-xs text-gray-400 mb-4">لا توجد متاجر في منطقتك حالياً</p>
+            <Button onClick={seedData} disabled={isSeeding} variant="outline" className="rounded-[10px] text-xs border-primary text-primary font-black">
+              {isSeeding ? "جاري البناء..." : "تجهيز تطبيق أبشر"}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {stores?.map((store: any) => (
+              <Link key={store.id} href={`/store/${store.id}`}>
+                <Card className="border-none shadow-sm rounded-[10px] overflow-hidden bg-white active:scale-[0.98] transition-all">
+                  <CardContent className="p-3 flex items-start gap-4">
+                    <div className="relative w-20 h-20 shadow-sm overflow-hidden rounded-[10px] bg-secondary/10 shrink-0">
+                      <Image src={store.logoUrl || `https://picsum.photos/seed/${store.id}/200`} alt={store.name} fill className="object-cover" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <h3 className="font-bold text-sm text-primary">{store.name}</h3>
+                      <div className="flex items-center gap-1 text-gray-400">
+                        <MapPin className="h-3 w-3" />
+                        <span className="text-[10px] font-medium">{store.address || 'المكلا'}</span>
                       </div>
-                      <div className="flex-1 space-y-1 min-w-0">
-                        <div className="flex justify-between items-center">
-                          <h3 className="font-bold text-sm text-primary truncate">{store.name}</h3>
-                          <button onClick={(e) => toggleFavorite(e, store.id)} className="p-1.5 active:scale-75 transition-transform">
-                            <Heart className={cn("h-4 w-4", isFav ? "fill-destructive text-destructive" : "text-gray-400")} />
-                          </button>
+                      <div className="flex items-center gap-2 pt-1">
+                        <div className="flex items-center gap-1">
+                          <Star className="h-3 w-3 fill-primary text-primary" />
+                          <span className="text-[10px] font-bold text-gray-500">{store.averageRating || 4.5}</span>
                         </div>
-                        <div className="flex items-center justify-between text-[#6B7280]">
-                          <div className="flex items-center gap-1 min-w-0">
-                            <MapPin className="h-3 w-3 text-primary/60" />
-                            <span className="text-[10px] truncate font-medium">{store.address || 'المكلا'}</span>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <Navigation className="h-3 w-3 text-primary/60" />
-                            <span className="text-[10px] font-bold">2.3كم</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 pt-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge variant="secondary" className="bg-primary/5 text-primary text-[9px] h-4.5 px-2 rounded-md border-none font-bold">{categoryName}</Badge>
-                            <div className="flex items-center gap-1">
-                              <Star className="h-3 w-3 fill-primary text-primary" />
-                              <span className="text-[10px] font-bold text-gray-500">{store.averageRating || 4.5}</span>
-                            </div>
-                          </div>
-                          <div className="flex-1" />
-                          <Badge className={cn("text-[9px] h-4.5 px-2 border-none font-black rounded-md shadow-none", isOpen ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600")}>
-                            {isOpen ? 'مفتوح' : 'مغلق'}
-                          </Badge>
-                        </div>
+                        <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black h-4 px-1.5">مفتوح</Badge>
                       </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              )
-            })
-          ) : (
-            <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-gray-200">
-              <p className="text-xs text-gray-400">لا توجد بيانات متاحة</p>
-              {db && (
-                <Button onClick={seedData} disabled={isSeeding} variant="outline" className="mt-4 rounded-[10px] h-10 text-xs border-primary text-primary font-bold">
-                  {isSeeding ? "جاري البناء..." : "تجهيز تطبيق أبشر"}
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
-      {db && stores && stores.length > 0 && (
-        <div className="fixed bottom-24 right-4 z-50 opacity-10 hover:opacity-100 transition-opacity">
-          <Button size="icon" variant="ghost" onClick={seedData} disabled={isSeeding} className="bg-white shadow-md rounded-full h-10 w-10 border">
-            <Database className="h-5 w-5" />
-          </Button>
-        </div>
-      )}
+      {/* Seeding Trigger for Developers */}
+      <div className="fixed bottom-24 right-4 z-50 opacity-20 hover:opacity-100 transition-opacity">
+        <Button size="icon" variant="ghost" onClick={seedData} disabled={isSeeding} className="bg-white shadow-md rounded-full h-10 w-10 border border-primary/20 text-primary">
+          <Database className="h-5 w-5" />
+        </Button>
+      </div>
     </div>
   )
 }

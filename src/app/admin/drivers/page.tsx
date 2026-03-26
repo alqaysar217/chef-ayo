@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -18,7 +19,6 @@ export default function AdminDriversPage() {
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState("approved")
 
-  // Force-Open: Pulling from root collection directly to bypass any permission mismatch
   const driversQuery = useMemoFirebase(() => {
     if (!db) return null
     return collection(db, "users")
@@ -26,9 +26,9 @@ export default function AdminDriversPage() {
 
   const { data: allUsers, isLoading } = useCollection(driversQuery)
 
-  const allDrivers = allUsers?.filter(u => u.type === "driver")
-  const approvedDrivers = allDrivers?.filter(d => d.status === "active")
-  const pendingDrivers = allDrivers?.filter(d => d.status === "pending")
+  const allDrivers = allUsers?.filter(u => u.type === "driver") || []
+  const approvedDrivers = allDrivers.filter(d => d.status === "active" || d.isActive === true)
+  const pendingDrivers = allDrivers.filter(d => d.status === "pending" || (!d.isActive && d.status !== "active"))
 
   const handleApprove = async (driverId: string) => {
     if (!db) return
@@ -60,10 +60,10 @@ export default function AdminDriversPage() {
       <Tabs defaultValue="approved" className="w-full" dir="rtl" onValueChange={setActiveTab}>
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm h-14 border border-gray-50 mb-6">
           <TabsTrigger value="approved" className="rounded-xl font-black text-xs px-8 data-[state=active]:bg-primary data-[state=active]:text-white">
-            المعتمدين ({approvedDrivers?.length || 0})
+            المعتمدين ({approvedDrivers.length})
           </TabsTrigger>
           <TabsTrigger value="pending" className="rounded-xl font-black text-xs px-8 data-[state=active]:bg-orange-500 data-[state=active]:text-white">
-            طلبات الانضمام ({pendingDrivers?.length || 0})
+            طلبات الانضمام ({pendingDrivers.length})
           </TabsTrigger>
         </TabsList>
 
@@ -83,9 +83,9 @@ export default function AdminDriversPage() {
                 <TableBody>
                   {isLoading ? (
                     <TableRow><TableCell colSpan={5} className="h-20 text-center"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></TableCell></TableRow>
-                  ) : approvedDrivers?.length === 0 ? (
+                  ) : approvedDrivers.length === 0 ? (
                     <TableRow><TableCell colSpan={5} className="h-32 text-center text-gray-400 font-bold">لا يوجد مناديب معتمدين حالياً</TableCell></TableRow>
-                  ) : approvedDrivers?.map((driver) => (
+                  ) : approvedDrivers.map((driver) => (
                     <TableRow key={driver.id} className="hover:bg-gray-50/50 transition-colors border-b border-gray-50">
                       <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function AdminDriversPage() {
                       </TableCell>
                       <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600">
-                          <MapPin className="h-3 w-3 text-primary" /> {driver.city || "غير محدد"}
+                          <MapPin className="h-3 w-3 text-primary" /> {driver.city || "المكلا"}
                         </div>
                       </TableCell>
                       <TableCell className="px-6 py-4">
@@ -111,8 +111,8 @@ export default function AdminDriversPage() {
                       </TableCell>
                       <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <div className={`h-2 w-2 rounded-full ${driver.isOnline ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
-                          <span className="text-[10px] font-black text-gray-500">{driver.isOnline ? 'متصل' : 'غير متصل'}</span>
+                          <div className={`h-2 w-2 rounded-full ${driver.isActive ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
+                          <span className="text-[10px] font-black text-gray-500">{driver.isActive ? 'نشط' : 'معلق'}</span>
                         </div>
                       </TableCell>
                       <TableCell className="px-6 py-4 text-left">
@@ -128,7 +128,7 @@ export default function AdminDriversPage() {
 
         <TabsContent value="pending">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {pendingDrivers?.map((driver) => (
+            {pendingDrivers.map((driver) => (
               <Card key={driver.id} className="border-none shadow-sm rounded-[25px] bg-white overflow-hidden hover:shadow-md transition-all group">
                 <div className="p-6 space-y-4">
                   <div className="flex justify-between items-start">
@@ -139,15 +139,11 @@ export default function AdminDriversPage() {
                   </div>
                   
                   <div className="space-y-1">
-                    <h3 className="font-black text-lg text-gray-900 leading-none">{driver.name}</h3>
-                    <p className="text-gray-400 text-xs font-bold" dir="ltr">{driver.phone}</p>
+                    <h3 className="font-black text-lg text-gray-900 leading-none">{driver.name || "مندوب جديد"}</h3>
+                    <p className="text-gray-400 text-xs font-bold" dir="ltr">{driver.phone || "بدون رقم"}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 pt-2">
-                    <div className="p-3 bg-gray-50 rounded-xl space-y-1">
-                      <p className="text-[9px] font-black text-gray-400 uppercase">وسيلة النقل</p>
-                      <p className="text-xs font-bold text-gray-700">{driver.vehicleType || "دراجة نارية"}</p>
-                    </div>
                     <div className="p-3 bg-gray-50 rounded-xl space-y-1">
                       <p className="text-[9px] font-black text-gray-400 uppercase">المدينة</p>
                       <p className="text-xs font-bold text-gray-700">{driver.city || "المكلا"}</p>
@@ -155,43 +151,17 @@ export default function AdminDriversPage() {
                   </div>
 
                   <div className="flex gap-2 pt-4">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" className="flex-1 h-11 rounded-xl font-black text-xs gap-2 border-gray-100">
-                          <Eye className="h-4 w-4" /> مراجعة الوثائق
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="rounded-[25px] border-none max-w-lg" dir="rtl">
-                        <DialogHeader>
-                          <DialogTitle className="text-right font-black">مراجعة وثائق المندوب</DialogTitle>
-                        </DialogHeader>
-                        <div className="space-y-4 pt-4">
-                          <div className="aspect-[16/9] relative rounded-2xl overflow-hidden bg-gray-100 border">
-                            {driver.idPhotoUrl ? (
-                              <Image src={driver.idPhotoUrl} alt="ID Card" fill className="object-cover" />
-                            ) : (
-                              <div className="flex flex-col items-center justify-center h-full gap-2 text-gray-400">
-                                <BadgeCheck className="h-10 w-10" />
-                                <span className="text-xs font-bold">صورة الهوية</span>
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex gap-3">
-                            <Button onClick={() => handleApprove(driver.id)} className="flex-1 h-12 bg-primary font-black rounded-xl gap-2">
-                              <BadgeCheck className="h-5 w-5" /> قبول واعتماد
-                            </Button>
-                            <Button onClick={() => handleReject(driver.id)} variant="outline" className="flex-1 h-12 border-red-100 text-red-600 font-black rounded-xl gap-2 hover:bg-red-50">
-                              <XCircle className="h-5 w-5" /> رفض الطلب
-                            </Button>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+                    <Button onClick={() => handleApprove(driver.id)} className="flex-1 h-11 bg-primary font-black rounded-xl gap-2 text-xs">
+                      <BadgeCheck className="h-4 w-4" /> اعتماد
+                    </Button>
+                    <Button onClick={() => handleReject(driver.id)} variant="outline" className="flex-1 h-11 border-red-100 text-red-600 font-black rounded-xl gap-2 hover:bg-red-50 text-xs">
+                      <XCircle className="h-4 w-4" /> رفض
+                    </Button>
                   </div>
                 </div>
               </Card>
             ))}
-            {pendingDrivers?.length === 0 && !isLoading && (
+            {pendingDrivers.length === 0 && !isLoading && (
               <div className="col-span-full py-20 text-center opacity-30">
                 <Clock className="h-16 w-16 mx-auto mb-4 text-primary" />
                 <p className="font-black text-primary">لا توجد طلبات انضمام حالياً</p>
