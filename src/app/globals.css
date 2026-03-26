@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    /* Emerald Green #1FAF9A */
-    --primary: 171 70% 40%; 
+    /* Royal Blue #1414B8 */
+    --primary: 240 80% 40%; 
     --primary-foreground: 0 0% 100%;
     
-    --background: 0 0% 100%;
+    --background: 210 20% 98%;
     --foreground: 221 39% 11%;
     
     --card: 0 0% 100%;
@@ -17,45 +17,23 @@
     --popover: 0 0% 100%;
     --popover-foreground: 221 39% 11%;
     
-    --secondary: 150 4% 96%;
-    --secondary-foreground: 221 39% 11%;
+    --secondary: 240 10% 96%;
+    --secondary-foreground: 240 80% 40%;
     
-    --muted: 150 4% 92%;
+    --muted: 240 10% 92%;
     --muted-foreground: 215 14% 46%;
     
-    --accent: 171 70% 40%;
+    --accent: 240 80% 40%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     
-    --border: 150 4% 90%;
-    --input: 150 4% 90%;
-    --ring: 171 70% 40%;
+    --border: 240 10% 90%;
+    --input: 240 10% 90%;
+    --ring: 240 80% 40%;
     
-    --radius: 10px; 
-  }
-
-  .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 171 70% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 171 70% 40%;
+    --radius: 24px; 
   }
 }
 
@@ -69,12 +47,12 @@
   }
 }
 
-.mobile-container {
-  @apply max-w-md mx-auto min-h-screen bg-background relative flex flex-col shadow-2xl;
+.admin-card {
+  @apply bg-white rounded-[32px] border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden;
 }
 
-.glass {
-  @apply bg-background/95 backdrop-blur-md border-b border-border/50;
+.glass-panel {
+  @apply bg-white/80 backdrop-blur-md border border-white/20;
 }
 
 ::-webkit-scrollbar {

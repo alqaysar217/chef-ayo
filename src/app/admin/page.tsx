@@ -1,221 +1,196 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, where, orderBy, limit } from "firebase/firestore"
 import { 
-  TrendingUp, ShoppingBag, Truck, Users, 
-  ArrowUpRight, ArrowDownRight, MoreHorizontal,
-  LayoutDashboard, Store, Filter, MapPin, Wallet, Settings,
-  ChevronLeft
+  TrendingUp, ShoppingBag, Truck, Wallet, 
+  ArrowUpRight, ArrowDownRight, Package, Clock, 
+  BarChart3, LayoutDashboard, MoreHorizontal
 } from "lucide-react"
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell 
+  Tooltip, ResponsiveContainer, AreaChart, Area
 } from "recharts"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { useMemo } from "react"
 
-const SALES_DATA = [
-  { name: "السبت", sales: 45000 },
-  { name: "الأحد", sales: 52000 },
-  { name: "الاثنين", sales: 48000 },
-  { name: "الثلاثاء", sales: 61000 },
-  { name: "الأربعاء", sales: 55000 },
-  { name: "الخميس", sales: 72000 },
-  { name: "الجمعة", sales: 85000 },
-]
-
-const CATEGORY_DATA = [
-  { name: "مطاعم", value: 45, color: "#10B981" },
-  { name: "كافيهات", value: 20, color: "#F59E0B" },
-  { name: "صيدليات", value: 15, color: "#3B82F6" },
-  { name: "ماركت", value: 20, color: "#EC4899" },
-]
-
-const STATS = [
-  { label: "إجمالي المبيعات", value: "٨٥٠,٠٠٠", currency: "ريال", icon: Wallet, trend: "+١٢.٥٪", up: true, color: "text-emerald-600", bg: "bg-emerald-50" },
-  { label: "طلبات اليوم", value: "١٤٢", icon: ShoppingBag, trend: "+٨٪", up: true, color: "text-blue-600", bg: "bg-blue-50" },
-  { label: "المناديب النشطين", value: "٣٨", icon: Truck, trend: "-٢٪", up: false, color: "text-orange-600", bg: "bg-orange-50" },
-  { label: "مستخدمين جدد", value: "٥٤", icon: Users, trend: "+١٥٪", up: true, color: "text-purple-600", bg: "bg-purple-50" },
-]
-
-const RECENT_ORDERS = [
-  { id: "ORD-9921", customer: "عمر دعكيك", store: "مطعم مذاقي", amount: "٤,٥٠٠", status: "delivered", time: "منذ ٥ دقائق" },
-  { id: "ORD-9920", customer: "سالم محمد", store: "كافيه بن علي", amount: "١,٨٠٠", status: "onWay", time: "منذ ١٢ دقيقة" },
-  { id: "ORD-9919", customer: "أحمد حسن", store: "سوبر ماركت الخليج", amount: "١٢,٤٠٠", status: "preparing", time: "منذ ٢٠ دقيقة" },
-  { id: "ORD-9918", customer: "علي صالح", store: "صيدلية السلام", amount: "٣,٢٠٠", status: "pending", time: "منذ ٢٥ دقيقة" },
-  { id: "ORD-9917", customer: "محمد عمر", store: "عسل حضرمي", amount: "١٥,٠٠٠", status: "canceled", time: "منذ ٣٠ دقيقة" },
+const CHART_DATA = [
+  { name: "السبت", sales: 4500 },
+  { name: "الأحد", sales: 5200 },
+  { name: "الاثنين", sales: 4800 },
+  { name: "الثلاثاء", sales: 6100 },
+  { name: "الأربعاء", sales: 5500 },
+  { name: "الخميس", sales: 7200 },
+  { name: "الجمعة", sales: 8500 },
 ]
 
 export default function AdminDashboard() {
+  const db = useFirestore()
+
+  // استعلام الطلبات النشطة
+  const activeOrdersQuery = useMemoFirebase(() => {
+    if (!db) return null
+    return query(collection(db, "orders"), where("status", "not-in", ["delivered", "cancelled"]))
+  }, [db])
+
+  // استعلام المبيعات (الطلبات المسلمة)
+  const deliveredOrdersQuery = useMemoFirebase(() => {
+    if (!db) return null
+    return query(collection(db, "orders"), where("status", "==", "delivered"))
+  }, [db])
+
+  // استعلام المناديب المتصلين
+  const onlineDriversQuery = useMemoFirebase(() => {
+    if (!db) return null
+    return query(collection(db, "users"), where("type", "==", "driver"), where("isOnline", "==", true))
+  }, [db])
+
+  const { data: activeOrders } = useCollection(activeOrdersQuery)
+  const { data: deliveredOrders } = useCollection(deliveredOrdersQuery)
+  const { data: onlineDrivers } = useCollection(onlineDriversQuery)
+
+  const stats = useMemo(() => {
+    const totalSales = deliveredOrders?.reduce((acc, order) => acc + (order.totalAmount || 0), 0) || 0
+    return {
+      totalSales: totalSales.toLocaleString(),
+      activeOrdersCount: activeOrders?.length || 0,
+      onlineDriversCount: onlineDrivers?.length || 0,
+    }
+  }, [activeOrders, deliveredOrders, onlineDrivers])
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
+    <div className="space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-gray-900">نظرة عامة على النظام</h1>
-          <p className="text-gray-400 text-sm font-bold mt-1">أهلاً بك مجدداً، إليك ملخص نشاط تطبيق أبشر لليوم</p>
+          <h1 className="text-3xl font-black text-gray-900 tracking-tight">نظرة عامة على النظام</h1>
+          <p className="text-gray-400 text-sm font-bold mt-2">أهلاً بك مجدداً، إليك ملخص نشاط تطبيق أبشر اليوم</p>
         </div>
-        <Button className="rounded-xl bg-primary hover:bg-primary/90 font-black gap-2 h-12 shadow-lg shadow-primary/20">
-          <TrendingUp className="h-4 w-4" /> تحميل التقارير
-        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {STATS.map((stat, idx) => (
-          <Card key={idx} className="border-none shadow-sm rounded-[20px] overflow-hidden hover:shadow-md transition-all group">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110", stat.bg)}>
-                  <stat.icon className={cn("h-6 w-6", stat.color)} />
-                </div>
-                <Badge className={cn(
-                  "rounded-full border-none font-black px-2 py-0.5 text-[10px] gap-1",
-                  stat.up ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
-                )}>
-                  {stat.up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                  {stat.trend}
-                </Badge>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <Card className="admin-card">
+          <CardContent className="p-8 space-y-6">
+            <div className="flex justify-between items-start">
+              <div className="h-14 w-14 rounded-[20px] bg-primary/5 flex items-center justify-center text-primary">
+                <Wallet className="h-7 w-7" />
               </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                <div className="flex items-baseline gap-1">
-                  <h3 className="text-2xl font-black text-gray-900 tabular-nums">{stat.value}</h3>
-                  {stat.currency && <span className="text-[10px] font-black text-gray-400">{stat.currency}</span>}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 border-none shadow-sm rounded-[25px] bg-white overflow-hidden">
-          <CardHeader className="p-6 border-b border-gray-50 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-black flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" /> نمو المبيعات الأسبوعي
-            </CardTitle>
-            <Badge variant="outline" className="rounded-xl font-bold">آخر ٧ أيام</Badge>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={SALES_DATA}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#9CA3AF' }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#9CA3AF' }} />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '15px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.05)', direction: 'rtl' }}
-                    labelStyle={{ fontWeight: 'black', marginBottom: '5px' }}
-                  />
-                  <Line type="monotone" dataKey="sales" stroke="#10B981" strokeWidth={4} dot={{ r: 6, fill: '#10B981', strokeWidth: 2, stroke: '#FFF' }} activeDot={{ r: 8 }} />
-                </LineChart>
-              </ResponsiveContainer>
+              <Badge className="bg-green-100 text-green-600 border-none font-black rounded-full px-3 py-1 text-[10px]">
+                +12.5% <ArrowUpRight className="h-3 w-3 mr-1" />
+              </Badge>
+            </div>
+            <div>
+              <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">إجمالي المبيعات</p>
+              <h3 className="text-3xl font-black text-gray-900 mt-1">{stats.totalSales} <small className="text-sm">ريال</small></h3>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm rounded-[25px] bg-white overflow-hidden">
-          <CardHeader className="p-6 border-b border-gray-50">
-            <CardTitle className="text-sm font-black flex items-center gap-2">
-              <Store className="h-4 w-4 text-primary" /> توزيع المتاجر حسب الفئة
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={CATEGORY_DATA}
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={8}
-                    dataKey="value"
-                  >
-                    {CATEGORY_DATA.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ borderRadius: '12px', border: 'none' }} />
-                </PieChart>
-              </ResponsiveContainer>
+        <Card className="admin-card">
+          <CardContent className="p-8 space-y-6">
+            <div className="flex justify-between items-start">
+              <div className="h-14 w-14 rounded-[20px] bg-amber-50 flex items-center justify-center text-amber-600">
+                <ShoppingBag className="h-7 w-7" />
+              </div>
+              <Badge className="bg-amber-100 text-amber-600 border-none font-black rounded-full px-3 py-1 text-[10px]">
+                {stats.activeOrdersCount} نشط
+              </Badge>
             </div>
-            <div className="grid grid-cols-2 gap-2 mt-4">
-              {CATEGORY_DATA.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 p-2 bg-gray-50 rounded-xl">
-                  <div className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-                  <span className="text-[10px] font-black text-gray-600">{item.name}</span>
-                  <span className="text-[10px] font-bold text-gray-400 mr-auto">{item.value}٪</span>
-                </div>
-              ))}
+            <div>
+              <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">الطلبات النشطة</p>
+              <h3 className="text-3xl font-black text-gray-900 mt-1">{stats.activeOrdersCount}</h3>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="admin-card">
+          <CardContent className="p-8 space-y-6">
+            <div className="flex justify-between items-start">
+              <div className="h-14 w-14 rounded-[20px] bg-blue-50 flex items-center justify-center text-blue-600">
+                <Truck className="h-7 w-7" />
+              </div>
+              <Badge className="bg-blue-100 text-blue-600 border-none font-black rounded-full px-3 py-1 text-[10px]">
+                {stats.onlineDriversCount} متصل
+              </Badge>
+            </div>
+            <div>
+              <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">المناديب النشطين</p>
+              <h3 className="text-3xl font-black text-gray-900 mt-1">{stats.onlineDriversCount}</h3>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Recent Orders Table */}
-      <Card className="border-none shadow-sm rounded-[25px] bg-white overflow-hidden">
-        <CardHeader className="p-6 border-b border-gray-50 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm font-black flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-primary" /> أحدث الطلبات
-          </CardTitle>
-          <Button variant="ghost" size="sm" className="text-xs font-black text-primary gap-1">
-            عرض الكل <ChevronLeft className="h-3 w-3" />
-          </Button>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-right">
-              <thead>
-                <tr className="bg-gray-50/50 text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-50">
-                  <th className="px-6 py-4">رقم الطلب</th>
-                  <th className="px-6 py-4">العميل</th>
-                  <th className="px-6 py-4">المتجر</th>
-                  <th className="px-6 py-4">المبلغ</th>
-                  <th className="px-6 py-4">الحالة</th>
-                  <th className="px-6 py-4 text-left">الوقت</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {RECENT_ORDERS.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50/50 transition-colors group">
-                    <td className="px-6 py-4">
-                      <span className="font-black text-xs text-primary bg-primary/5 px-2 py-1 rounded-md">#{order.id}</span>
-                    </td>
-                    <td className="px-6 py-4 font-bold text-xs text-gray-700">{order.customer}</td>
-                    <td className="px-6 py-4 font-bold text-xs text-gray-700">{order.store}</td>
-                    <td className="px-6 py-4">
-                      <span className="font-black text-xs text-gray-900">{order.amount} <small className="text-[10px] text-gray-400">ريال</small></span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <Badge className={cn(
-                        "rounded-xl border-none font-black px-3 py-1 text-[9px]",
-                        order.status === 'delivered' ? "bg-green-100 text-green-600" :
-                        order.status === 'pending' ? "bg-yellow-100 text-yellow-600" :
-                        order.status === 'canceled' ? "bg-red-100 text-red-600" : "bg-blue-100 text-blue-600"
-                      )}>
-                        {order.status === 'delivered' ? 'تم التوصيل' : 
-                         order.status === 'onWay' ? 'في الطريق' :
-                         order.status === 'preparing' ? 'جاري التحضير' :
-                         order.status === 'pending' ? 'قيد الانتظار' : 'ملغي'}
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-4 text-left">
-                      <div className="flex items-center justify-end gap-2">
-                        <span className="text-[10px] font-bold text-gray-400">{order.time}</span>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
-                          <MoreHorizontal className="h-4 w-4 text-gray-400" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* Chart Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-2 admin-card p-8">
+          <div className="flex items-center justify-between mb-10">
+            <h3 className="text-lg font-black flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-primary" /> نمو المبيعات الأسبوعي
+            </h3>
+            <div className="flex gap-2">
+              <Badge variant="outline" className="rounded-full font-bold">آخر ٧ أيام</Badge>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+          <div className="h-[350px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={CHART_DATA}>
+                <defs>
+                  <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#1414B8" stopOpacity={0.1}/>
+                    <stop offset="95%" stopColor="#1414B8" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F1F1" />
+                <XAxis 
+                  dataKey="name" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 11, fontWeight: 'bold', fill: '#94a3b8' }} 
+                  dy={15}
+                />
+                <YAxis 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 11, fontWeight: 'bold', fill: '#94a3b8' }} 
+                />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 10px 40px rgba(0,0,0,0.08)', direction: 'rtl' }}
+                  labelStyle={{ fontWeight: '900', color: '#1414B8', marginBottom: '5px' }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="sales" 
+                  stroke="#1414B8" 
+                  strokeWidth={4} 
+                  fillOpacity={1} 
+                  fill="url(#colorSales)" 
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        <Card className="admin-card p-8">
+          <h3 className="text-lg font-black mb-8 flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" /> التنبيهات الأخيرة
+          </h3>
+          <div className="space-y-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex gap-4 p-4 rounded-[20px] bg-gray-50 border border-gray-100 group hover:border-primary/20 transition-all cursor-pointer">
+                <div className="h-10 w-10 rounded-[12px] bg-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+                  <Package className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-gray-900">طلب جديد برقم #992{i}</p>
+                  <p className="text-[10px] text-gray-400 font-bold mt-1">منذ ٥ دقائق</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
     </div>
   )
 }

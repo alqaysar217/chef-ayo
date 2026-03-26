@@ -3,23 +3,59 @@
 import { ReactNode, useState, useEffect } from "react"
 import { AdminSidebar } from "@/components/admin/sidebar"
 import { AdminTopBar } from "@/components/admin/top-bar"
-import { useAuth } from "@/firebase"
-import { cn } from "@/lib/utils"
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { useRouter, usePathname } from "next/navigation"
+import { doc } from "firebase/firestore"
+import { Loader2 } from "lucide-react"
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const auth = useAuth()
+  const { user, isUserLoading } = useUser()
+  const db = useFirestore()
+  const router = useRouter()
+  const pathname = usePathname()
+
+  const adminRef = useMemoFirebase(() => {
+    if (!db || !user) return null
+    return doc(db, "admins", user.uid)
+  }, [db, user])
+
+  const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  if (!mounted) return null
+  useEffect(() => {
+    if (mounted && !isUserLoading && !isAdminLoading) {
+      if (pathname === "/admin/login") return
+      
+      if (!user) {
+        router.replace("/admin/login")
+      } else if (!adminData || adminData.role === "none") {
+        // إذا كان المستخدم مسجل دخول ولكن ليس أدمن
+        router.replace("/")
+      }
+    }
+  }, [user, isUserLoading, adminData, isAdminLoading, mounted, pathname, router])
+
+  if (!mounted || isUserLoading || (pathname !== "/admin/login" && isAdminLoading)) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-white">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="font-bold text-gray-400">جاري التحقق من الصلاحيات...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (pathname === "/admin/login") return <>{children}</>
 
   return (
-    <div className="flex h-screen w-full bg-[#F8FAFB] font-body overflow-hidden" dir="rtl">
+    <div className="flex h-screen w-full bg-[#F8FAFB] overflow-hidden" dir="rtl">
       {/* Sidebar Overlay for Mobile */}
       {isMobileOpen && (
         <div 
@@ -41,6 +77,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <AdminTopBar 
           toggleMobile={() => setIsMobileOpen(!isMobileOpen)} 
           toggleDesktop={() => setIsCollapsed(!isCollapsed)}
+          adminName={adminData?.name || "المسؤول"}
         />
         
         <main className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-10">
