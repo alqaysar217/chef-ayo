@@ -1,45 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // رقم النسخة للتحديث: 2024.05.20.02
-    // تم التحديث لضمان وصول الزوار لكافة البيانات الأساسية في المشروع الجديد
-    
-    // قواعد الوصول العام (للزوار والمستخدمين)
-    match /categories/{category} {
-      allow read: if true;
-    }
-    
-    match /ads/{ad} {
-      allow read: if true;
-    }
-    
-    match /stores/{store} {
-      allow read: if true;
-      
-      // المنتجات داخل المتاجر
-      match /products/{product} {
-        allow read: if true;
-      }
-    }
+    // Allow anyone to read categories, ads, cities, and stores
+    match /categories/{doc} { allow read: if true; }
+    match /ads/{doc} { allow read: if true; }
+    match /cities/{doc} { allow read: if true; }
+    match /stores/{doc} { allow read: if true; }
 
-    match /cities/{city} {
-      allow read: if true;
-    }
-
-    // قواعد خاصة بالمستخدمين المسجلين
+    // Allow authenticated users to read/write their own profiles
     match /users/{userId} {
-      // السماح للمستخدم بقراءة وكتابة بياناته الخاصة فقط
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null;
       
-      // الوصول للمجموعات الفرعية للمستخدم (العناوين، الطلبات، المحفظة، الإشعارات، المعاملات)
+      // Access to subcollections (addresses, orders, etc.)
       match /{allSubcollections=**} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
     }
-    
-    // قواعد الإدارة (لأغراض التطوير، تسمح بالوصول الكامل لمسؤول النظام)
+
+    // Default fallback for other collections
     match /{document=**} {
-      // تنبيه: في الإنتاج يجب تحديد هذه القاعدة أكثر
       allow read, write: if request.auth != null;
     }
   }

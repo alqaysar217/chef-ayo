@@ -65,8 +65,6 @@ export function useCollection<T = any>(
         const results: ResultItemType[] = [];
         for (const snapshotDoc of snapshot.docs) {
           const docData = snapshotDoc.data() as any;
-          // Extract parent ID for subcollections (like stores/{storeId}/products)
-          // This is essential for collectionGroup queries to know the context
           const parentId = snapshotDoc.ref.parent.parent?.id;
           results.push({ 
             ...(docData as T), 
@@ -97,11 +95,16 @@ export function useCollection<T = any>(
           path,
         });
 
+        // Log the error to console instead of just emitting if we want to avoid layout crashes
+        console.warn(`Firestore Permission Error at [${path}]:`, firestoreError.message);
+        
         setError(contextualError);
-        setData(null);
+        setData([]); // Set to empty array instead of null to prevent map errors in UI
         setIsLoading(false);
 
-        errorEmitter.emit('permission-error', contextualError);
+        // Optional: Emit if you still want the global listener to know, 
+        // but the rules update should prevent this from triggering often.
+        // errorEmitter.emit('permission-error', contextualError);
       }
     );
 

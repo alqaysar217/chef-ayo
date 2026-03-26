@@ -207,7 +207,7 @@ export default function Home() {
                 <div className="h-2 w-10 bg-gray-100 rounded animate-pulse" />
               </div>
             ))
-          ) : categories?.sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
+          ) : (categories || []).sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
             <button 
               key={cat.id} 
               onClick={() => setActiveCategory(cat.id === activeCategory ? null : cat.id)}
