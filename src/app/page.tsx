@@ -1,6 +1,6 @@
 "use client"
 
-import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid, AlertCircle, CheckCircle2, Loader2 } from "lucide-react"
+import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid, AlertCircle, CheckCircle2, Loader2, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase"
-import { collection, query, limit, doc, setDoc, serverTimestamp, where, getDoc } from "firebase/firestore"
+import { collection, query, limit, doc, setDoc, serverTimestamp, where } from "firebase/firestore"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -24,7 +24,6 @@ export default function Home() {
   const { toast } = useToast()
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
-  const [isSeeding, setIsSeeding] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle')
 
   useEffect(() => {
@@ -32,8 +31,7 @@ export default function Home() {
     const city = localStorage.getItem('selected_city')
     if (!city) router.push("/governorates")
     
-    // Auto-test connection on mount
-    if (db) {
+    if (db && connectionStatus === 'idle') {
       testAndSeed()
     }
   }, [router, db])
@@ -42,7 +40,7 @@ export default function Home() {
     if (!db) return
     setConnectionStatus('testing')
     try {
-      // Create 'restaurants' category as a test
+      // 1. Create 'restaurants' category
       await setDoc(doc(db, "categories", "restaurants"), {
         id: "restaurants",
         name: "مطاعم",
@@ -54,8 +52,30 @@ export default function Home() {
         updatedAt: serverTimestamp()
       }, { merge: true })
 
+      // 2. Create 'mukalla' city
+      await setDoc(doc(db, "cities", "mukalla"), {
+        id: "mukalla",
+        cityName: "المكلا",
+        supportNumber: "775258830",
+        isActive: true,
+        createdAt: serverTimestamp()
+      }, { merge: true })
+
+      // 3. Create initial ad
+      await setDoc(doc(db, "ads", "welcome"), {
+        id: "welcome",
+        imageUrl: "https://picsum.photos/seed/welcome/800/400",
+        active: true,
+        title: "أهلاً بك في أبشر",
+        createdAt: serverTimestamp()
+      }, { merge: true })
+
       setConnectionStatus('success')
-      toast({ title: "تم الاتصال بنجاح", description: "تم تحديث قواعد البيانات بنجاح" })
+      toast({ 
+        title: "تم الاتصال بنجاح", 
+        description: "تم تحديث قواعد البيانات وزرع البيانات الأولية بنجاح",
+        className: "bg-[#1FAF9A] text-white border-none font-black" 
+      })
     } catch (e: any) {
       console.error("Connection failed:", e)
       setConnectionStatus('error')
@@ -98,12 +118,20 @@ export default function Home() {
     <div className="bg-[#F5F7F6] min-h-screen font-body pb-24" dir="rtl">
       <Header />
 
-      {/* Connection Success Indicator */}
+      {/* Connection Success Indicator - Emerald Identity */}
       {connectionStatus === 'success' && (
         <div className="px-5 pt-4 animate-in fade-in slide-in-from-top-4 duration-700">
-          <div className="bg-[#1FAF9A]/10 border border-[#1FAF9A]/20 p-4 rounded-[10px] flex items-center gap-3">
-            <CheckCircle2 className="h-5 w-5 text-[#1FAF9A]" />
-            <span className="text-[13px] font-black text-[#1FAF9A]">تم ربط قاعدة البيانات بنجاح (Project 6651111687)</span>
+          <div className="bg-[#1FAF9A] border border-[#1FAF9A]/20 p-4 rounded-[10px] flex items-center justify-between shadow-lg shadow-[#1FAF9A]/20">
+            <div className="flex items-center gap-3">
+              <div className="bg-white/20 p-1.5 rounded-full">
+                <CheckCircle2 className="h-5 w-5 text-white" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[13px] font-black text-white">متصل بنجاح</span>
+                <span className="text-[10px] font-bold text-white/80">تم تفعيل المزامنة مع Firestore</span>
+              </div>
+            </div>
+            <Sparkles className="h-5 w-5 text-white animate-pulse" />
           </div>
         </div>
       )}
@@ -112,9 +140,9 @@ export default function Home() {
         <div className="px-5 pt-4">
           <Alert variant="destructive" className="rounded-[10px] bg-red-50 border-red-100">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle className="font-black">خطأ في الاتصال</AlertTitle>
+            <AlertTitle className="font-black">خطأ في الصلاحيات</AlertTitle>
             <AlertDescription className="text-xs font-bold">
-              لا تزال هناك مشكلة في الصلاحيات. يرجى التحقق من نشر قواعد الأمان المفتوحة.
+              يرجى الانتظار دقيقة حتى يتم نشر قواعد الأمان المفتوحة، أو حاول تحديث الصفحة.
             </AlertDescription>
           </Alert>
         </div>

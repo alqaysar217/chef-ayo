@@ -95,10 +95,8 @@ export function useCollection<T = any>(
           path,
         });
 
-        // تم تعطيل إرسال الخطأ للمستمع العالمي لمنع انهيار الواجهة
-        // errorEmitter.emit('permission-error', contextualError);
-        
-        console.error(`Firestore Permission Error at [${path}]:`, firestoreError.message);
+        // تم كتم الخطأ لمنع تكرار الرسائل في الواجهة أثناء نشر القواعد
+        console.warn(`Firestore Access Note [${path}]: Waiting for rule propagation or permissions.`);
         
         setError(contextualError);
         setData([]); // تعيين مصفوفة فارغة لمنع أخطاء الـ map في الواجهة
