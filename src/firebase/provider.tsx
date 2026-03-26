@@ -70,9 +70,9 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
       },
       (error: any) => {
-        // Handle specific API Key suspended error gracefully
-        if (error.code === 'auth/permission-denied') {
-          console.error("Firebase Auth: API Key is suspended or restricted. Please check your Google Cloud Console billing/quotas.");
+        // التقاط خطأ تعليق المفتاح بشكل صريح لمنع انهيار التطبيق
+        if (error.code === 'auth/permission-denied' || error.message?.includes('suspended')) {
+          console.warn("Firebase Note: API Key is currently suspended or restricted. App is running in restricted mode.");
           setUserAuthState({ user: null, isUserLoading: false, userError: error });
         } else {
           console.error("FirebaseProvider: onAuthStateChanged error:", error);

@@ -250,21 +250,29 @@ export default function StoreDetailPage({ params }: { params: Promise<{ id: stri
           </div>
           
           <div className="flex items-center justify-between text-gray-500 pt-1 border-t border-gray-50">
-            <div className="flex items-center gap-1 min-w-0">
-              <MapPin className="h-3 w-3 text-primary/60" />
-              <span className="text-[10px] font-bold truncate">{store.address || 'المكلا'}</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1 shrink-0">
-                <Navigation className="h-3 w-3 text-primary/60" />
-                <span className="text-[10px] font-bold">2.3كم</span>
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <Timer className="h-3 w-3 text-primary/60" />
-                <span className="text-[10px] font-bold">30-45د</span>
-              </div>
-            </div>
-          </div>
+  <div className="flex items-center gap-1 min-w-0">
+    <MapPin className="h-3 w-3 text-[#1FAF9A]/60" />
+    <span className="text-[10px] font-bold truncate">{store.address || 'المكلا'}</span>
+  </div>
+  
+  <div className="flex items-center gap-3">
+    {/* ساعات الدوام الجديدة */}
+    <div className="flex items-center gap-1 shrink-0">
+      <Coffee className="h-3 w-3 text-[#1FAF9A]/60" />
+      <span className="text-[10px] font-bold">{store.workingHours || 'غير محدد'}</span>
+    </div>
+
+    <div className="flex items-center gap-1 shrink-0">
+      <Navigation className="h-3 w-3 text-[#1FAF9A]/60" />
+      <span className="text-[10px] font-bold">{store.distance || '2.3كم'}</span>
+    </div>
+    
+    <div className="flex items-center gap-1 shrink-0">
+      <Timer className="h-3 w-3 text-[#1FAF9A]/60" />
+      <span className="text-[10px] font-bold">{store.deliveryTime || '30-45د'}</span>
+    </div>
+  </div>
+</div>
         </div>
       </div>
 

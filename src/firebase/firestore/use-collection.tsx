@@ -77,24 +77,24 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (firestoreError: FirestoreError) => {
-        let path: string = 'collection-group';
+        let path: string = 'collection';
         try {
           if ('path' in memoizedTargetRefOrQuery) {
             path = (memoizedTargetRefOrQuery as CollectionReference).path;
           } else {
             const internal = memoizedTargetRefOrQuery as any;
             const queryPath = internal._query?.path?.canonicalString?.();
-            path = queryPath || 'collection-group';
+            path = queryPath || 'query';
           }
         } catch (e) {
-          path = 'collection-group';
+          path = 'unknown';
         }
 
-        // We use console.warn instead of error during rule propagation to avoid crashing the UI
-        console.warn(`Firestore Sync Note [${path}]: Permissions might be propagating. ${firestoreError.message}`);
+        // تسجيل التحذير بدلاً من إرسال خطأ يسبب انهيار التطبيق
+        console.warn(`Firestore Access Note [${path}]: ${firestoreError.message}`);
         
         setError(firestoreError);
-        setData([]); // Set empty array to avoid .map() crashes
+        setData([]); // تعيين مصفوفة فارغة لتجنب أخطاء map
         setIsLoading(false);
       }
     );
