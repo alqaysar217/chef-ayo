@@ -4,11 +4,10 @@
 
 @layer base {
   :root {
-    /* Primary Identity: Emerald Green #1FAF9A */
-    --primary: 171 70% 40%; /* Derived from #1FAF9A */
+    /* Emerald Green #1FAF9A */
+    --primary: 171 70% 40%; 
     --primary-foreground: 0 0% 100%;
     
-    /* Backgrounds: #FFFFFF */
     --background: 0 0% 100%;
     --foreground: 221 39% 11%;
     
@@ -34,7 +33,6 @@
     --input: 150 4% 90%;
     --ring: 171 70% 40%;
     
-    /* Strict 10px Radius */
     --radius: 10px; 
   }
 
@@ -75,25 +73,8 @@
   @apply max-w-md mx-auto min-h-screen bg-background relative flex flex-col shadow-2xl;
 }
 
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
 .glass {
   @apply bg-background/95 backdrop-blur-md border-b border-border/50;
-}
-
-.btn-primary {
-  @apply bg-primary text-primary-foreground font-bold rounded-[10px] shadow-sm transition-all active:scale-95 hover:opacity-90;
-}
-
-.card-modern {
-  @apply bg-card rounded-[10px] border border-border shadow-sm transition-all;
-}
-
-/* Custom indicator style for Progress component */
-.progress-indicator {
-  @apply bg-primary transition-all duration-500 ease-in-out;
 }
 
 ::-webkit-scrollbar {

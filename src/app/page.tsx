@@ -1,18 +1,15 @@
-
 "use client"
 
-import { Search, MapPin, Star, Heart, Database, Utensils, ShoppingBasket, Pill, Coffee, Laptop, Flame, Flower2, ShoppingBag, Gift, Sparkles, Leaf, Beef, Navigation, LogIn, LayoutGrid, PlusSquare } from "lucide-react"
+import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { useRouter } from "next/navigation"
-import { useEffect, useState, useMemo } from "react"
-import { useCollection, useFirestore, useMemoFirebase, useUser, useDoc } from "@/firebase"
-import { collection, query, limit, doc, setDoc, arrayUnion, arrayRemove, where, serverTimestamp } from "firebase/firestore"
+import { useEffect, useState } from "react"
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase"
+import { collection, query, limit, doc, setDoc, serverTimestamp, where } from "firebase/firestore"
 import { cn } from "@/lib/utils"
-import { errorEmitter } from "@/firebase/error-emitter"
-import { FirestorePermissionError } from "@/firebase/errors"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/layout/header"
@@ -22,26 +19,17 @@ import Autoplay from "embla-carousel-autoplay"
 export default function Home() {
   const router = useRouter()
   const db = useFirestore()
-  const { user, isUserLoading } = useUser()
+  const { user } = useUser()
   const { toast } = useToast()
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
-  const [activeFilter, setActiveFilter] = useState<string>('all')
   const [mounted, setMounted] = useState(false)
   const [isSeeding, setIsSeeding] = useState(false)
 
   useEffect(() => {
     setMounted(true)
     const city = localStorage.getItem('selected_city')
-    if (!city) {
-      router.push("/governorates")
-    }
+    if (!city) router.push("/governorates")
   }, [router])
-
-  const userRef = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return doc(db, "users", user.uid)
-  }, [db, user])
-  const { data: userData } = useDoc(userRef)
 
   const categoriesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -63,53 +51,41 @@ export default function Home() {
     }
     return query(baseQuery, limit(15));
   }, [db, activeCategory]);
-
   const { data: stores, isLoading: isStoresLoading } = useCollection(storesQuery);
 
   const seedData = async () => {
     if (!db) return
     setIsSeeding(true)
     try {
-      // 1. Seed Cities
+      // Create test document 'مطاعم'
+      await setDoc(doc(db, "categories", "restaurants"), {
+        id: "restaurants",
+        name: "مطاعم",
+        icon: "Utensils",
+        active: true,
+        order: 1,
+        color: "bg-rose-50",
+        textColor: "text-rose-600"
+      }, { merge: true })
+
       await setDoc(doc(db, "cities", "mukalla"), {
         cityName: "المكلا",
         supportNumber: "775258830",
         isActive: true,
         createdAt: serverTimestamp()
-      })
+      }, { merge: true })
 
-      // 2. Seed Categories
-      const categoriesToSeed = [
-        { id: "restaurants", name: "مطاعم", icon: "Utensils", active: true, order: 1, color: "bg-rose-50", textColor: "text-rose-600" },
-        { id: "supermarket", name: "سوبر ماركت", icon: "ShoppingBag", active: true, order: 2, color: "bg-green-50", textColor: "text-green-600" },
-        { id: "pharmacy", name: "صيدلية", icon: "PlusSquare", active: true, order: 3, color: "bg-blue-50", textColor: "text-blue-600" }
-      ]
-      for (const cat of categoriesToSeed) {
-        await setDoc(doc(db, "categories", cat.id), cat)
-      }
-
-      // 3. Seed Ads
       await setDoc(doc(db, "ads", "welcome"), {
         imageUrl: "https://picsum.photos/seed/absher800/800/400",
         active: true,
         title: "مرحباً بك في أبشر",
         createdAt: serverTimestamp()
-      })
+      }, { merge: true })
 
-      // 4. Update Current Admin if exists
-      if (user && user.phoneNumber === "+967775258830") {
-        await setDoc(doc(db, "users", user.uid), {
-          type: "admin",
-          name: "المسؤول العام",
-          isActive: true,
-          status: "active"
-        }, { merge: true })
-      }
-
-      toast({ title: "تمت تهيئة البيانات بنجاح", description: "التطبيق جاهز الآن للاستخدام" })
-    } catch (e) {
+      toast({ title: "تم اختبار الاتصال", description: "تمت إضافة وثيقة 'مطاعم' بنجاح" })
+    } catch (e: any) {
       console.error(e)
-      toast({ title: "خطأ في التهيئة", variant: "destructive" })
+      toast({ title: "خطأ في الاتصال", description: e.message, variant: "destructive" })
     } finally {
       setIsSeeding(false)
     }
@@ -126,18 +102,18 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <div className="bg-[#F5F7F6] min-h-screen font-body transition-all duration-300" dir="rtl">
+    <div className="bg-[#F5F7F6] min-h-screen font-body" dir="rtl">
       <Header />
 
       <section className="py-4 bg-white border-b border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex gap-5 overflow-x-auto px-6 pb-2 scrollbar-hide" dir="rtl">
+        <div className="flex gap-5 overflow-x-auto px-6 pb-2 scrollbar-hide">
           <button 
             onClick={() => setActiveCategory(null)}
-            className="flex flex-col items-center gap-2 shrink-0 group"
+            className="flex flex-col items-center gap-2 shrink-0"
           >
             <div className={cn(
-              "h-16 w-16 rounded-[20px] flex items-center justify-center transition-all duration-300 shadow-lg border-2",
-              activeCategory === null ? "bg-primary text-white border-primary scale-105 shadow-primary/30" : "bg-secondary/20 text-gray-500 border-transparent"
+              "h-16 w-16 rounded-[10px] flex items-center justify-center transition-all shadow-lg border-2",
+              activeCategory === null ? "bg-primary text-white border-primary shadow-primary/30" : "bg-secondary/20 text-gray-500 border-transparent"
             )}>
               <span className="text-sm font-black">الكل</span>
             </div>
@@ -145,25 +121,16 @@ export default function Home() {
           </button>
 
           {isCategoriesLoading ? (
-            [1, 2, 3].map(i => (
-              <div key={i} className="flex flex-col items-center gap-2 shrink-0">
-                <div className="h-16 w-16 rounded-[20px] bg-primary/5 animate-pulse" />
-                <div className="h-2 w-10 bg-primary/5 rounded animate-pulse" />
-              </div>
-            ))
+            [1, 2, 3].map(i => <div key={i} className="h-16 w-16 rounded-[10px] bg-primary/5 animate-pulse shrink-0" />)
           ) : categories?.length === 0 ? (
-            <Button onClick={seedData} disabled={isSeeding} variant="outline" className="h-16 w-32 rounded-[20px] border-dashed border-primary text-primary font-black text-xs">
-              {isSeeding ? "جاري التهيئة..." : "إضافة البيانات الأولية"}
+            <Button onClick={seedData} disabled={isSeeding} variant="outline" className="h-16 w-32 rounded-[10px] border-dashed border-primary text-primary font-black text-xs">
+              {isSeeding ? "جاري الاختبار..." : "اختبار الاتصال"}
             </Button>
           ) : (categories || []).sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
-            <button 
-              key={cat.id} 
-              onClick={() => setActiveCategory(cat.id === activeCategory ? null : cat.id)}
-              className="flex flex-col items-center gap-2 shrink-0 group active:scale-95 transition-all"
-            >
+            <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className="flex flex-col items-center gap-2 shrink-0">
               <div className={cn(
-                "h-16 w-16 rounded-[20px] flex items-center justify-center transition-all duration-300 shadow-lg border-2",
-                activeCategory === cat.id ? "bg-primary text-white border-primary scale-105" : "bg-white text-gray-500 border-gray-100 shadow-gray-100",
+                "h-16 w-16 rounded-[10px] flex items-center justify-center transition-all shadow-lg border-2",
+                activeCategory === cat.id ? "bg-primary text-white border-primary" : "bg-white text-gray-500 border-gray-100",
               )}>
                 {getCategoryIcon(cat)}
               </div>
@@ -178,18 +145,12 @@ export default function Home() {
           <CarouselContent>
             {ads && ads.length > 0 ? ads.map((ad: any) => (
               <CarouselItem key={ad.id}>
-                <Link href={ad.storeId ? `/store/${ad.storeId}` : '#'}>
-                  <Card className="border-none shadow-sm rounded-[10px] overflow-hidden relative h-44 transition-all active:scale-[0.98]">
-                    <Image src={ad.imageUrl} alt="banner" fill className="object-cover" />
-                  </Card>
-                </Link>
+                <Card className="border-none shadow-sm rounded-[10px] overflow-hidden h-44 relative">
+                  <Image src={ad.imageUrl} alt="banner" fill className="object-cover" />
+                </Card>
               </CarouselItem>
             )) : (
-              <CarouselItem>
-                <div className="h-44 bg-primary/5 rounded-[10px] animate-pulse flex items-center justify-center text-primary/20">
-                  <Database className="h-10 w-10" />
-                </div>
-              </CarouselItem>
+              <CarouselItem><div className="h-44 bg-primary/5 rounded-[10px] flex items-center justify-center text-primary/20"><Database className="h-10 w-10" /></div></CarouselItem>
             )}
           </CarouselContent>
         </Carousel>
@@ -201,31 +162,25 @@ export default function Home() {
           [1, 2].map(i => <div key={i} className="h-32 w-full bg-primary/5 rounded-[10px] animate-pulse mb-4" />)
         ) : stores?.length === 0 ? (
           <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-primary/20">
-            <p className="text-xs text-gray-400 mb-4">لا توجد متاجر في منطقتك حالياً</p>
+            <p className="text-xs text-gray-400 mb-4">لا توجد متاجر حالياً</p>
             <Button onClick={seedData} disabled={isSeeding} variant="outline" className="rounded-[10px] text-xs border-primary text-primary font-black">
-              {isSeeding ? "جاري البناء..." : "تجهيز تطبيق أبشر"}
+              تهيئة البيانات
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             {stores?.map((store: any) => (
               <Link key={store.id} href={`/store/${store.id}`}>
-                <Card className="border-none shadow-sm rounded-[10px] overflow-hidden bg-white active:scale-[0.98] transition-all">
+                <Card className="border-none shadow-sm rounded-[10px] bg-white overflow-hidden">
                   <CardContent className="p-3 flex items-start gap-4">
-                    <div className="relative w-20 h-20 shadow-sm overflow-hidden rounded-[10px] bg-secondary/10 shrink-0">
+                    <div className="relative w-20 h-20 rounded-[10px] bg-secondary/10 shrink-0 overflow-hidden">
                       <Image src={store.logoUrl || `https://picsum.photos/seed/${store.id}/200`} alt={store.name} fill className="object-cover" />
                     </div>
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1">
                       <h3 className="font-bold text-sm text-primary">{store.name}</h3>
-                      <div className="flex items-center gap-1 text-gray-400">
-                        <MapPin className="h-3 w-3" />
-                        <span className="text-[10px] font-medium">{store.address || 'المكلا'}</span>
-                      </div>
+                      <div className="flex items-center gap-1 text-gray-400 text-[10px]"><MapPin className="h-3 w-3" /> {store.address || 'المكلا'}</div>
                       <div className="flex items-center gap-2 pt-1">
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3 w-3 fill-primary text-primary" />
-                          <span className="text-[10px] font-bold text-gray-500">{store.averageRating || 4.5}</span>
-                        </div>
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-gray-500"><Star className="h-3 w-3 fill-primary text-primary" /> {store.averageRating || 4.5}</div>
                         <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black h-4 px-1.5">مفتوح</Badge>
                       </div>
                     </div>
@@ -237,7 +192,6 @@ export default function Home() {
         )}
       </section>
 
-      {/* Seeding Trigger for Developers */}
       <div className="fixed bottom-24 right-4 z-50 opacity-20 hover:opacity-100 transition-opacity">
         <Button size="icon" variant="ghost" onClick={seedData} disabled={isSeeding} className="bg-white shadow-md rounded-full h-10 w-10 border border-primary/20 text-primary">
           <Database className="h-5 w-5" />
