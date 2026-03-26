@@ -40,7 +40,7 @@ export default function Home() {
     if (!db) return
     setConnectionStatus('testing')
     try {
-      // 1. Create 'restaurants' category
+      // 1. Create 'restaurants' category - Verifies Write Access
       await setDoc(doc(db, "categories", "restaurants"), {
         id: "restaurants",
         name: "مطاعم",
@@ -86,7 +86,7 @@ export default function Home() {
     if (!db) return null
     return query(collection(db, "categories"), limit(20))
   }, [db])
-  const { data: categories, isLoading: isCategoriesLoading } = useCollection(categoriesQuery)
+  const { data: categories, isLoading: isCategoriesLoading, error: categoriesError } = useCollection(categoriesQuery)
 
   const adsQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -119,7 +119,7 @@ export default function Home() {
       <Header />
 
       {/* Connection Success Indicator - Emerald Identity */}
-      {connectionStatus === 'success' && (
+      {connectionStatus === 'success' && !categoriesError && (
         <div className="px-5 pt-4 animate-in fade-in slide-in-from-top-4 duration-700">
           <div className="bg-[#1FAF9A] border border-[#1FAF9A]/20 p-4 rounded-[10px] flex items-center justify-between shadow-lg shadow-[#1FAF9A]/20">
             <div className="flex items-center gap-3">
@@ -136,15 +136,22 @@ export default function Home() {
         </div>
       )}
 
-      {connectionStatus === 'error' && (
+      {(connectionStatus === 'error' || categoriesError) && (
         <div className="px-5 pt-4">
           <Alert variant="destructive" className="rounded-[10px] bg-red-50 border-red-100">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle className="font-black">خطأ في الصلاحيات</AlertTitle>
+            <AlertTitle className="font-black">بانتظار مزامنة القواعد</AlertTitle>
             <AlertDescription className="text-xs font-bold">
-              يرجى الانتظار دقيقة حتى يتم نشر قواعد الأمان المفتوحة، أو حاول تحديث الصفحة.
+              يتم الآن تحديث قواعد الأمان في السحابة. يرجى الانتظار بضع ثوانٍ ثم تحديث الصفحة.
             </AlertDescription>
           </Alert>
+          <Button 
+            onClick={testAndSeed} 
+            variant="outline" 
+            className="w-full mt-2 rounded-[10px] text-xs font-black border-[#1FAF9A] text-[#1FAF9A]"
+          >
+            إعادة محاولة الاتصال
+          </Button>
         </div>
       )}
 
@@ -206,7 +213,7 @@ export default function Home() {
         </div>
         {isStoresLoading ? (
           [1, 2].map(i => <div key={i} className="h-32 w-full bg-[#1FAF9A]/5 rounded-[10px] animate-pulse mb-4" />)
-        ) : stores?.length === 0 ? (
+        ) : !stores || stores.length === 0 ? (
           <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-[#1FAF9A]/20">
             <p className="text-xs text-gray-400 mb-4">لا توجد متاجر حالياً في مدينتك</p>
             <Button onClick={testAndSeed} disabled={connectionStatus === 'testing'} variant="outline" className="rounded-[10px] text-xs border-[#1FAF9A] text-[#1FAF9A] font-black">
@@ -215,7 +222,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {stores?.map((store: any) => (
+            {stores.map((store: any) => (
               <Link key={store.id} href={`/store/${store.id}`}>
                 <Card className="border-none shadow-sm rounded-[10px] bg-white overflow-hidden">
                   <CardContent className="p-3 flex items-start gap-4">

@@ -96,7 +96,7 @@ export function useCollection<T = any>(
         });
 
         // تم كتم الخطأ لمنع تكرار الرسائل في الواجهة أثناء نشر القواعد
-        console.warn(`Firestore Access Note [${path}]: Waiting for rule propagation or permissions.`);
+        console.warn(`Firestore Access Note [${path}]: Rules are propagating or permissions are restricted.`);
         
         setError(contextualError);
         setData([]); // تعيين مصفوفة فارغة لمنع أخطاء الـ map في الواجهة
