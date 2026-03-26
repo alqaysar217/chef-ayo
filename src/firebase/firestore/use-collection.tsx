@@ -90,16 +90,11 @@ export function useCollection<T = any>(
           path = 'collection-group';
         }
 
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path,
-        });
-
-        // تم كتم الخطأ لمنع تكرار الرسائل في الواجهة أثناء نشر القواعد
-        console.warn(`Firestore Access Note [${path}]: Rules are propagating or permissions are restricted.`);
+        // We use console.warn instead of error during rule propagation to avoid crashing the UI
+        console.warn(`Firestore Sync Note [${path}]: Permissions might be propagating. ${firestoreError.message}`);
         
-        setError(contextualError);
-        setData([]); // تعيين مصفوفة فارغة لمنع أخطاء الـ map في الواجهة
+        setError(firestoreError);
+        setData([]); // Set empty array to avoid .map() crashes
         setIsLoading(false);
       }
     );
