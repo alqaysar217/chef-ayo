@@ -1,6 +1,6 @@
 "use client"
 
-import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid, AlertCircle, CheckCircle2, Loader2, Sparkles } from "lucide-react"
+import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid, AlertCircle, CheckCircle2, Loader2, Sparkles, Coffee } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase"
-import { collection, query, limit, doc, setDoc, serverTimestamp, where } from "firebase/firestore"
+import { collection, query, limit, doc, setDoc, serverTimestamp, where, orderBy } from "firebase/firestore"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -40,19 +40,22 @@ export default function Home() {
     if (!db) return
     setConnectionStatus('testing')
     try {
-      // 1. Create 'restaurants' category
-      await setDoc(doc(db, "categories", "restaurants"), {
-        id: "restaurants",
-        name: "مطاعم",
-        icon: "Utensils",
-        active: true,
-        order: 1,
-        color: "bg-rose-50",
-        textColor: "text-rose-600",
-        updatedAt: serverTimestamp()
-      }, { merge: true })
+      // 1. SEED CATEGORIES
+      const cats = [
+        { id: 'cat_1', name: 'مطاعم', icon: 'Utensils', active: true, order: 1, color: "bg-rose-50", textColor: "text-rose-600" },
+        { id: 'cat_2', name: 'سوبر ماركت', icon: 'ShoppingBag', active: true, order: 2, color: "bg-blue-50", textColor: "text-blue-600" },
+        { id: 'cat_3', name: 'صيدليات', icon: 'PlusSquare', active: true, order: 3, color: "bg-green-50", textColor: "text-green-600" },
+        { id: 'cat_4', name: 'مخبوزات', icon: 'Coffee', active: true, order: 4, color: "bg-amber-50", textColor: "text-amber-600" }
+      ]
 
-      // 2. Create 'mukalla' city
+      for (const cat of cats) {
+        await setDoc(doc(db, "categories", cat.id), {
+          ...cat,
+          updatedAt: serverTimestamp()
+        }, { merge: true })
+      }
+
+      // 2. SEED CITIES
       await setDoc(doc(db, "cities", "mukalla"), {
         id: "mukalla",
         cityName: "المكلا",
@@ -61,30 +64,30 @@ export default function Home() {
         createdAt: serverTimestamp()
       }, { merge: true })
 
-      // 3. Create initial ad
-      await setDoc(doc(db, "ads", "welcome"), {
-        id: "welcome",
-        imageUrl: "https://picsum.photos/seed/welcome/800/400",
+      // 3. SEED ADS
+      await setDoc(doc(db, "ads", "ad_1"), {
+        id: "ad_1",
+        imageUrl: "https://picsum.photos/seed/welcome_absher/800/400",
         active: true,
-        title: "أهلاً بك في أبشر",
+        title: "مرحباً بكم في أبشر",
         createdAt: serverTimestamp()
       }, { merge: true })
 
       setConnectionStatus('success')
       toast({ 
-        title: "متصل بنجاح", 
-        description: "تمت مزامنة البيانات مع المشروع 6651111687",
+        title: "تمت التهيئة بنجاح", 
+        description: "تم زرع البيانات الأساسية في المشروع 6651111687",
         className: "bg-[#1FAF9A] text-white border-none font-black" 
       })
     } catch (e: any) {
-      console.warn("Seeding attempt failed (expected during rules propagation):", e.message)
+      console.warn("Seeding attempt failed:", e.message)
       setConnectionStatus('error')
     }
   }
 
   const categoriesQuery = useMemoFirebase(() => {
     if (!db) return null
-    return query(collection(db, "categories"), limit(20))
+    return query(collection(db, "categories"), orderBy("order", "asc"), limit(20))
   }, [db])
   const { data: categories, isLoading: isCategoriesLoading, error: categoriesError } = useCollection(categoriesQuery)
 
@@ -106,10 +109,13 @@ export default function Home() {
 
   const getCategoryIcon = (cat: any) => {
     const s = "h-6 w-6"
-    if (cat.id === 'restaurants') return <Utensils className={s} />
-    if (cat.id === 'supermarket') return <ShoppingBag className={s} />
-    if (cat.id === 'pharmacy') return <PlusSquare className={s} />
-    return <LayoutGrid className={s} />
+    switch (cat.icon) {
+      case 'Utensils': return <Utensils className={s} />
+      case 'ShoppingBag': return <ShoppingBag className={s} />
+      case 'PlusSquare': return <PlusSquare className={s} />
+      case 'Coffee': return <Coffee className={s} />
+      default: return <LayoutGrid className={s} />
+    }
   }
 
   if (!mounted) return null;
@@ -126,8 +132,8 @@ export default function Home() {
                 <CheckCircle2 className="h-5 w-5 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[13px] font-black text-white">متصل بنجاح</span>
-                <span className="text-[10px] font-bold text-white/80">المشروع نشط ومزامن</span>
+                <span className="text-[13px] font-black text-white">تمت تهيئة البيانات</span>
+                <span className="text-[10px] font-bold text-white/80">المشروع 6651111687 نشط</span>
               </div>
             </div>
             <Sparkles className="h-5 w-5 text-white animate-pulse" />
@@ -139,9 +145,9 @@ export default function Home() {
         <div className="px-5 pt-4">
           <Alert variant="destructive" className="rounded-[10px] bg-amber-50 border-amber-100 text-amber-900">
             <AlertCircle className="h-4 w-4 text-amber-600" />
-            <AlertTitle className="font-black">جاري مزامنة القواعد</AlertTitle>
+            <AlertTitle className="font-black">بانتظار مزامنة السحابة</AlertTitle>
             <AlertDescription className="text-xs font-bold">
-              يتم الآن نشر تحديثات الأمان في السحابة. يرجى الانتظار بضع ثوانٍ ثم المحاولة مجدداً.
+              يرجى الانتظار بضع ثوانٍ حتى يتم تفعيل القواعد الجديدة ثم اضغط تحديث.
             </AlertDescription>
           </Alert>
           <Button 
@@ -170,7 +176,7 @@ export default function Home() {
           </button>
 
           {isCategoriesLoading ? (
-            [1, 2, 3].map(i => <div key={i} className="h-16 w-16 rounded-[10px] bg-[#1FAF9A]/5 animate-pulse shrink-0" />)
+            [1, 2, 3, 4].map(i => <div key={i} className="h-16 w-16 rounded-[10px] bg-[#1FAF9A]/5 animate-pulse shrink-0" />)
           ) : (categories || []).map((cat: any) => (
             <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className="flex flex-col items-center gap-2 shrink-0">
               <div className={cn(
@@ -192,6 +198,9 @@ export default function Home() {
               <CarouselItem key={ad.id}>
                 <Card className="border-none shadow-sm rounded-[10px] overflow-hidden h-44 relative">
                   <Image src={ad.imageUrl} alt="banner" fill className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-4">
+                    <p className="text-white font-black text-sm">{ad.title}</p>
+                  </div>
                 </Card>
               </CarouselItem>
             )) : (
