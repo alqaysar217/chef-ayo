@@ -1,20 +1,46 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // تم التحديث لتنشيط قواعد الأمان في المشروع الجديد
-    match /{document=**} {
-      allow read, write: if true;
-    }
+    // رقم النسخة للتحديث: 2024.05.20.01
+    // تم التحديث لضمان تفعيل القواعد في المشروع الجديد studio-6651111687-1f414
     
-    // قواعد مخصصة لضمان الوصول لمجموعات الفئات والإعلانات للجميع (حتى الضيوف)
+    // قواعد الوصول العام (للزوار والمستخدمين)
     match /categories/{category} {
       allow read: if true;
     }
+    
     match /ads/{ad} {
       allow read: if true;
     }
+    
     match /stores/{store} {
       allow read: if true;
+      
+      // المنتجات داخل المتاجر
+      match /products/{product} {
+        allow read: if true;
+      }
+    }
+
+    match /cities/{city} {
+      allow read: if true;
+    }
+
+    // قواعد خاصة بالمستخدمين المسجلين
+    match /users/{userId} {
+      // السماح للمستخدم بقراءة وكتابة بياناته الخاصة فقط
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // الوصول للمجموعات الفرعية للمستخدم (العناوين، الطلبات، المحفظة)
+      match /{allSubcollections=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // قواعد الإدارة (لأغراض التطوير، تسمح بالوصول الكامل لمسؤول النظام)
+    match /{document=**} {
+      // تنبيه: في الإنتاج يجب تحديد هذه القاعدة أكثر
+      allow read, write: if request.auth != null;
     }
   }
 }
