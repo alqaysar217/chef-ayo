@@ -1,7 +1,0 @@
-<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="200" height="200" rx="20" fill="hsl(var(--primary))" fill-opacity="0.1"/>
-<path d="M40 160V120L70 100L100 130L130 90L160 110V160H40Z" fill="hsl(var(--primary))" fill-opacity="0.5"/>
-<path d="M40 120L70 100L100 130L130 90L160 110" stroke="hsl(var(--primary))" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="50" y="50" width="100" height="20" rx="5" fill="hsl(var(--muted))"/>
-<rect x="50" y="80" width="70" height="10" rx="5" fill="hsl(var(--muted))"/>
-</svg>

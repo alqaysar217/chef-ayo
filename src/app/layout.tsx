@@ -1,12 +1,14 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
-import { AppProvider } from '@/components/app-provider';
-import { FirebaseClientProvider } from '@/firebase';
+import type { Metadata } from "next";
+import { Cairo } from "next/font/google";
+import "./globals.css";
+import { ClientSideReset } from "@/components/ClientSideReset";
+import { ThemeProvider } from "@/components/theme-provider";
+
+const cairo = Cairo({ subsets: ["arabic"] });
 
 export const metadata: Metadata = {
-  title: 'حصالة',
-  description: 'لعبة تساعدك على التوفير بذكاء.',
+  title: "محفظتي اليمنية",
+  description: "إدارة المصاريف الشخصية بالريال اليمني",
 };
 
 export default function RootLayout({
@@ -16,21 +18,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-body antialiased">
-        <FirebaseClientProvider>
-          <AppProvider>
-            {children}
-          </AppProvider>
-        </FirebaseClientProvider>
-        <Toaster />
+      <body className={`${cairo.className} gradient-bg min-h-screen`}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ClientSideReset />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
