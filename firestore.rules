@@ -1,8 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // تم التحديث لتنشيط قواعد الأمان في المشروع الجديد
     match /{document=**} {
       allow read, write: if true;
+    }
+    
+    // قواعد مخصصة لضمان الوصول لمجموعات الفئات والإعلانات للجميع (حتى الضيوف)
+    match /categories/{category} {
+      allow read: if true;
+    }
+    match /ads/{ad} {
+      allow read: if true;
+    }
+    match /stores/{store} {
+      allow read: if true;
     }
   }
 }

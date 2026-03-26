@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Search, MapPin, Star, Heart, Database, Utensils, ShoppingBasket, Pill, Coffee, Laptop, Flame, Flower2, ShoppingBag, Gift, Sparkles, Leaf, Beef, Navigation, LogIn, LayoutGrid } from "lucide-react"
@@ -47,7 +46,7 @@ export default function Home() {
     if (!db) return null
     return query(collection(db, "categories"), limit(20))
   }, [db])
-  const { data: categories } = useCollection(categoriesQuery)
+  const { data: categories, isLoading: isCategoriesLoading } = useCollection(categoriesQuery)
 
   const adsQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -77,8 +76,6 @@ export default function Home() {
     if (activeFilter === 'top_rated') {
       return list.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
     }
-
-    // 'nearest' logic can be added here if coordinates are available, currently mocked
     
     return list;
   }, [stores, activeFilter, userData?.favoritesStoreIds]);
@@ -111,7 +108,7 @@ export default function Home() {
   }
 
   const seedData = async () => {
-    if (!user || !db) return
+    if (!db) return
     setIsSeeding(true)
     try {
       const categoriesToSeed = [
@@ -124,8 +121,7 @@ export default function Home() {
         { id: "beauty", name: "تجميل", color: "bg-pink-50", textColor: "text-pink-600", order: 7, icon: "✨" },
         { id: "vegetables", name: "خضروات", color: "bg-emerald-50", textColor: "text-emerald-700", order: 8, icon: "🥦" },
         { id: "meat", name: "لحوم", color: "bg-red-50", textColor: "text-red-700", order: 9, icon: "🥩" },
-        { id: "spices", name: "بهارات", color: "bg-orange-50", textColor: "text-orange-700", order: 10, icon: "🌶️" },
-        { id: "honey", name: "عسل", color: "bg-yellow-50", textColor: "text-yellow-800", order: 11, icon: "🍯" }
+        { id: "honey", name: "عسل", color: "bg-yellow-50", textColor: "text-yellow-800", order: 10, icon: "🍯" }
       ]
       for (const cat of categoriesToSeed) {
         await setDoc(doc(db, "categories", cat.id), cat)
@@ -169,7 +165,6 @@ export default function Home() {
     <div className="bg-[#F5F7F6] min-h-screen font-body transition-all duration-300" dir="rtl">
       <Header />
 
-      {/* تنبيه الزائر - يظهر فقط بعد التأكد من عدم وجود مستخدم مسجل */}
       {!isUserLoading && !user && (
         <div className="px-5 pt-4 animate-in fade-in slide-in-from-top-2 duration-500">
           <div className="bg-amber-50 border border-amber-100 p-4 rounded-[10px] flex items-center justify-between">
@@ -205,7 +200,14 @@ export default function Home() {
             </span>
           </button>
 
-          {categories?.sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
+          {isCategoriesLoading ? (
+            [1, 2, 3, 4].map(i => (
+              <div key={i} className="flex flex-col items-center gap-2 shrink-0">
+                <div className="h-16 w-16 rounded-[20px] bg-gray-100 animate-pulse" />
+                <div className="h-2 w-10 bg-gray-100 rounded animate-pulse" />
+              </div>
+            ))
+          ) : categories?.sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
             <button 
               key={cat.id} 
               onClick={() => setActiveCategory(cat.id === activeCategory ? null : cat.id)}
@@ -255,7 +257,6 @@ export default function Home() {
           <h3 className="font-bold text-primary">المتاجر المتاحة</h3>
         </div>
 
-        {/* Filter Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide -mx-1 px-1 mb-2">
           {[
             { id: 'all', label: 'الكل', icon: LayoutGrid },
@@ -340,7 +341,7 @@ export default function Home() {
           ) : (
             <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-gray-200">
               <p className="text-xs text-gray-400">لا توجد بيانات متاحة</p>
-              {!isUserLoading && user && (
+              {db && (
                 <Button onClick={seedData} disabled={isSeeding} variant="outline" className="mt-4 rounded-[10px] h-10 text-xs border-primary text-primary font-bold">
                   {isSeeding ? "جاري البناء..." : "تجهيز تطبيق أبشر"}
                 </Button>
@@ -350,7 +351,7 @@ export default function Home() {
         </div>
       </section>
 
-      {!isUserLoading && user && stores && stores.length > 0 && (
+      {db && stores && stores.length > 0 && (
         <div className="fixed bottom-24 right-4 z-50 opacity-10 hover:opacity-100 transition-opacity">
           <Button size="icon" variant="ghost" onClick={seedData} disabled={isSeeding} className="bg-white shadow-md rounded-full h-10 w-10 border">
             <Database className="h-5 w-5" />

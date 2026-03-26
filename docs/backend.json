@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -12,6 +11,8 @@
         "favoritesProductIds": { "type": "array" },
         "loyaltyPoints": { "type": "number" },
         "subscriptionId": { "type": "string" },
+        "balance": { "type": "number" },
+        "isActive": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },
@@ -28,16 +29,14 @@
       "description": "المتاجر والمطاعم",
       "properties": {
         "id": { "type": "string" },
-        "cityId": { "type": "string", "description": "Reference to City" },
-        "categoryId": { "type": "string" },
+        "cityId": { "type": "string" },
+        "categoryIds": { "type": "array" },
         "name": { "type": "string" },
-        "logo": { "type": "string" },
-        "coverImage": { "type": "string" },
-        "location": { "type": "object", "description": "Geopoint" },
-        "rating": { "type": "number" },
-        "deliveryTime": { "type": "number", "description": "In minutes" },
-        "isOpen": { "type": "boolean" },
-        "isTopRated": { "type": "boolean" }
+        "logoUrl": { "type": "string" },
+        "address": { "type": "string" },
+        "averageRating": { "type": "number" },
+        "deliveryTime": { "type": "string" },
+        "status": { "type": "string" }
       }
     },
     "Product": {
@@ -45,38 +44,31 @@
       "properties": {
         "id": { "type": "string" },
         "storeId": { "type": "string" },
-        "filterId": { "type": "string" },
         "name": { "type": "string" },
         "description": { "type": "string" },
-        "image": { "type": "string" },
+        "imageUrl": { "type": "string" },
         "price": { "type": "number" },
-        "hasVariants": { "type": "boolean" }
+        "category": { "type": "string" },
+        "rating": { "type": "number" }
       }
     },
-    "Order": {
-      "description": "نظام الطلبات المتكامل",
+    "Category": {
+      "description": "فئات المتاجر",
       "properties": {
         "id": { "type": "string" },
-        "orderNumber": { "type": "string" },
-        "customerId": { "type": "string" },
-        "driverId": { "type": "string" },
-        "storeId": { "type": "string" },
-        "items": { "type": "array" },
-        "totalPrice": { "type": "number" },
-        "deliveryFee": { "type": "number" },
-        "status": { "type": "string", "enum": ["pending", "accepted", "preparing", "onWay", "delivered", "canceled"] },
-        "paymentMethod": { "type": "string" },
-        "location": { "type": "object", "description": "Geopoint" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "textColor": { "type": "string" },
+        "order": { "type": "number" }
       }
     },
-    "AdminSettings": {
-      "description": "إعدادات النظام العليا",
+    "Ad": {
+      "description": "الإعلانات والبانرات",
       "properties": {
-        "allowedAdmins": { "type": "array", "description": "Phone numbers list" },
-        "vipSilverPrice": { "type": "number" },
-        "vipGoldPrice": { "type": "number" },
-        "pointsToCashRate": { "type": "number" }
+        "id": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "storeId": { "type": "string" }
       }
     }
   },
@@ -84,10 +76,8 @@
     "/cities/{cityId}": { "schema": "City" },
     "/stores/{storeId}": { "schema": "Store" },
     "/stores/{storeId}/products/{productId}": { "schema": "Product" },
-    "/stores/{storeId}/products/{productId}/variants/{vId}": { "description": "خيارات المنتج" },
-    "/orders/{orderId}": { "schema": "Order" },
     "/users/{userId}": { "schema": "User" },
-    "/users/{userId}/wallet/{id}": { "description": "محفظة المستخدم" },
-    "/admin_settings/settings": { "schema": "AdminSettings" }
+    "/categories/{categoryId}": { "schema": "Category" },
+    "/ads/{adId}": { "schema": "Ad" }
   }
 }
