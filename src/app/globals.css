@@ -4,26 +4,38 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* Primary Identity: Emerald Green #1FAF9A */
+    --primary: 171 70% 40%; /* Derived from #1FAF9A */
+    --primary-foreground: 0 0% 100%;
+    
+    /* Backgrounds: #FFFFFF */
+    --background: 0 0% 100%;
+    --foreground: 221 39% 11%;
+    
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 221 39% 11%;
+    
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 210 100% 50%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
+    --popover-foreground: 221 39% 11%;
+    
+    --secondary: 150 4% 96%;
+    --secondary-foreground: 221 39% 11%;
+    
+    --muted: 150 4% 92%;
+    --muted-foreground: 215 14% 46%;
+    
+    --accent: 171 70% 40%;
+    --accent-foreground: 0 0% 100%;
+    
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 1rem;
+    
+    --border: 150 4% 90%;
+    --input: 150 4% 90%;
+    --ring: 171 70% 40%;
+    
+    /* Strict 10px Radius */
+    --radius: 10px; 
   }
 
   .dark {
@@ -33,19 +45,19 @@
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 32% 17%;
+    --primary: 171 70% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 17%;
+    --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 217 32% 17%;
+    --accent: 217 33% 17%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 17%;
-    --input: 217 32% 17%;
-    --ring: 224 76% 48%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 171 70% 40%;
   }
 }
 
@@ -54,15 +66,36 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-foreground font-body;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
-.gradient-bg {
-  @apply bg-gradient-to-br from-primary/10 via-background to-secondary/20;
+.mobile-container {
+  @apply max-w-md mx-auto min-h-screen bg-background relative flex flex-col shadow-2xl;
 }
 
-.glass-card {
-  @apply bg-card/80 backdrop-blur-md border border-white/10 shadow-xl;
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.glass {
+  @apply bg-background/95 backdrop-blur-md border-b border-border/50;
+}
+
+.btn-primary {
+  @apply bg-primary text-primary-foreground font-bold rounded-[10px] shadow-sm transition-all active:scale-95 hover:opacity-90;
+}
+
+.card-modern {
+  @apply bg-card rounded-[10px] border border-border shadow-sm transition-all;
+}
+
+/* Custom indicator style for Progress component */
+.progress-indicator {
+  @apply bg-primary transition-all duration-500 ease-in-out;
+}
+
+::-webkit-scrollbar {
+  display: none;
 }
