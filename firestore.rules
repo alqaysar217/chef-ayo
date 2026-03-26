@@ -1,8 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // رقم النسخة للتحديث: 2024.05.20.01
-    // تم التحديث لضمان تفعيل القواعد في المشروع الجديد studio-6651111687-1f414
+    // رقم النسخة للتحديث: 2024.05.20.02
+    // تم التحديث لضمان وصول الزوار لكافة البيانات الأساسية في المشروع الجديد
     
     // قواعد الوصول العام (للزوار والمستخدمين)
     match /categories/{category} {
@@ -31,7 +31,7 @@ service cloud.firestore {
       // السماح للمستخدم بقراءة وكتابة بياناته الخاصة فقط
       allow read, write: if request.auth != null && request.auth.uid == userId;
       
-      // الوصول للمجموعات الفرعية للمستخدم (العناوين، الطلبات، المحفظة)
+      // الوصول للمجموعات الفرعية للمستخدم (العناوين، الطلبات، المحفظة، الإشعارات، المعاملات)
       match /{allSubcollections=**} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
