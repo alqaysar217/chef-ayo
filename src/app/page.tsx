@@ -1,6 +1,6 @@
 "use client"
 
-import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid } from "lucide-react"
+import { Database, Utensils, ShoppingBag, PlusSquare, MapPin, Star, LayoutGrid, AlertCircle } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/layout/header"
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function Home() {
   const router = useRouter()
@@ -35,13 +36,13 @@ export default function Home() {
     if (!db) return null
     return query(collection(db, "categories"), limit(20))
   }, [db])
-  const { data: categories, isLoading: isCategoriesLoading } = useCollection(categoriesQuery)
+  const { data: categories, isLoading: isCategoriesLoading, error: categoriesError } = useCollection(categoriesQuery)
 
   const adsQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "ads"), limit(5))
   }, [db])
-  const { data: ads } = useCollection(adsQuery)
+  const { data: ads, error: adsError } = useCollection(adsQuery)
 
   const storesQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -53,11 +54,13 @@ export default function Home() {
   }, [db, activeCategory]);
   const { data: stores, isLoading: isStoresLoading } = useCollection(storesQuery);
 
+  const hasPermissionError = categoriesError || adsError
+
   const seedData = async () => {
     if (!db) return
     setIsSeeding(true)
     try {
-      // Create test document 'مطاعم'
+      // إضافة فئة مطاعم
       await setDoc(doc(db, "categories", "restaurants"), {
         id: "restaurants",
         name: "مطاعم",
@@ -68,13 +71,18 @@ export default function Home() {
         textColor: "text-rose-600"
       }, { merge: true })
 
-      await setDoc(doc(db, "cities", "mukalla"), {
-        cityName: "المكلا",
-        supportNumber: "775258830",
-        isActive: true,
-        createdAt: serverTimestamp()
+      // إضافة فئة سوبر ماركت
+      await setDoc(doc(db, "categories", "supermarket"), {
+        id: "supermarket",
+        name: "سوبر ماركت",
+        icon: "ShoppingBag",
+        active: true,
+        order: 2,
+        color: "bg-emerald-50",
+        textColor: "text-emerald-600"
       }, { merge: true })
 
+      // إضافة إعلان ترحيبي
       await setDoc(doc(db, "ads", "welcome"), {
         imageUrl: "https://picsum.photos/seed/absher800/800/400",
         active: true,
@@ -82,7 +90,7 @@ export default function Home() {
         createdAt: serverTimestamp()
       }, { merge: true })
 
-      toast({ title: "تم اختبار الاتصال", description: "تمت إضافة وثيقة 'مطاعم' بنجاح" })
+      toast({ title: "تم اختبار الاتصال", description: "تمت إضافة البيانات الأساسية بنجاح" })
     } catch (e: any) {
       console.error(e)
       toast({ title: "خطأ في الاتصال", description: e.message, variant: "destructive" })
@@ -102,8 +110,20 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <div className="bg-[#F5F7F6] min-h-screen font-body" dir="rtl">
+    <div className="bg-[#F5F7F6] min-h-screen font-body pb-24" dir="rtl">
       <Header />
+
+      {hasPermissionError && (
+        <div className="px-5 pt-4">
+          <Alert variant="destructive" className="rounded-[10px] bg-red-50 border-red-100">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle className="font-black">مشكلة في الصلاحيات</AlertTitle>
+            <AlertDescription className="text-xs font-bold">
+              يبدو أن هناك مشكلة في الاتصال بقاعدة البيانات. يرجى محاولة تهيئة البيانات أو التأكد من استقرار الشبكة.
+            </AlertDescription>
+          </Alert>
+        </div>
+      )}
 
       <section className="py-4 bg-white border-b border-gray-100 shadow-sm overflow-hidden">
         <div className="flex gap-5 overflow-x-auto px-6 pb-2 scrollbar-hide">
@@ -124,7 +144,7 @@ export default function Home() {
             [1, 2, 3].map(i => <div key={i} className="h-16 w-16 rounded-[10px] bg-primary/5 animate-pulse shrink-0" />)
           ) : categories?.length === 0 ? (
             <Button onClick={seedData} disabled={isSeeding} variant="outline" className="h-16 w-32 rounded-[10px] border-dashed border-primary text-primary font-black text-xs">
-              {isSeeding ? "جاري الاختبار..." : "اختبار الاتصال"}
+              {isSeeding ? "جاري الاختبار..." : "تهيئة البيانات"}
             </Button>
           ) : (categories || []).sort((a, b) => (a.order || 99) - (b.order || 99)).map((cat: any) => (
             <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className="flex flex-col items-center gap-2 shrink-0">
@@ -156,7 +176,7 @@ export default function Home() {
         </Carousel>
       </section>
 
-      <section className="px-5 pb-24">
+      <section className="px-5">
         <h3 className="font-bold text-primary mb-4">المتاجر المتاحة</h3>
         {isStoresLoading ? (
           [1, 2].map(i => <div key={i} className="h-32 w-full bg-primary/5 rounded-[10px] animate-pulse mb-4" />)
@@ -164,7 +184,7 @@ export default function Home() {
           <div className="text-center py-10 bg-white rounded-[10px] border border-dashed border-primary/20">
             <p className="text-xs text-gray-400 mb-4">لا توجد متاجر حالياً</p>
             <Button onClick={seedData} disabled={isSeeding} variant="outline" className="rounded-[10px] text-xs border-primary text-primary font-black">
-              تهيئة البيانات
+              إضافة بيانات تجريبية
             </Button>
           </div>
         ) : (

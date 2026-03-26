@@ -1,23 +1,22 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow anyone to read categories, ads, cities, and stores
-    match /categories/{doc} { allow read: if true; }
-    match /ads/{doc} { allow read: if true; }
-    match /cities/{doc} { allow read: if true; }
-    match /stores/{doc} { allow read: if true; }
+    // السماح للجميع (بما في ذلك الزوار) بقراءة البيانات الأساسية
+    match /categories/{document=**} { allow read: if true; }
+    match /ads/{document=**} { allow read: if true; }
+    match /cities/{document=**} { allow read: if true; }
+    match /stores/{document=**} { allow read: if true; }
 
-    // Allow authenticated users to read/write their own profiles
+    // صلاحيات المستخدمين الخاصة بملفاتهم الشخصية وطلباتهم
     match /users/{userId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
       
-      // Access to subcollections (addresses, orders, etc.)
       match /{allSubcollections=**} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
     }
 
-    // Default fallback for other collections
+    // قاعدة عامة لبقية المجموعات تتطلب تسجيل الدخول
     match /{document=**} {
       allow read, write: if request.auth != null;
     }

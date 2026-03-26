@@ -95,16 +95,14 @@ export function useCollection<T = any>(
           path,
         });
 
-        // Log the error to console instead of just emitting if we want to avoid layout crashes
-        console.warn(`Firestore Permission Error at [${path}]:`, firestoreError.message);
+        // تم تعطيل إرسال الخطأ للمستمع العالمي لمنع انهيار الواجهة
+        // errorEmitter.emit('permission-error', contextualError);
+        
+        console.error(`Firestore Permission Error at [${path}]:`, firestoreError.message);
         
         setError(contextualError);
-        setData([]); // Set to empty array instead of null to prevent map errors in UI
+        setData([]); // تعيين مصفوفة فارغة لمنع أخطاء الـ map في الواجهة
         setIsLoading(false);
-
-        // Optional: Emit if you still want the global listener to know, 
-        // but the rules update should prevent this from triggering often.
-        // errorEmitter.emit('permission-error', contextualError);
       }
     );
 
