@@ -5,22 +5,29 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   type CarouselApi
 } from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
 
 export default function HomePage() {
-  const { t, language, addToCart } = useApp();
+  const { t, language } = useApp();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
 
-  // تحديث حالة العداد والنقاط عند تغيير الصورة
   const onSelect = useCallback(() => {
     if (!api) return;
     setCurrent(api.selectedScrollSnap());
@@ -35,7 +42,6 @@ export default function HomePage() {
     api.on("select", onSelect);
     api.on("reInit", onSelect);
 
-    // حركة تلقائية
     const interval = setInterval(() => {
       api.scrollNext();
     }, 4000);
@@ -73,7 +79,8 @@ export default function HomePage() {
       name_en: 'Colorful Decorated Donuts',
       description_ar: 'دونات بتغطيات وردية وبيضاء وبنفسجية، مزينة بحبيبات ملونة ومغلفة بشكل أنيق.',
       description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
-      priceOnRequest: true,
+      price: 5000,
+      priceOnRequest: false,
       image: '/dept-1.png?v=2',
       category: t('desserts')
     },
@@ -83,7 +90,8 @@ export default function HomePage() {
       name_en: 'Stuffed Grape Leaves & Onion Mix',
       description_ar: 'تشكيلة من ورق العنب المحشي والبصل المحشي، مقدمة بطريقة شهية وأنيقة.',
       description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
-      priceOnRequest: true,
+      price: 15000,
+      priceOnRequest: false,
       image: '/dept-2.png?v=2',
       category: t('mainDishes')
     },
@@ -93,7 +101,8 @@ export default function HomePage() {
       name_en: 'Fresh Pomegranate & Herb Salad',
       description_ar: 'سلطة خضراء طازجة بالأعشاب والخضروات مع حبات الرمان والليمون.',
       description_en: 'A refreshing blend of fresh herbs and vegetables.',
-      priceOnRequest: true,
+      price: 7500,
+      priceOnRequest: false,
       image: '/dept-3.png?v=2',
       category: t('salads')
     },
@@ -103,11 +112,21 @@ export default function HomePage() {
       name_en: 'Baked Stuffed Rolls',
       description_ar: 'لفائف ذهبية محشية ومخبوزة، تقدم في صينية مناسبة للمشاركة.',
       description_en: 'Golden baked stuffed rolls, beautifully arranged.',
-      priceOnRequest: true,
+      price: 12000,
+      priceOnRequest: false,
       image: '/dept-4.png?v=2',
       category: t('appetizers')
     }
   ];
+
+  const handleOrderWhatsApp = (product: any) => {
+    const whatsappNumber = '9677767060752';
+    const name = language === 'ar' ? product.name_ar : product.name_en;
+    const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`;
+    const message = `*طلب مباشر من شيف آية*\n\nالمنتج: ${name}\nالسعر: ${price}\nالكمية: 1`;
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+  };
 
   return (
     <div className="flex flex-col w-full">
@@ -158,8 +177,8 @@ export default function HomePage() {
       </section>
 
       {/* Boutique Categories */}
-      <section className="mt-8 px-4">
-        <div className="flex items-center justify-between mb-4">
+      <section className="mt-6 px-4">
+        <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
           <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
             {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
@@ -195,8 +214,8 @@ export default function HomePage() {
       </section>
 
       {/* Curated Favorites Section */}
-      <section className="mt-8 px-4 bg-secondary/10 py-8">
-        <div className="flex flex-col items-center text-center mb-6 space-y-1">
+      <section className="mt-6 px-4 bg-secondary/10 py-4">
+        <div className="flex flex-col items-center text-center mb-4 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
           <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
             {language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}
@@ -205,7 +224,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-2 gap-4">
           {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} onClick={() => setSelectedProduct(product)} />
           ))}
         </div>
       </section>
@@ -228,16 +247,66 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Product Detail Modal */}
+      <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
+        <DialogContent className="max-w-[90vw] md:max-w-md rounded-[20px] p-0 overflow-hidden border-none bg-background">
+          {selectedProduct && (
+            <div className="flex flex-col">
+              <div className="relative h-[250px] w-full">
+                <Image
+                  src={selectedProduct.image}
+                  alt={language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-black text-primary uppercase tracking-widest">{selectedProduct.category}</span>
+                  <DialogTitle className="text-2xl font-black text-foreground">
+                    {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
+                  </DialogTitle>
+                </div>
+                <DialogDescription className="text-sm font-medium text-muted-foreground leading-relaxed">
+                  {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
+                </DialogDescription>
+                <div className="flex items-center justify-between pt-4 border-t border-border/50">
+                  <span className="text-2xl font-black text-foreground">
+                    {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
+                  </span>
+                  <Button 
+                    onClick={() => handleOrderWhatsApp(selectedProduct)}
+                    className="rounded-[12px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black px-6 gap-2"
+                  >
+                    <MessageCircle className="w-5 h-5" />
+                    {language === 'ar' ? 'اطلب الآن' : 'Order Now'}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function ProductCard({ product }: { product: any }) {
+function ProductCard({ product, onClick }: { product: any, onClick: () => void }) {
   const { t, language, addToCart } = useApp();
 
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addToCart({ ...product, quantity: 1, image: product.image || '' });
+  };
+
   return (
-    <div className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30">
-      <div className="relative aspect-[4/5] overflow-hidden m-2 rounded-[12px] bg-secondary/10">
+    <div 
+      onClick={onClick}
+      className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-[12px] bg-secondary/10">
         {product.image ? (
           <Image
             src={product.image}
@@ -251,25 +320,28 @@ function ProductCard({ product }: { product: any }) {
             <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
           </div>
         )}
-        <button className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all">
+        <button 
+          onClick={(e) => { e.stopPropagation(); }}
+          className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all"
+        >
           <Heart className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="p-3 pt-1 flex flex-col flex-grow">
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
         <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
-        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-2 mt-0.5">
+        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-1 mt-0.5">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
-        <div className="mt-auto pt-3 flex items-center justify-between">
+        <div className="mt-auto pt-2.5 flex items-center justify-between">
           <span className="text-[11px] font-black text-foreground">
-            {product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`}
+            {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
           </span>
           <Button 
-            onClick={() => addToCart({ ...product, quantity: 1, image: product.image || '' })}
+            onClick={handleAddToCart}
             size="icon" 
-            className="h-8 w-8 rounded-[8px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
+            className="h-7 w-7 rounded-[7px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-3 h-3" />
           </Button>
         </div>
       </div>
