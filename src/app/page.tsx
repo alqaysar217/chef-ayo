@@ -86,7 +86,8 @@ export default function HomePage() {
       images: ['/dept-1.png?v=2', '/dept-2.png?v=2', '/dept-5.png?v=2'],
       rating: 4.8,
       reviews: [
-        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }
+        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
+        { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
       ],
       category: t('desserts')
     },
@@ -459,7 +460,7 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
             onClick={handleAddToCart}
             className="h-8 rounded-lg bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-3 flex gap-1.5"
           >
-            <Plus className="w-3 h-3" />
+            <ShoppingBag className="w-3 h-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
         </div>
