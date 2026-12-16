@@ -21,10 +21,10 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2.5">
           <div className="relative w-10 h-10 overflow-hidden rounded-[10px] shadow-sm active:scale-95 transition-transform bg-white">
             <Image
-              src="/logo.png"
+              src="/logo.png?v=1"
               alt={language === 'ar' ? 'شيف آية' : 'Chef Ayo'}
               fill
-              className="object-contain"
+              className="object-contain p-1"
               priority
             />
           </div>
