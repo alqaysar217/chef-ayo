@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -5,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2 } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -54,6 +55,7 @@ export default function HomePage() {
     };
   }, [api, onSelect]);
 
+  // الصور الـ 9 التي وضعتها في المشروع
   const banners = [
     '/paner-1.png?v=2',
     '/paner-2.png?v=2',
@@ -157,7 +159,8 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col w-full pb-10">
-      <section className="px-4 pt-6 space-y-4">
+      {/* Banner Section with 9 moving images */}
+      <section className="px-4 pt-6 space-y-4 relative group">
         <Carousel 
           setApi={setApi}
           opts={{
@@ -182,8 +185,25 @@ export default function HomePage() {
               </CarouselItem>
             ))}
           </CarouselContent>
+          
+          {/* Navigation Arrows - Visible on hover on desktop */}
+          <div className="hidden md:block">
+            <button 
+              onClick={() => api?.scrollPrev()} 
+              className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <button 
+              onClick={() => api?.scrollNext()} 
+              className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </div>
         </Carousel>
 
+        {/* Indicators Dots */}
         <div className="flex justify-center items-center gap-1.5 pb-2">
           {Array.from({ length: count }).map((_, i) => (
             <button
@@ -201,6 +221,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Categories */}
       <section className="mt-4 px-4">
         <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -237,6 +258,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Featured Products */}
       <section className="mt-4 px-4 py-4 bg-white/50">
         <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
@@ -252,6 +274,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Product Detail Dialog */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-xl p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
@@ -276,6 +299,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
+                {/* Thumbnails if multiple images */}
                 {selectedProduct.images.length > 1 && (
                   <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
@@ -329,6 +353,7 @@ export default function HomePage() {
                   </DialogDescription>
                 </div>
 
+                {/* Actions Bar */}
                 <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
@@ -369,6 +394,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
+                {/* Reviews */}
                 <div className="space-y-6 pt-2">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
                   <div className="grid gap-4">
