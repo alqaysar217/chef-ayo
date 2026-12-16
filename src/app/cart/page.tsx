@@ -8,9 +8,11 @@ import { Trash2, Plus, Minus, MessageCircle, ShoppingBag, ArrowRight, ArrowLeft,
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const { t, language, cart, updateQuantity, removeFromCart, cartCount, clearCart } = useApp();
+  const router = useRouter();
   const [formData, setFormData] = useState({
     name: '',
     region: '',
@@ -80,25 +82,28 @@ export default function CartPage() {
         {/* Cart Items List */}
         <div className="flex-grow space-y-6">
           <div className="flex items-center justify-between border-b border-border/30 pb-4">
-            <h1 className="text-xl font-black flex items-center gap-3">
-              {t('navCart')}
-              <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
-                {cartCount} {language === 'ar' ? 'أصناف' : 'Items'}
-              </span>
-            </h1>
-            <div className="flex items-center gap-4">
-               <button 
-                onClick={clearCart}
-                className="text-[9px] font-black text-destructive flex items-center gap-1 uppercase tracking-widest hover:opacity-80"
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => router.back()} 
+                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
               >
-                <RotateCcw className="w-3 h-3" />
-                {language === 'ar' ? 'تفريغ السلة' : 'Clear All'}
+                {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
               </button>
-              <Link href="/menu" className="text-[10px] font-black text-primary hover:underline uppercase tracking-widest flex items-center gap-1">
-                {language === 'ar' ? 'إضافة المزيد' : 'Add More'}
-                {language === 'ar' ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}
-              </Link>
+              <h1 className="text-xl font-black flex items-center gap-2">
+                {t('navCart')}
+                <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
+                  {cartCount}
+                </span>
+              </h1>
             </div>
+            
+            <button 
+              onClick={clearCart}
+              className="text-[10px] font-black text-destructive flex items-center gap-1.5 hover:bg-destructive/5 px-3 py-1.5 rounded-md transition-all active:scale-95"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {language === 'ar' ? 'تفريغ السلة' : 'Clear All'}
+            </button>
           </div>
 
           <div className="space-y-4">
@@ -154,6 +159,13 @@ export default function CartPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="pt-2">
+            <Link href="/menu" className="text-[10px] font-black text-primary hover:underline uppercase tracking-widest flex items-center justify-center gap-2 bg-primary/5 py-4 rounded-md border border-dashed border-primary/20">
+              {language === 'ar' ? 'إضافة المزيد من الأصناف' : 'Add More Items'}
+              {language === 'ar' ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}
+            </Link>
           </div>
         </div>
 
@@ -223,4 +235,3 @@ export default function CartPage() {
     </div>
   );
 }
-
