@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
@@ -12,21 +12,39 @@ import {
   CarouselItem,
   type CarouselApi
 } from "@/components/ui/carousel";
+import { cn } from '@/lib/utils';
 
 export default function HomePage() {
   const { t, language, addToCart } = useApp();
   const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+  const [count, setCount] = useState(0);
 
-  // برمجة الحركة التلقائية للسلايدر
+  // تحديث حالة العداد والنقاط عند تغيير الصورة
+  const onSelect = useCallback(() => {
+    if (!api) return;
+    setCurrent(api.selectedScrollSnap());
+  }, [api]);
+
   useEffect(() => {
     if (!api) return;
-    
+
+    setCount(api.scrollSnapList().length);
+    setCurrent(api.selectedScrollSnap());
+
+    api.on("select", onSelect);
+    api.on("reInit", onSelect);
+
+    // حركة تلقائية
     const interval = setInterval(() => {
       api.scrollNext();
     }, 4000);
 
-    return () => clearInterval(interval);
-  }, [api]);
+    return () => {
+      clearInterval(interval);
+      api.off("select", onSelect);
+    };
+  }, [api, onSelect]);
 
   const banners = [
     '/paner-1.png?v=2',
@@ -37,6 +55,7 @@ export default function HomePage() {
     '/paner-6.png?v=2',
     '/paner-7.png?v=2',
     '/paner-8.png?v=2',
+    '/paner-9.png?v=2',
   ];
 
   const categories = [
@@ -93,7 +112,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col w-full">
       {/* Animated Hero Carousel */}
-      <section className="px-4 pt-6">
+      <section className="px-4 pt-6 space-y-4">
         <Carousel 
           setApi={setApi}
           opts={{
@@ -105,7 +124,7 @@ export default function HomePage() {
           <CarouselContent>
             {banners.map((src, index) => (
               <CarouselItem key={index}>
-                <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10">
+                <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10 border border-border/30">
                   <Image
                     src={src}
                     alt={`Chef Ayo Banner ${index + 1}`}
@@ -119,6 +138,23 @@ export default function HomePage() {
             ))}
           </CarouselContent>
         </Carousel>
+
+        {/* Dynamic Dots Indicator */}
+        <div className="flex justify-center items-center gap-1.5">
+          {Array.from({ length: count }).map((_, i) => (
+            <button
+              key={i}
+              onClick={() => api?.scrollTo(i)}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-300",
+                current === i 
+                  ? "w-6 bg-primary" 
+                  : "w-1.5 bg-primary/20 hover:bg-primary/40"
+              )}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
       </section>
 
       {/* Boutique Categories */}
