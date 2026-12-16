@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Quote } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2 } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -28,6 +28,7 @@ export default function HomePage() {
   const [count, setCount] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalQty, setModalQty] = useState(1);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const onSelect = useCallback(() => {
     if (!api) return;
@@ -152,6 +153,7 @@ export default function HomePage() {
   const openProduct = (product: any) => {
     setSelectedProduct(product);
     setModalQty(1);
+    setActiveImageIdx(0);
   };
 
   return (
@@ -184,7 +186,6 @@ export default function HomePage() {
           </CarouselContent>
         </Carousel>
 
-        {/* Dynamic Dots Indicator */}
         <div className="flex justify-center items-center gap-1.5 pb-2">
           {Array.from({ length: count }).map((_, i) => (
             <button
@@ -276,133 +277,155 @@ export default function HomePage() {
 
       {/* Product Detail Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[92vw] md:max-w-xl rounded-[20px] p-0 overflow-hidden border-none bg-background max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-[30px] p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
-            <div className="flex flex-col">
-              {/* Product Gallery Carousel */}
-              <div className="relative w-full aspect-square bg-secondary/10">
-                <Carousel 
-                  opts={{
-                    loop: true,
-                  }}
-                  className="w-full h-full"
-                >
-                  <CarouselContent className="h-full m-0">
-                    {selectedProduct.images.map((img: string, idx: number) => (
-                      <CarouselItem key={idx} className="p-0 h-full">
-                        <div className="relative w-full h-full">
-                          <Image
-                            src={img}
-                            alt={`${selectedProduct.name_en} ${idx + 1}`}
-                            fill
-                            className="object-cover"
-                            unoptimized
-                          />
-                        </div>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                </Carousel>
-                
-                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md z-10">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <span className="text-xs font-black text-foreground">{selectedProduct.rating}</span>
+            <div className="flex flex-col overflow-y-auto">
+              {/* Product Gallery Layout */}
+              <div className="relative w-full">
+                <div className="relative aspect-square w-full bg-secondary/10">
+                  <Image
+                    src={selectedProduct.images[activeImageIdx]}
+                    alt={selectedProduct.name_en}
+                    fill
+                    className="object-cover transition-opacity duration-300"
+                    unoptimized
+                  />
+                  
+                  {/* Floating Action Buttons */}
+                  <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-20">
+                    <div className="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <span className="text-xs font-black text-foreground">{selectedProduct.rating}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
+                        <Heart className="w-4 h-4" />
+                      </button>
+                      <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
+                        <Share2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Thumbnails Row */}
+                {selectedProduct.images.length > 1 && (
+                  <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
+                    {selectedProduct.images.map((img: string, i: number) => (
+                      <button 
+                        key={i} 
+                        onClick={() => setActiveImageIdx(i)}
+                        className={cn(
+                          "relative w-16 h-16 rounded-[12px] overflow-hidden flex-shrink-0 transition-all border-2",
+                          activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <Image src={img} alt="" fill className="object-cover" unoptimized />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="p-6 md:p-8 space-y-8">
+                {/* Header Info */}
                 <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5">
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-full">
                       <Tag className="w-3 h-3" />
                       {selectedProduct.category}
                     </span>
-                    <DialogTitle className="text-2xl font-black text-foreground leading-tight">
+                    <DialogTitle className="text-2xl md:text-3xl font-black text-foreground leading-tight">
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
                     </DialogTitle>
                   </div>
                   <div className="text-right">
-                    <div className="flex items-center justify-end gap-1 text-amber-500 mb-0.5">
+                    <p className="text-2xl font-black text-primary mb-1">
+                      {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
+                    </p>
+                    <div className="flex items-center justify-end gap-1 text-muted-foreground">
                       <Users className="w-3 h-3" />
                       <span className="text-[10px] font-bold">({selectedProduct.reviews.length} مراجعة)</span>
                     </div>
-                    <p className="text-xl font-black text-primary">
-                      {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
-                    </p>
                   </div>
                 </div>
 
-                <div className="space-y-4">
+                {/* Description */}
+                <div className="space-y-3">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">وصف الوجبة</h4>
-                  <DialogDescription className="text-sm font-medium text-muted-foreground leading-relaxed">
+                  <DialogDescription className="text-sm md:text-base font-medium text-muted-foreground leading-relaxed">
                     {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
                   </DialogDescription>
                 </div>
 
+                {/* IMMEDIATE ACTION BUTTONS - NEW PLACEMENT */}
+                <div className="bg-secondary/10 p-6 rounded-[25px] border border-border/30 space-y-6 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-black text-foreground">الكمية المطلوبة</span>
+                    <div className="flex items-center gap-4 bg-white p-1 rounded-[12px] shadow-inner border border-border/50">
+                      <button 
+                        onClick={() => setModalQty(Math.max(1, modalQty - 1))}
+                        className="w-10 h-10 rounded-[10px] bg-secondary/20 flex items-center justify-center text-primary active:scale-90 transition-all"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="text-lg font-black min-w-[40px] text-center">{modalQty}</span>
+                      <button 
+                        onClick={() => setModalQty(modalQty + 1)}
+                        className="w-10 h-10 rounded-[10px] bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button 
+                      onClick={() => {
+                        addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+                        setSelectedProduct(null);
+                      }}
+                      variant="outline"
+                      className="h-16 rounded-[15px] border-primary border-2 text-primary font-black gap-3 shadow-sm hover:bg-primary/5 transition-all text-base"
+                    >
+                      <ShoppingBag className="w-5 h-5" />
+                      إضافة إلى السلة
+                    </Button>
+                    <Button 
+                      onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)}
+                      className="h-16 rounded-[15px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-3 shadow-xl text-base"
+                    >
+                      <MessageCircle className="w-6 h-6" />
+                      طلب عبر واتساب
+                    </Button>
+                  </div>
+                </div>
+
                 {/* Customer Reviews Section */}
-                <div className="space-y-4">
+                <div className="space-y-6 pt-4">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
-                  <div className="space-y-4">
+                  <div className="grid gap-4">
                     {selectedProduct.reviews.map((rev: any, i: number) => (
-                      <div key={i} className="bg-secondary/10 p-4 rounded-[12px] space-y-2 border border-border/20">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                            <Users className="w-3 h-3 text-primary" />
+                      <div key={i} className="bg-white p-5 rounded-[20px] space-y-3 shadow-sm border border-border/10">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-secondary/30 flex items-center justify-center border border-border/30">
+                            <Users className="w-5 h-5 text-primary/60" />
                           </div>
-                          <span className="text-[11px] font-black text-foreground">{rev.name}</span>
-                          <div className="flex gap-0.5 mr-auto">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star key={s} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
-                            ))}
+                          <div className="flex flex-col">
+                            <span className="text-sm font-black text-foreground">{rev.name}</span>
+                            <div className="flex gap-0.5">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star key={s} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                              ))}
+                            </div>
                           </div>
                         </div>
-                        <p className="text-[12px] font-medium text-muted-foreground italic leading-relaxed">
+                        <p className="text-xs md:text-sm font-medium text-muted-foreground italic leading-relaxed pr-4 border-r-2 border-primary/20 py-1">
                           "{rev.comment}"
                         </p>
                       </div>
                     ))}
                   </div>
-                </div>
-
-                {/* Quantity Controls */}
-                <div className="flex items-center justify-between p-4 bg-secondary/20 rounded-[15px] border border-border/30">
-                  <span className="text-sm font-black text-foreground">الكمية المطلوبة</span>
-                  <div className="flex items-center gap-4">
-                    <button 
-                      onClick={() => setModalQty(Math.max(1, modalQty - 1))}
-                      className="w-10 h-10 rounded-[10px] bg-white flex items-center justify-center shadow-sm text-primary active:scale-90 transition-all border border-border/50"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="text-lg font-black min-w-[30px] text-center">{modalQty}</span>
-                    <button 
-                      onClick={() => setModalQty(modalQty + 1)}
-                      className="w-10 h-10 rounded-[10px] bg-primary text-white flex items-center justify-center shadow-sm active:scale-90 transition-all"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <Button 
-                    onClick={() => {
-                      addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
-                      setSelectedProduct(null);
-                    }}
-                    variant="outline"
-                    className="h-14 rounded-[12px] border-primary text-primary font-black gap-2 shadow-sm"
-                  >
-                    <ShoppingBag className="w-5 h-5" />
-                    أضف للسلة
-                  </Button>
-                  <Button 
-                    onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)}
-                    className="h-14 rounded-[12px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 shadow-lg"
-                  >
-                    <MessageCircle className="w-5 h-5" />
-                    اطلب عبر واتساب
-                  </Button>
                 </div>
               </div>
             </div>
@@ -441,7 +464,6 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
           </div>
         )}
         
-        {/* Favorite Button */}
         <button 
           onClick={(e) => { e.stopPropagation(); }}
           className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all"
