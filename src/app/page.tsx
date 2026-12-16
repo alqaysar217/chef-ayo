@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -20,9 +21,11 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
+import { useToast } from "@/hooks/use-toast";
 
 export default function HomePage() {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
+  const { toast } = useToast();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
@@ -156,6 +159,22 @@ export default function HomePage() {
     setActiveImageIdx(0);
   };
 
+  const handleToggleFavorite = (product: any) => {
+    toggleFavorite(product);
+    const isNowFavorite = !isFavorite(product.id);
+    toast({
+      title: isNowFavorite ? (language === 'ar' ? 'تمت الإضافة للمفضلة' : 'Added to favorites') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+    });
+  };
+
+  const handleAddToCartModal = () => {
+    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة للسلة' : 'Added to cart',
+      description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
+    });
+  };
+
   return (
     <div className="flex flex-col w-full pb-10">
       <section className="px-4 pt-6 space-y-4 relative group">
@@ -243,7 +262,7 @@ export default function HomePage() {
               isFav={isFavorite(product.id)}
               onFavToggle={(e) => {
                 e.stopPropagation();
-                toggleFavorite(product);
+                handleToggleFavorite(product);
               }}
             />
           ))}
@@ -259,7 +278,7 @@ export default function HomePage() {
                   <img src={selectedProduct.images[activeImageIdx]} alt={selectedProduct.name_en} className="w-full h-full object-cover transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button 
-                      onClick={() => toggleFavorite(selectedProduct)}
+                      onClick={() => handleToggleFavorite(selectedProduct)}
                       className={cn(
                         "h-9 w-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all",
                         isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
@@ -302,7 +321,14 @@ export default function HomePage() {
                       <span className="text-sm font-black min-w-[32px] text-center">{modalQty}</span>
                       <button onClick={() => setModalQty(modalQty + 1)} className="w-9 h-9 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3.5 h-3.5" /></button>
                     </div>
-                    <Button onClick={() => { addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' }); setSelectedProduct(null); }} variant="outline" className="flex-1 h-10 rounded-lg border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"><ShoppingBag className="w-3.5 h-3.5" /><span className="truncate">إضافة للسلة</span></Button>
+                    <Button 
+                      onClick={handleAddToCartModal} 
+                      variant="outline" 
+                      className="flex-1 h-10 rounded-lg border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
+                    >
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span className="truncate">إضافة للسلة</span>
+                    </Button>
                   </div>
                   <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-12 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-sm shadow-md">
                     <MessageCircle className="w-5 h-5" />
@@ -320,10 +346,15 @@ export default function HomePage() {
 
 function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
   const { t, language, addToCart } = useApp();
+  const { toast } = useToast();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة' : 'Added',
+      description: language === 'ar' ? `تم إضافة ${product.name_ar} للسلة.` : `${product.name_en} added to cart.`,
+    });
   };
 
   return (

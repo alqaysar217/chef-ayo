@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -25,9 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 export default function FavoritesPage() {
   const { t, language, favorites, toggleFavorite, isFavorite, addToCart } = useApp();
+  const { toast } = useToast();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -58,6 +61,22 @@ export default function FavoritesPage() {
     setSelectedProduct(product);
     setModalQty(1);
     setActiveImageIdx(0);
+  };
+
+  const handleToggleFavorite = (product: any) => {
+    toggleFavorite(product);
+    const isNowFavorite = !isFavorite(product.id);
+    toast({
+      title: isNowFavorite ? (language === 'ar' ? 'تمت الإضافة للمفضلة' : 'Added to favorites') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+    });
+  };
+
+  const handleAddToCartModal = () => {
+    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة للسلة' : 'Added to cart',
+      description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
+    });
   };
 
   const handleOrderWhatsApp = (product: any, qty: number) => {
@@ -159,7 +178,7 @@ export default function FavoritesPage() {
                 isFav={isFavorite(product.id)}
                 onFavToggle={(e) => {
                   e.stopPropagation();
-                  toggleFavorite(product);
+                  handleToggleFavorite(product);
                 }}
               />
             ))}
@@ -186,7 +205,7 @@ export default function FavoritesPage() {
                   />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button 
-                      onClick={() => toggleFavorite(selectedProduct)}
+                      onClick={() => handleToggleFavorite(selectedProduct)}
                       className={cn(
                         "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
                         isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
@@ -260,10 +279,7 @@ export default function FavoritesPage() {
                       </button>
                     </div>
                     <Button 
-                      onClick={() => { 
-                        addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' }); 
-                        setSelectedProduct(null); 
-                      }} 
+                      onClick={handleAddToCartModal} 
                       variant="outline" 
                       className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0"
                     >
@@ -290,10 +306,15 @@ export default function FavoritesPage() {
 
 function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
   const { t, language, addToCart } = useApp();
+  const { toast } = useToast();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة' : 'Added',
+      description: language === 'ar' ? `تم إضافة ${product.name_ar} للسلة.` : `${product.name_en} added to cart.`,
+    });
   };
 
   return (
