@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ShoppingBag, Globe, User } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -18,8 +19,14 @@ export default function Navbar() {
       <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-[10px] bg-primary flex items-center justify-center text-white font-black italic text-sm shadow-sm">
-            CA
+          <div className="relative w-10 h-10 overflow-hidden rounded-[10px] shadow-sm active:scale-95 transition-transform bg-white">
+            <Image
+              src="/logo.png"
+              alt={language === 'ar' ? 'شيف آية' : 'Chef Ayo'}
+              fill
+              className="object-contain"
+              priority
+            />
           </div>
           <div className="flex flex-col -space-y-1">
             <span className="text-sm font-black text-foreground tracking-tighter uppercase">
@@ -55,9 +62,11 @@ export default function Navbar() {
             </Button>
           </Link>
           
-          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
-            <User className="w-4 h-4" />
-          </Button>
+          <Link href="/profile">
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
+              <User className="w-4 h-4" />
+            </Button>
+          </Link>
         </div>
       </div>
     </nav>
