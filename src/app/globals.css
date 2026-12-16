@@ -32,7 +32,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#F2F2F2] text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
 }
