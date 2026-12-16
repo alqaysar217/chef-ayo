@@ -1,7 +1,89 @@
+
 {
-  "entities": {},
-  "firestore": {},
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Product categories (e.g., Desserts, Main Dishes)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name_ar": { "type": "string" },
+        "name_en": { "type": "string" },
+        "slug": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name_ar", "name_en", "slug", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Menu items offered by Chef Ayo",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name_ar": { "type": "string" },
+        "name_en": { "type": "string" },
+        "description_ar": { "type": "string" },
+        "description_en": { "type": "string" },
+        "price": { "type": "number" },
+        "priceOnRequest": { "type": "boolean" },
+        "categoryId": { "type": "string" },
+        "image": { "type": "string" },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "options": { "type": "array" }
+      },
+      "required": ["name_ar", "name_en", "categoryId", "available"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer orders submitted via checkout",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "address": { "type": "string" },
+        "deliveryDate": { "type": "string" },
+        "deliveryTime": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["New", "Confirmed", "Preparing", "Ready", "Out for Delivery", "Completed", "Cancelled"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "GalleryItem": {
+      "title": "Gallery Item",
+      "description": "Photos and videos for the gallery page",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video"] },
+        "category": { "type": "string" },
+        "active": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Collection of food categories"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of menu items"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of customer orders"
+    },
+    "/gallery/{itemId}": {
+      "schema": "GalleryItem",
+      "description": "Collection of gallery media"
+    }
+  },
   "auth": {
-    "providers": []
+    "providers": ["google.com", "password"]
   }
 }

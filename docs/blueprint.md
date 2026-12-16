@@ -1,21 +1,69 @@
-# **App Name**: أبشر
+# PROJECT BLUEPRINT — AUTHORITATIVE SOURCE OF TRUTH
 
-## Core Features:
+## IMPORTANT: PROJECT RESET AND NEW PROJECT INITIALIZATION
 
-- Secure User Authentication: Implement robust phone OTP-based registration and login for all user roles (customer, driver, admin) using Firebase Authentication.
-- Product & Store Discovery: Customers can intuitively browse through available stores, explore product categories, and view detailed listings for individual products within the application.
-- AI-Powered Smart Search & Recommendations: An AI tool that suggests relevant products and stores based on customer preferences, browsing history, or real-time contextual information to enhance item discovery.
-- Shopping Cart & Order Creation: Customers can easily add items to their shopping cart, manage quantities, and proceed to place delivery orders with accurate address selection, all powered by Firestore for persistence.
-- Order Workflow & Real-time Status Updates: Customers can track their orders through various stages, and assigned drivers can update the real-time status of deliveries (e.g., accepted, preparing, en route, delivered), with data synchronized via Firestore.
-- Driver Order Acceptance & Management: Drivers receive notifications for new delivery requests, allowing them to view order details and accept them for fulfillment, seamlessly updating their status in Firestore.
-- Admin Order Oversight Dashboard: An administrative interface for managers to view, filter, and oversee all active, pending, and completed orders, ensuring smooth operation of the delivery platform via Firestore.
+This file contains the complete and authoritative specification for the NEW project.
 
-## Style Guidelines:
+The previous project must be treated as obsolete and unrelated to this specification.
 
-- Primary brand color: A deep, reassuring blue (#2966A3), chosen to convey reliability and trust in a service-oriented application. This hue suggests competence without being overly formal, balancing modern appeal with professionalism.
-- Background color: A very subtle, cool-toned off-white (#F0F2F5), providing a clean and open canvas that ensures excellent readability and minimizes eye strain, especially for extended use on mobile devices.
-- Accent color: A vibrant aqua-cyan (#1AE6E6) used sparingly to highlight critical call-to-action elements, interactive components, and real-time status indicators. Its vivid contrast with the primary and background colors guides user attention effectively.
-- Body and headline font: 'Inter' (sans-serif) for its modern, highly readable, and versatile characteristics across various screen sizes and information densities, providing a clean and objective tone suitable for a functional application.
-- Utilize a consistent set of filled or slightly rounded line icons with a clear, contemporary aesthetic, prioritizing instant recognition and a friendly, approachable feel for mobile users.
-- Employ a mobile-first, highly responsive grid-based layout. Information is organized into intuitive, accessible cards and clear sections to facilitate one-handed navigation and efficient content scanning, mirroring native mobile application patterns.
-- Implement subtle, fast, and smooth micro-animations for state changes, navigation transitions, and feedback on user interactions. These animations should enhance the perception of responsiveness and add a polished feel without causing delays.
+### 1. Blueprint Preservation
+- NEVER delete, overwrite, rename, or modify this blueprint.md file during workspace cleanup.
+- Preserve its complete contents exactly as provided.
+- Treat this file as the primary reference for all future project development decisions.
+
+### 2. Previous Project Removal
+- Remove all obsolete files, source code, components, configurations, assets, and temporary development artifacts belonging to the previous project.
+- Do not reuse previous project designs, branding, business logic, or architecture unless explicitly required by this blueprint.
+- Do not allow previous project instructions or cached planning notes to override this document.
+
+### 3. New Project Source of Truth
+After completing the workspace cleanup:
+
+- Read this entire blueprint.md file from beginning to end.
+- Understand all functional, visual, technical, and business requirements.
+- Use it as the single source of truth for the new project.
+- Follow the specified brand identity, color palette, typography, page structure, navigation, product catalog, and functionality.
+- Preserve the original requirements without silently removing or simplifying features.
+
+### 4. Project Identity
+
+The new project is:
+
+**CHEF AYO — Premium Bilingual Homemade Food Ordering Website**
+
+Brand identity:
+- Arabic: شيف آية
+- English: CHEF AYO
+- Primary languages: Arabic and English.
+- Default direction: RTL.
+- Visual identity: Premium Pink, Beige, Cream, and Cocoa.
+- Platform: Responsive mobile-first food ordering application.
+
+### 5. Development Rules
+
+- Build the actual functional application, not just a visual prototype.
+- Follow the blueprint section by section.
+- Use reusable components and maintainable architecture.
+- Ensure full Arabic RTL and English LTR support.
+- Do not invent product prices, availability, delivery fees, reviews, or business information.
+- Use authentic supplied product photographs whenever available.
+- Keep all business information configurable.
+- Do not introduce unrelated features or change the approved brand identity.
+
+### 6. Execution Instructions
+
+Do not start implementation during the cleanup phase.
+
+First:
+1. Complete the safe removal of the previous project.
+2. Verify that blueprint.md remains intact.
+3. Inspect the cleaned workspace.
+4. Read and analyze this blueprint.
+5. Prepare the new project architecture.
+6. Begin implementation only after the workspace is clean and the blueprint has been understood.
+
+### FINAL RULE
+
+This blueprint is the authoritative specification for the new CHEF AYO project.
+
+Whenever a development decision conflicts with this document, follow this document unless the owner explicitly approves a change.

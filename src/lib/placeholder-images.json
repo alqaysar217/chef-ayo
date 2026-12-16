@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Elegant table setting with various homemade dishes",
+      "imageUrl": "https://picsum.photos/seed/chefayo-hero/1200/800",
+      "imageHint": "homemade food"
+    },
+    {
+      "id": "donuts",
+      "description": "Colorful decorated donuts",
+      "imageUrl": "https://picsum.photos/seed/chefayo-donuts/600/750",
+      "imageHint": "donuts"
+    },
+    {
+      "id": "grape-leaves-mix",
+      "description": "Mix of stuffed grape leaves and onions",
+      "imageUrl": "https://picsum.photos/seed/chefayo-grape/600/750",
+      "imageHint": "stuffed grape leaves"
+    },
+    {
+      "id": "salad",
+      "description": "Fresh pomegranate salad",
+      "imageUrl": "https://picsum.photos/seed/chefayo-salad/600/750",
+      "imageHint": "fresh salad"
+    },
+    {
+      "id": "rolls",
+      "description": "Baked stuffed rolls",
+      "imageUrl": "https://picsum.photos/seed/chefayo-rolls/600/750",
+      "imageHint": "appetizers"
+    },
+    {
+      "id": "ring-cake",
+      "description": "Sesame ring cake",
+      "imageUrl": "https://picsum.photos/seed/chefayo-cake/600/750",
+      "imageHint": "ring cake"
+    },
+    {
+      "id": "red-rice",
+      "description": "Red rice with roasted chicken",
+      "imageUrl": "https://picsum.photos/seed/chefayo-rice/600/750",
+      "imageHint": "chicken rice"
+    }
+  ]
 }

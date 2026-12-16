@@ -1,440 +1,260 @@
-"use client"
 
-import { useState, useEffect } from "react"
-import { 
-  Trash2, Plus, Minus, ArrowRight, ShoppingBag, 
-  MapPin, Loader2, Wallet, Banknote, 
-  MessageSquare, CheckCircle2, ChevronDown, Check, Edit2, LogIn, Tag, PlusCircle, Copy,
-  Home, Briefcase, Landmark
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useRouter } from "next/navigation"
-import Image from "next/image"
-import { useToast } from "@/hooks/use-toast"
-import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase"
-import { collection, addDoc, serverTimestamp, query, orderBy, doc } from "firebase/firestore"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
+'use client';
 
-const BANK_ACCOUNTS = [
-  { id: "kuraimi", name: "بنك الكريمي", holder: "عمر احمد مبارك دعكيك", account: "123456789", logo: "https://picsum.photos/seed/kuraimi/100" },
-  { id: "omqi", name: "شركة العمقي", holder: "عمر احمد مبارك دعكيك", account: "998877665", logo: "https://picsum.photos/seed/omqi/100" },
-  { id: "busairi", name: "شركة البسيري", holder: "عمر احمد مبارك دعكيك", account: "554433221", logo: "https://picsum.photos/seed/busairi/100" }
-]
+import React, { useState } from 'react';
+import { useApp } from '@/context/AppContext';
+import { Button } from '@/components/ui/button';
+import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, MessageCircle } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function CartPage() {
-  const [cart, setCart] = useState<any[]>([])
-  const [isEditing, setIsEditing] = useState(false)
-  const [selectedAddressId, setSelectedAddressId] = useState<string>("")
-  const [paymentMethod, setPaymentMethod] = useState<string>("")
-  const [orderNotes, setOrderNotes] = useState("")
-  const [couponCode, setCouponCode] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  
-  const [isCouponExpanded, setIsCouponExpanded] = useState(false)
-  const [isNotesExpanded, setIsNotesExpanded] = useState(false)
+  const { t, language, isRTL, cart, updateQuantity, removeFromCart, cartCount } = useApp();
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    address: '',
+    date: '',
+    time: '',
+    notes: ''
+  });
 
-  const router = useRouter()
-  const { toast } = useToast()
-  const { user } = useUser()
-  const db = useFirestore()
-  const [mounted, setMounted] = useState(false)
+  const cartTotal = cart.reduce((acc, item) => {
+    if (item.price) return acc + (item.price * item.quantity);
+    return acc;
+  }, 0);
 
-  useEffect(() => {
-    setMounted(true)
-    const savedCart = localStorage.getItem('absher_cart')
-    if (savedCart) setCart(JSON.parse(savedCart))
-  }, [])
+  const hasPriceOnRequest = cart.some(item => item.priceOnRequest);
 
-  const walletRef = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return doc(db, "users", user.uid, "wallet", "wallet")
-  }, [db, user])
-  const { data: wallet } = useDoc(walletRef)
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
-  const addressesQuery = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return query(collection(db, "users", user.uid, "addresses"), orderBy("createdAt", "desc"))
-  }, [db, user])
-  const { data: addresses } = useCollection(addressesQuery)
-
-  useEffect(() => {
-    if (addresses && addresses.length > 0 && !selectedAddressId) {
-      const defaultAddr = addresses.find(a => a.isDefault) || addresses[0]
-      setSelectedAddressId(defaultAddr.id)
-    }
-  }, [addresses, selectedAddressId])
-
-  const saveCart = (newCart: any[]) => {
-    setCart(newCart)
-    localStorage.setItem('absher_cart', JSON.stringify(newCart))
-    window.dispatchEvent(new Event('cart-updated'))
-  }
-
-  const updateQuantity = (productId: string, delta: number) => {
-    const newCart = cart.map(item => {
-      if (item.id === productId) {
-        const newQty = Math.max(0, item.quantity + delta)
-        return newQty === 0 ? null : { ...item, quantity: newQty }
-      }
-      return item
-    }).filter(Boolean)
-    saveCart(newCart)
-  }
-
-  const removeItem = (productId: string) => {
-    const newCart = cart.filter(item => item.id !== productId)
-    saveCart(newCart)
-  }
-
-  const clearCart = () => {
-    saveCart([])
-    toast({ title: "تم إفراغ السلة" })
-  }
-
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-  const deliveryFee = 1000 
-  const total = cartTotal + deliveryFee
-
-  const handleCheckout = async () => {
-    if (!user) {
-      toast({ title: "تنبيه", description: "يرجى تسجيل الدخول لإتمام الطلب" })
-      router.push('/login')
-      return
-    }
-
-    if (!selectedAddressId) {
-      toast({ title: "تنبيه", description: "يرجى اختيار عنوان التوصيل", variant: "destructive" })
-      return
-    }
-
-    if (!paymentMethod) {
-      toast({ title: "تنبيه", description: "يرجى اختيار طريقة الدفع", variant: "destructive" })
-      return
-    }
-
-    setIsSubmitting(true)
-    const selectedAddress = addresses?.find(a => a.id === selectedAddressId)
+  const handleCheckout = () => {
+    const whatsappNumber = '9677767060752';
     
-    const orderData = {
-      userId: user.uid,
-      storeId: cart[0].storeId,
-      orderItems: cart,
-      subtotal: cartTotal,
-      deliveryFee: deliveryFee,
-      totalAmount: total,
-      status: "pending",
-      paymentMethod: paymentMethod,
-      deliveryAddress: `${selectedAddress?.city} - ${selectedAddress?.details}`,
-      notes: orderNotes,
-      couponCode: couponCode,
-      createdAt: serverTimestamp()
+    let message = `*طلب جديد من CHEF AYO*\n\n`;
+    message += `*الاسم:* ${formData.name}\n`;
+    message += `*الهاتف:* ${formData.phone}\n`;
+    message += `*العنوان:* ${formData.address}\n`;
+    message += `*التاريخ:* ${formData.date}\n`;
+    message += `*الوقت:* ${formData.time}\n`;
+    if (formData.notes) message += `*ملاحظات:* ${formData.notes}\n`;
+    
+    message += `\n*المنتجات:*\n`;
+    cart.forEach(item => {
+      const name = language === 'ar' ? item.name_ar : item.name_en;
+      const priceStr = item.priceOnRequest ? t('priceOnRequest') : `${item.price} ${t('currency')}`;
+      message += `- ${name} (x${item.quantity}) [${priceStr}]\n`;
+    });
+
+    if (!hasPriceOnRequest) {
+      message += `\n*الإجمالي:* ${cartTotal} ${t('currency')}`;
+    } else {
+      message += `\n*الإجمالي النهائي سيتم تأكيده من قبل الشيف*`;
     }
 
-    try {
-      const ordersRef = collection(db, "users", user.uid, "orders")
-      await addDoc(ordersRef, orderData)
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+  };
 
-      localStorage.removeItem('absher_cart')
-      window.dispatchEvent(new Event('cart-updated'))
-      
-      toast({ title: "تم إرسال الطلب بنجاح" })
-      router.push('/orders')
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+  const isFormValid = formData.name && formData.phone && formData.address && formData.date;
 
-  if (!mounted) return null
-  if (cart.length === 0) return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-white" dir="rtl">
-      <div className="bg-secondary/20 p-8 rounded-[15px] mb-6">
-        <ShoppingBag className="h-16 w-16 text-muted-foreground opacity-30" />
+  if (cartCount === 0) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-20 text-center space-y-8">
+        <div className="w-32 h-32 bg-secondary rounded-full flex items-center justify-center mx-auto text-6xl">
+          🛍️
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-3xl font-black text-foreground">{t('cartEmpty')}</h1>
+        </div>
+        <Link href="/menu">
+          <Button size="lg" className="h-16 px-10 rounded-2xl bg-accent hover:bg-accent/90 text-white font-black text-lg">
+            {t('exploreMenu')}
+          </Button>
+        </Link>
       </div>
-      <h1 className="text-xl font-black text-primary mb-2">سلة التسوق فارغة</h1>
-      <Button onClick={() => router.push('/')} className="rounded-[15px] h-14 px-10 font-bold text-lg">تصفح المتاجر</Button>
-    </div>
-  )
+    );
+  }
 
   return (
-    <div className="pb-40 bg-secondary/5 min-h-screen font-body" dir="rtl">
-      <header className="p-4 glass sticky top-0 z-50 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full">
-            <ArrowRight className="h-6 w-6 text-primary" />
-          </Button>
-          <h1 className="text-xl font-black text-primary">سلة التسوق</h1>
+    <div className="max-w-7xl mx-auto px-6 py-8 sm:py-12">
+      <div className="flex flex-col lg:flex-row gap-12">
+        {/* Cart Items */}
+        <div className="flex-grow space-y-8">
+          <div className="flex items-center justify-between">
+            <h1 className="text-3xl font-black text-foreground flex items-center gap-4">
+              {t('navCart')}
+              <span className="text-lg font-bold text-accent px-3 py-1 bg-secondary rounded-full">
+                {cartCount}
+              </span>
+            </h1>
+            <Button variant="ghost" className="text-foreground/40 font-bold hover:text-destructive gap-2">
+              <Trash2 className="w-5 h-5" />
+              {language === 'ar' ? 'مسح الكل' : 'Clear all'}
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            {cart.map((item) => (
+              <div 
+                key={item.id}
+                className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6 bg-white rounded-[2rem] border border-border shadow-sm"
+              >
+                <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden flex-shrink-0 border border-border">
+                  <Image src={item.image} alt={item.name_en} fill className="object-cover" />
+                </div>
+                <div className="flex-grow space-y-1 sm:space-y-2">
+                  <h3 className="text-base sm:text-xl font-black text-foreground leading-tight">
+                    {language === 'ar' ? item.name_ar : item.name_en}
+                  </h3>
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1">
+                      {item.priceOnRequest ? (
+                        <p className="text-xs sm:text-sm font-bold text-accent uppercase">
+                          {t('priceOnRequest')}
+                        </p>
+                      ) : (
+                        <p className="text-base sm:text-xl font-black text-foreground">
+                          {item.price} <span className="text-xs sm:text-sm font-bold text-foreground/40">{t('currency')}</span>
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-3 sm:gap-4 bg-secondary/50 rounded-xl p-1 sm:p-1.5">
+                      <button 
+                        onClick={() => updateQuantity(item.id, -1)}
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-accent active:scale-90 transition-all"
+                      >
+                        <Minus className="w-4 h-4 sm:w-5 h-5" />
+                      </button>
+                      <span className="text-base sm:text-lg font-black min-w-[20px] text-center">
+                        {item.quantity}
+                      </span>
+                      <button 
+                        onClick={() => updateQuantity(item.id, 1)}
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-accent text-white shadow-lg shadow-accent/20 flex items-center justify-center active:scale-90 transition-all"
+                      >
+                        <Plus className="w-4 h-4 sm:w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => removeFromCart(item.id)}
+                  className="p-2 text-foreground/20 hover:text-destructive transition-colors hidden sm:block"
+                >
+                  <Trash2 className="w-6 h-6" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-8 bg-secondary/30 rounded-[2.5rem] space-y-4">
+            <div className="flex justify-between items-center text-foreground/60 font-bold">
+              <span>{language === 'ar' ? 'المجموع الفرعي' : 'Subtotal'}</span>
+              <span>{hasPriceOnRequest ? t('priceOnRequest') : `${cartTotal} ${t('currency')}`}</span>
+            </div>
+            <div className="flex justify-between items-center text-foreground/60 font-bold">
+              <span>{language === 'ar' ? 'رسوم التوصيل' : 'Delivery Fee'}</span>
+              <span className="text-accent">{language === 'ar' ? 'يحدد لاحقاً' : 'TBD'}</span>
+            </div>
+            <div className="pt-4 border-t border-border flex justify-between items-center text-2xl sm:text-3xl font-black">
+              <span>{language === 'ar' ? 'الإجمالي الكلي' : 'Total'}</span>
+              <span className="text-accent">{hasPriceOnRequest ? t('priceOnRequest') : `${cartTotal} ${t('currency')}`}</span>
+            </div>
+          </div>
         </div>
-        <Button variant="ghost" size="sm" onClick={clearCart} className="text-destructive text-xs font-bold gap-1">
-          <Trash2 className="h-4 w-4" /> تفريغ
-        </Button>
-      </header>
 
-      <div className="p-4 space-y-6">
-        {!user && (
-          <div className="bg-amber-50 border border-amber-100 p-4 rounded-[15px] flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <LogIn className="h-5 w-5 text-amber-600" />
-              <div className="text-right">
-                <p className="text-[11px] font-black text-amber-900 leading-none">أنت في وضع الضيف</p>
-                <p className="text-[9px] font-bold text-amber-700 mt-1">سجل دخولك لتتمكن من إتمام الطلب</p>
+        {/* Checkout Form */}
+        <div className="w-full lg:w-[450px] flex-shrink-0">
+          <div className="bg-white p-8 sm:p-10 rounded-[3rem] border border-border shadow-xl space-y-8 sticky top-32">
+            <h2 className="text-3xl font-black text-foreground">{t('checkout')}</h2>
+            
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground/60 px-2">{t('customerName')}</label>
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="e.g. Sara Ahmed"
+                  className="w-full h-14 px-6 rounded-2xl bg-background border border-border focus:border-accent focus:ring-4 focus:ring-accent/5 transition-all font-bold"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground/60 px-2">{t('phoneNumber')}</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="07XXXXXXXX"
+                  className="w-full h-14 px-6 rounded-2xl bg-background border border-border focus:border-accent focus:ring-4 focus:ring-accent/5 transition-all font-bold"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground/60 px-2">{t('address')}</label>
+                <textarea
+                  name="address"
+                  rows={2}
+                  placeholder="Neighborhood, building, floor..."
+                  className="w-full p-6 rounded-2xl bg-background border border-border focus:border-accent focus:ring-4 focus:ring-accent/5 transition-all font-bold resize-none"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-foreground/60 px-2">{language === 'ar' ? 'التاريخ' : 'Date'}</label>
+                  <input
+                    type="date"
+                    name="date"
+                    className="w-full h-14 px-4 rounded-2xl bg-background border border-border focus:border-accent transition-all font-bold"
+                    value={formData.date}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-foreground/60 px-2">{language === 'ar' ? 'الوقت' : 'Time'}</label>
+                  <input
+                    type="time"
+                    name="time"
+                    className="w-full h-14 px-4 rounded-2xl bg-background border border-border focus:border-accent transition-all font-bold"
+                    value={formData.time}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground/60 px-2">{t('notes')}</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  placeholder="Anything else we should know?"
+                  className="w-full p-6 rounded-2xl bg-background border border-border focus:border-accent transition-all font-bold resize-none"
+                  value={formData.notes}
+                  onChange={handleInputChange}
+                />
               </div>
             </div>
-            <Button onClick={() => router.push('/login')} size="sm" className="h-8 rounded-md bg-amber-600 text-[10px] font-black">دخول</Button>
-          </div>
-        )}
 
-        {/* قائمة الطلبات */}
-        <Card className="border-none shadow-sm rounded-[15px] overflow-hidden bg-white">
-          <div className="p-4 border-b flex justify-between items-center bg-secondary/10">
-            <h2 className="font-bold text-sm text-primary flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" /> قائمة الطلبات
-            </h2>
             <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => setIsEditing(!isEditing)}
-              className="text-xs font-bold text-primary gap-1 h-8 rounded-md border border-primary/20"
+              size="lg" 
+              className="w-full h-18 rounded-[1.5rem] bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xl shadow-xl shadow-green-500/20 gap-3"
+              disabled={!isFormValid}
+              onClick={handleCheckout}
             >
-              {isEditing ? <><Check className="h-3.5 w-3.5" /> تم</> : <><Edit2 className="h-3.5 w-3.5" /> تعديل</>}
+              <MessageCircle className="w-6 h-6" />
+              {t('sendOrder')}
             </Button>
           </div>
-          
-          {/* Table Headers */}
-          {!isEditing && (
-            <div className="px-4 py-3 bg-gray-50/50 flex items-center text-[10px] font-black text-gray-400 uppercase tracking-widest border-b">
-              <span className="flex-1 text-right">المنتج</span>
-              <span className="w-16 text-center">السعر</span>
-              <span className="w-12 text-center">الكمية</span>
-              <span className="w-20 text-center">الإجمالي</span>
-            </div>
-          )}
-
-          <CardContent className="p-0">
-            {!isEditing ? (
-              <div className="divide-y divide-secondary/50">
-                {cart.map((item) => (
-                  <div key={item.id} className="p-4 flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-xs truncate text-right">{item.name}</p>
-                    </div>
-                    <div className="w-16 text-center font-bold text-[11px] text-muted-foreground shrink-0">{item.price} ريال</div>
-                    <div className="w-12 text-center font-black text-[11px] shrink-0">x{item.quantity}</div>
-                    <div className="w-20 text-center font-black text-primary text-[11px] shrink-0">
-                      {item.price * item.quantity} ريال
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-3 space-y-3">
-                {cart.map((item) => (
-                  <div key={item.id} className="p-3 rounded-md bg-secondary/10 flex items-center gap-3">
-                    <div className="relative h-12 w-12 rounded-md overflow-hidden shrink-0 border bg-white">
-                      <Image src={item.imageUrl || `https://picsum.photos/seed/${item.id}/100`} alt={item.name} fill className="object-cover" />
-                    </div>
-                    <div className="flex-1 min-w-0 text-right">
-                      <p className="font-bold text-xs truncate">{item.name}</p>
-                      <p className="text-[10px] text-primary font-black">{item.price} ريال</p>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white p-1 rounded-md shadow-sm border">
-                      <button onClick={() => updateQuantity(item.id, -1)} className="h-6 w-6 rounded flex items-center justify-center active:scale-90"><Minus className="h-3 w-3" /></button>
-                      <span className="text-xs font-black min-w-[15px] text-center">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, 1)} className="h-6 w-6 rounded bg-primary text-white flex items-center justify-center active:scale-90"><Plus className="h-3 w-3" /></button>
-                    </div>
-                    <button onClick={() => removeItem(item.id)} className="p-1.5 text-destructive active:scale-90"><Trash2 className="h-4 w-4" /></button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* عنوان التوصيل */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="font-bold text-sm text-primary flex items-center gap-2">
-              <MapPin className="h-4 w-4" /> عنوان التوصيل
-            </h2>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => router.push('/addresses')}
-              className="text-[10px] font-black text-primary gap-1 h-7 bg-primary/5 rounded-full px-3"
-            >
-              <PlusCircle className="h-3 w-3" /> إضافة عنوان
-            </Button>
-          </div>
-          {user ? (
-            <Select value={selectedAddressId} onValueChange={setSelectedAddressId}>
-              <SelectTrigger className="h-14 rounded-[15px] bg-white border-none shadow-sm font-bold text-xs text-right" dir="rtl">
-                <SelectValue placeholder="اختر عنوان التوصيل" />
-              </SelectTrigger>
-              <SelectContent className="rounded-[15px]" dir="rtl">
-                {addresses?.map((addr) => {
-                  const AddrIcon = addr.label === "المنزل" ? Home : addr.label === "العمل" ? Briefcase : MapPin;
-                  return (
-                    <SelectItem key={addr.id} value={addr.id} className="font-bold text-xs py-3 text-right">
-                      <div className="flex items-center gap-2 justify-start w-full">
-                        <AddrIcon className="h-4 w-4 text-primary shrink-0" />
-                        <span>{addr.label} ({addr.city} - {addr.details})</span>
-                      </div>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          ) : (
-            <Card className="border-none shadow-sm rounded-[15px] bg-white p-4 text-center">
-              <p className="text-xs text-muted-foreground font-bold italic">سجل دخولك لاختيار عنوان التوصيل</p>
-            </Card>
-          )}
-        </section>
-
-        {/* كوبون الخصم */}
-        <section className="space-y-3">
-          <button 
-            onClick={() => setIsCouponExpanded(!isCouponExpanded)}
-            className="flex items-center justify-between w-full px-1 py-1"
-          >
-            <h2 className="font-bold text-sm text-primary flex items-center gap-2">
-              <Tag className="h-4 w-4" /> هل لديك كوبون خصم؟
-            </h2>
-            <ChevronDown className={cn("h-4 w-4 text-primary transition-transform", isCouponExpanded && "rotate-180")} />
-          </button>
-          {isCouponExpanded && (
-            <div className="flex gap-2 animate-in slide-in-from-top-2 duration-200">
-              <Input 
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                placeholder="أدخل كود الخصم هنا"
-                className="h-12 rounded-[12px] bg-white border-none shadow-sm text-right font-bold text-xs"
-              />
-              <Button className="h-12 px-6 rounded-[12px] font-black text-xs shadow-sm">تطبيق</Button>
-            </div>
-          )}
-        </section>
-
-        {/* الملاحظات */}
-        <section className="space-y-3">
-          <button 
-            onClick={() => setIsNotesExpanded(!isNotesExpanded)}
-            className="flex items-center justify-between w-full px-1 py-1"
-          >
-            <h2 className="font-bold text-sm text-primary flex items-center gap-2">
-              <MessageSquare className="h-4 w-4" /> هل لديك ملاحظة؟
-            </h2>
-            <ChevronDown className={cn("h-4 w-4 text-primary transition-transform", isNotesExpanded && "rotate-180")} />
-          </button>
-          {isNotesExpanded && (
-            <div className="animate-in slide-in-from-top-2 duration-200">
-              <Textarea 
-                value={orderNotes}
-                onChange={(e) => setOrderNotes(e.target.value)}
-                placeholder="مثال: يرجى الاتصال عند الوصول، بدون شطة، إلخ..."
-                className="rounded-[15px] bg-white border-none shadow-sm text-right font-bold text-xs min-h-[100px] p-4 resize-none"
-              />
-            </div>
-          )}
-        </section>
-
-        {/* طرق الدفع */}
-        <section className="space-y-3">
-          <h2 className="font-bold text-sm text-primary px-1 flex items-center gap-2">
-            <Wallet className="h-4 w-4" /> طريقة الدفع
-          </h2>
-          
-          <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-            <SelectTrigger className="h-14 rounded-[15px] bg-white border-none shadow-sm font-bold text-xs text-right" dir="rtl">
-              <SelectValue placeholder="اختر طريقة الدفع" />
-            </SelectTrigger>
-            <SelectContent className="rounded-[15px]" dir="rtl">
-              <SelectItem value="wallet" className="font-bold text-xs py-3 text-right">
-                <div className="flex items-center gap-2 justify-start w-full">
-                  <Wallet className="h-4 w-4 text-primary shrink-0" />
-                  <span>المحفظة (الرصيد: {wallet?.balance || 0} ريال)</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="cash" className="font-bold text-xs py-3 text-right">
-                <div className="flex items-center gap-2 justify-start w-full">
-                  <Banknote className="h-4 w-4 text-primary shrink-0" />
-                  <span>الدفع عند الاستلام</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="bank" className="font-bold text-xs py-3 text-right">
-                <div className="flex items-center gap-2 justify-start w-full">
-                  <Landmark className="h-4 w-4 text-primary shrink-0" />
-                  <span>تحويل بنكي</span>
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-
-          {paymentMethod === 'bank' && (
-            <div className="space-y-3 animate-in fade-in duration-300 mt-4">
-              {BANK_ACCOUNTS.map((bank) => (
-                <div key={bank.id} className="p-4 bg-white rounded-[15px] border border-gray-100 space-y-3 shadow-sm">
-                  <div className="flex items-center gap-4">
-                    <div className="relative h-10 w-10 rounded-lg overflow-hidden border border-gray-200 bg-white shrink-0">
-                      <Image src={bank.logo} alt={bank.name} fill className="object-cover" />
-                    </div>
-                    <div className="flex-1 text-right">
-                      <p className="text-sm font-black text-gray-900">{bank.name}</p>
-                      <p className="text-[10px] text-gray-400 font-bold">{bank.holder}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200">
-                    <span className="font-black text-sm tracking-widest text-primary">{bank.account}</span>
-                    <Button variant="ghost" size="sm" onClick={() => { navigator.clipboard.writeText(bank.account); toast({ title: "تم النسخ" }); }} className="h-8 w-8 p-0 text-primary">
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* ملخص الفاتورة */}
-        <Card className="border-none shadow-sm rounded-[15px] bg-white overflow-hidden">
-          <CardContent className="p-5 space-y-4">
-            <div className="flex justify-between text-xs font-bold">
-              <span className="text-muted-foreground">إجمالي المنتجات</span>
-              <span>{cartTotal} ريال</span>
-            </div>
-            <div className="flex justify-between text-xs font-bold">
-              <span className="text-muted-foreground">رسوم التوصيل</span>
-              <span className="text-primary">+ {deliveryFee} ريال</span>
-            </div>
-            <div className="border-t border-dashed pt-4 flex justify-between items-center">
-              <span className="font-black text-sm text-primary">الإجمالي الكلي</span>
-              <span className="font-black text-2xl text-primary">{total} <small className="text-xs">ريال</small></span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* زر التأكيد */}
-        <Button 
-          onClick={handleCheckout} 
-          disabled={isSubmitting || (user && (!selectedAddressId || !paymentMethod))}
-          className="w-full h-16 rounded-[15px] shadow-xl text-base font-black bg-primary flex items-center justify-center gap-3 mt-6"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin h-5 w-5" />
-              <span>جاري المعالجة...</span>
-            </>
-          ) : (
-            <span>تأكيد الطلب - {total} ريال</span>
-          )}
-        </Button>
+        </div>
       </div>
     </div>
-  )
+  );
 }
