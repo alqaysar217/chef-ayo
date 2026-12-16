@@ -4,36 +4,26 @@
 
 @layer base {
   :root {
-    /* Emerald Green #1FAF9A */
-    --primary: 171 70% 40%; 
-    --primary-foreground: 0 0% 100%;
-    
-    --background: 210 20% 98%;
-    --foreground: 221 39% 11%;
-    
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
-    
+    --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
-    
-    --secondary: 171 10% 96%;
-    --secondary-foreground: 171 70% 40%;
-    
-    --muted: 240 10% 92%;
-    --muted-foreground: 215 14% 46%;
-    
-    --accent: 171 70% 40%;
-    --accent-foreground: 0 0% 100%;
-    
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    
-    --border: 240 10% 90%;
-    --input: 240 10% 90%;
-    --ring: 171 70% 40%;
-    
-    --radius: 10px; 
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
   }
 }
 
@@ -42,19 +32,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
-    -webkit-tap-highlight-color: transparent;
+    @apply bg-background text-foreground;
   }
-}
-
-.admin-card {
-  @apply bg-white rounded-[24px] border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden;
-}
-
-.glass-panel {
-  @apply bg-white/80 backdrop-blur-md border border-white/20;
-}
-
-::-webkit-scrollbar {
-  display: none;
 }

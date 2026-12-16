@@ -1,55 +1,7 @@
 {
-  "entities": {
-    "User": {
-      "description": "بيانات العميل والمندوب",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "phone": { "type": "string" },
-        "type": { "type": "string", "enum": ["customer", "driver"] },
-        "isOnline": { "type": "boolean" },
-        "status": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Admin": {
-      "description": "بيانات موظفي الإدارة",
-      "properties": {
-        "uid": { "type": "string" },
-        "name": { "type": "string" },
-        "phone": { "type": "string" },
-        "role": { "type": "string", "enum": ["super_admin", "manager", "support"] },
-        "status": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Order": {
-      "description": "طلبات التوصيل",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "storeId": { "type": "string" },
-        "totalAmount": { "type": "number" },
-        "status": { "type": "string", "enum": ["pending", "accepted", "preparing", "on_the_way", "delivered", "cancelled"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Store": {
-      "description": "المتاجر والمطاعم",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "status": { "type": "string" }
-      }
-    }
-  },
-  "firestore": {
-    "/users/{userId}": { "schema": "User", "description": "مجموعة المستخدمين والمناديب" },
-    "/admins/{adminId}": { "schema": "Admin", "description": "مجموعة مسؤولي النظام" },
-    "/orders/{orderId}": { "schema": "Order", "description": "مجموعة الطلبات" },
-    "/stores/{storeId}": { "schema": "Store", "description": "مجموعة المتاجر" }
-  },
+  "entities": {},
+  "firestore": {},
   "auth": {
-    "providers": ["phone"]
+    "providers": []
   }
 }
