@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -67,14 +66,15 @@ export default function FavoritesPage() {
     toggleFavorite(product);
     const isNowFavorite = !isFavorite(product.id);
     toast({
-      title: isNowFavorite ? (language === 'ar' ? 'تمت الإضافة للمفضلة' : 'Added to favorites') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+      title: isNowFavorite ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+      description: isNowFavorite ? (language === 'ar' ? `أصبح ${product.name_ar} ضمن أطباقك المختارة.` : `${product.name_en} is now in your picks.`) : undefined,
     });
   };
 
   const handleAddToCartModal = () => {
     addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
     toast({
-      title: language === 'ar' ? 'تمت الإضافة للسلة' : 'Added to cart',
+      title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
       description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
     });
   };
@@ -312,8 +312,8 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
     toast({
-      title: language === 'ar' ? 'تمت الإضافة' : 'Added',
-      description: language === 'ar' ? `تم إضافة ${product.name_ar} للسلة.` : `${product.name_en} added to cart.`,
+      title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
+      description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
     });
   };
 
