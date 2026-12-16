@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Quote } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -82,9 +82,12 @@ export default function HomePage() {
       description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
       price: 5000,
       priceOnRequest: false,
-      images: ['/dept-1.png?v=2', '/dept-2.png?v=2'],
+      images: ['/dept-1.png?v=2', '/dept-2.png?v=2', '/dept-5.png?v=2'],
       rating: 4.8,
-      reviews: 124,
+      reviews: [
+        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
+        { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
+      ],
       category: t('desserts')
     },
     {
@@ -95,9 +98,12 @@ export default function HomePage() {
       description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
       price: 15000,
       priceOnRequest: false,
-      images: ['/dept-2.png?v=2', '/dept-1.png?v=2'],
+      images: ['/dept-2.png?v=2', '/dept-7.png?v=2', '/dept-1.png?v=2'],
       rating: 4.9,
-      reviews: 89,
+      reviews: [
+        { name: 'مريم جاسم', comment: 'ورق العنب حامض ونفس اللي أحبه بالضبط.' },
+        { name: 'هدى كريم', comment: 'البصل المحشي لا يعلى عليه، فعلاً طعم منزلي.' }
+      ],
       category: t('mainDishes')
     },
     {
@@ -108,9 +114,11 @@ export default function HomePage() {
       description_en: 'A refreshing blend of fresh herbs and vegetables.',
       price: 7500,
       priceOnRequest: false,
-      images: ['/dept-3.png?v=2'],
+      images: ['/dept-3.png?v=2', '/dept-4.png?v=2'],
       rating: 4.7,
-      reviews: 56,
+      reviews: [
+        { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
+      ],
       category: t('salads')
     },
     {
@@ -121,9 +129,11 @@ export default function HomePage() {
       description_en: 'Golden baked stuffed rolls, beautifully arranged.',
       price: 12000,
       priceOnRequest: false,
-      images: ['/dept-4.png?v=2'],
+      images: ['/dept-4.png?v=2', '/dept-6.png?v=2'],
       rating: 4.6,
-      reviews: 42,
+      reviews: [
+        { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
+      ],
       category: t('appetizers')
     }
   ];
@@ -145,7 +155,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full pb-10">
       {/* Animated Hero Carousel */}
       <section className="px-4 pt-6 space-y-4">
         <Carousel 
@@ -230,7 +240,7 @@ export default function HomePage() {
       </section>
 
       {/* Curated Favorites Section */}
-      <section className="mt-2 px-4 bg-secondary/5 py-4">
+      <section className="mt-4 px-4 py-4 bg-white/50">
         <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
           <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
@@ -246,7 +256,7 @@ export default function HomePage() {
       </section>
 
       {/* Social Promo */}
-      <section className="mt-8 px-4 mb-8">
+      <section className="mt-8 px-4 mb-4">
         <div className="bg-[#403332] text-white rounded-[15px] p-6 space-y-4 shadow-xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
             <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
@@ -271,32 +281,30 @@ export default function HomePage() {
             <div className="flex flex-col">
               {/* Product Gallery Carousel */}
               <div className="relative w-full aspect-square bg-secondary/10">
-                {selectedProduct.images && selectedProduct.images.length > 0 ? (
-                  <Carousel className="w-full h-full">
-                    <CarouselContent className="h-full m-0">
-                      {selectedProduct.images.map((img: string, idx: number) => (
-                        <CarouselItem key={idx} className="p-0 h-full">
-                          <div className="relative w-full h-full">
-                            <Image
-                              src={img}
-                              alt={`${selectedProduct.name_en} ${idx + 1}`}
-                              fill
-                              className="object-cover"
-                              unoptimized
-                            />
-                          </div>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                  </Carousel>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
-                    <ShoppingBag className="w-12 h-12" />
-                  </div>
-                )}
+                <Carousel 
+                  opts={{
+                    loop: true,
+                  }}
+                  className="w-full h-full"
+                >
+                  <CarouselContent className="h-full m-0">
+                    {selectedProduct.images.map((img: string, idx: number) => (
+                      <CarouselItem key={idx} className="p-0 h-full">
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={img}
+                            alt={`${selectedProduct.name_en} ${idx + 1}`}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                        </div>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                </Carousel>
                 
-                {/* Float Rating in Modal */}
-                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
+                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md z-10">
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                   <span className="text-xs font-black text-foreground">{selectedProduct.rating}</span>
                 </div>
@@ -309,14 +317,14 @@ export default function HomePage() {
                       <Tag className="w-3 h-3" />
                       {selectedProduct.category}
                     </span>
-                    <DialogTitle className="text-2xl font-black text-foreground">
+                    <DialogTitle className="text-2xl font-black text-foreground leading-tight">
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
                     </DialogTitle>
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1 text-amber-500 mb-0.5">
                       <Users className="w-3 h-3" />
-                      <span className="text-[10px] font-bold">({selectedProduct.reviews} تقييم)</span>
+                      <span className="text-[10px] font-bold">({selectedProduct.reviews.length} مراجعة)</span>
                     </div>
                     <p className="text-xl font-black text-primary">
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
@@ -329,6 +337,31 @@ export default function HomePage() {
                   <DialogDescription className="text-sm font-medium text-muted-foreground leading-relaxed">
                     {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
                   </DialogDescription>
+                </div>
+
+                {/* Customer Reviews Section */}
+                <div className="space-y-4">
+                  <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
+                  <div className="space-y-4">
+                    {selectedProduct.reviews.map((rev: any, i: number) => (
+                      <div key={i} className="bg-secondary/10 p-4 rounded-[12px] space-y-2 border border-border/20">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                            <Users className="w-3 h-3 text-primary" />
+                          </div>
+                          <span className="text-[11px] font-black text-foreground">{rev.name}</span>
+                          <div className="flex gap-0.5 mr-auto">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="text-[12px] font-medium text-muted-foreground italic leading-relaxed">
+                          "{rev.comment}"
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Quantity Controls */}
@@ -353,7 +386,10 @@ export default function HomePage() {
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <Button 
-                    onClick={() => addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' })}
+                    onClick={() => {
+                      addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+                      setSelectedProduct(null);
+                    }}
                     variant="outline"
                     className="h-14 rounded-[12px] border-primary text-primary font-black gap-2 shadow-sm"
                   >
@@ -412,12 +448,6 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
         >
           <Heart className="w-3.5 h-3.5" />
         </button>
-
-        {/* Floating Rating */}
-        <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-          <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
-          <span className="text-[9px] font-black text-foreground">{product.rating}</span>
-        </div>
       </div>
       
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
