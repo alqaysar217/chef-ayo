@@ -214,7 +214,7 @@ export default function HomePage() {
 
         <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
           {categories.map((cat) => (
-            <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group">
+            <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
               <div className="flex flex-col items-center gap-2">
                 <div className="relative w-16 h-16 active:scale-95 transition-all">
                   {cat.image ? (
@@ -327,7 +327,7 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="p-6 md:p-8 space-y-8">
+              <div className="p-6 md:p-8 space-y-6">
                 {/* Header Info */}
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2">
@@ -358,69 +358,70 @@ export default function HomePage() {
                   </DialogDescription>
                 </div>
 
-                {/* IMMEDIATE ACTION BUTTONS - NEW PLACEMENT */}
-                <div className="bg-secondary/10 p-6 rounded-[25px] border border-border/30 space-y-6 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-black text-foreground">الكمية المطلوبة</span>
-                    <div className="flex items-center gap-4 bg-white p-1 rounded-[12px] shadow-inner border border-border/50">
+                {/* COMPACT ONE-ROW ACTIONS */}
+                <div className="bg-secondary/5 p-3 rounded-[20px] border border-border/20 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    {/* Quantity Selector */}
+                    <div className="flex items-center bg-white p-0.5 rounded-[12px] border border-border/40 shadow-sm shrink-0">
                       <button 
                         onClick={() => setModalQty(Math.max(1, modalQty - 1))}
-                        className="w-10 h-10 rounded-[10px] bg-secondary/20 flex items-center justify-center text-primary active:scale-90 transition-all"
+                        className="w-9 h-9 rounded-[10px] bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"
                       >
-                        <Minus className="w-4 h-4" />
+                        <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="text-lg font-black min-w-[40px] text-center">{modalQty}</span>
+                      <span className="text-sm font-black min-w-[32px] text-center">{modalQty}</span>
                       <button 
                         onClick={() => setModalQty(modalQty + 1)}
-                        className="w-10 h-10 rounded-[10px] bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"
+                        className="w-9 h-9 rounded-[10px] bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Add to Cart Button */}
                     <Button 
                       onClick={() => {
                         addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
                         setSelectedProduct(null);
                       }}
                       variant="outline"
-                      className="h-16 rounded-[15px] border-primary border-2 text-primary font-black gap-3 shadow-sm hover:bg-primary/5 transition-all text-base"
+                      className="flex-1 h-10 rounded-[12px] border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
                     >
-                      <ShoppingBag className="w-5 h-5" />
-                      إضافة إلى السلة
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span className="truncate">إضافة للسلة</span>
                     </Button>
+
+                    {/* WhatsApp Button */}
                     <Button 
                       onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)}
-                      className="h-16 rounded-[15px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-3 shadow-xl text-base"
+                      className="flex-1 h-10 rounded-[12px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-1.5 px-2 text-[11px] shadow-md min-w-0"
                     >
-                      <MessageCircle className="w-6 h-6" />
-                      طلب عبر واتساب
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span className="truncate">طلب واتساب</span>
                     </Button>
                   </div>
                 </div>
 
                 {/* Customer Reviews Section */}
-                <div className="space-y-6 pt-4">
+                <div className="space-y-6 pt-2">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
                   <div className="grid gap-4">
                     {selectedProduct.reviews.map((rev: any, i: number) => (
-                      <div key={i} className="bg-white p-5 rounded-[20px] space-y-3 shadow-sm border border-border/10">
+                      <div key={i} className="bg-white p-4 rounded-[20px] space-y-3 shadow-sm border border-border/10">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary/30 flex items-center justify-center border border-border/30">
-                            <Users className="w-5 h-5 text-primary/60" />
+                          <div className="w-8 h-8 rounded-full bg-secondary/30 flex items-center justify-center border border-border/30">
+                            <Users className="w-4 h-4 text-primary/60" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="text-sm font-black text-foreground">{rev.name}</span>
+                            <span className="text-xs font-black text-foreground">{rev.name}</span>
                             <div className="flex gap-0.5">
                               {[1, 2, 3, 4, 5].map((s) => (
-                                <Star key={s} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                                <Star key={s} className="w-2 w-2 fill-amber-400 text-amber-400" />
                               ))}
                             </div>
                           </div>
                         </div>
-                        <p className="text-xs md:text-sm font-medium text-muted-foreground italic leading-relaxed pr-4 border-r-2 border-primary/20 py-1">
+                        <p className="text-[11px] md:text-xs font-medium text-muted-foreground italic leading-relaxed pr-3 border-r-2 border-primary/20 py-0.5">
                           "{rev.comment}"
                         </p>
                       </div>
