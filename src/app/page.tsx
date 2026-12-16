@@ -86,8 +86,7 @@ export default function HomePage() {
       images: ['/dept-1.png?v=2', '/dept-2.png?v=2', '/dept-5.png?v=2'],
       rating: 4.8,
       reviews: [
-        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
-        { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
+        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }
       ],
       category: t('desserts')
     },
@@ -102,8 +101,7 @@ export default function HomePage() {
       images: ['/dept-2.png?v=2', '/dept-7.png?v=2', '/dept-1.png?v=2'],
       rating: 4.9,
       reviews: [
-        { name: 'مريم جاسم', comment: 'ورق العنب حامض ونفس اللي أحبه بالضبط.' },
-        { name: 'هدى كريم', comment: 'البصل المحشي لا يعلى عليه، فعلاً طعم منزلي.' }
+        { name: 'مريم جاسم', comment: 'ورق العنب حامض ونفس اللي أحبه بالضبط.' }
       ],
       category: t('mainDishes')
     },
@@ -158,7 +156,6 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col w-full pb-10">
-      {/* Animated Hero Carousel */}
       <section className="px-4 pt-6 space-y-4">
         <Carousel 
           setApi={setApi}
@@ -203,7 +200,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Boutique Categories */}
       <section className="mt-4 px-4">
         <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -240,7 +236,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Curated Favorites Section */}
       <section className="mt-4 px-4 py-4 bg-white/50">
         <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
@@ -256,31 +251,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Social Promo */}
-      <section className="mt-8 px-4 mb-4">
-        <div className="bg-[#403332] text-white rounded-xl p-6 space-y-4 shadow-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
-            <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
-          </div>
-          <h2 className="text-2xl font-black leading-tight">
-            {language === 'ar' ? 'احتفالاتكم تكتمل معنا' : 'Your Celebrations Are Better With Us'}
-          </h2>
-          <div className="flex flex-col gap-3">
-            <Link href="https://wa.me/9647767060752" target="_blank" className="w-full">
-              <Button className="w-full h-11 rounded-lg bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
-                {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Product Detail Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-xl p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
-              {/* Product Gallery Layout */}
               <div className="relative w-full">
                 <div className="relative aspect-square w-full bg-secondary/10">
                   <Image
@@ -291,24 +265,16 @@ export default function HomePage() {
                     unoptimized
                   />
                   
-                  {/* Floating Action Buttons */}
-                  <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-20">
-                    <div className="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span className="text-xs font-black text-foreground">{selectedProduct.rating}</span>
-                    </div>
-                    <div className="flex gap-2">
-                      <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
-                        <Heart className="w-4 h-4" />
-                      </button>
-                      <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
-                        <Share2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                  <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
+                    <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
+                      <Heart className="w-4 h-4" />
+                    </button>
+                    <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
+                      <Share2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Thumbnails Row */}
                 {selectedProduct.images.length > 1 && (
                   <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
@@ -328,7 +294,6 @@ export default function HomePage() {
               </div>
 
               <div className="p-5 md:p-8 space-y-6">
-                {/* Header Info */}
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2">
                     <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-full">
@@ -343,14 +308,19 @@ export default function HomePage() {
                     <p className="text-xl md:text-2xl font-black text-primary mb-1">
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
                     </p>
-                    <div className="flex items-center justify-end gap-1 text-muted-foreground">
-                      <Users className="w-3 h-3" />
-                      <span className="text-[10px] font-bold">({selectedProduct.reviews.length} مراجعة)</span>
+                    <div className="flex items-center justify-end gap-2 text-muted-foreground">
+                      <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
+                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Users className="w-3 h-3" />
+                        <span className="text-[10px] font-bold">({selectedProduct.reviews.length})</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Description */}
                 <div className="space-y-3">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">وصف الوجبة</h4>
                   <DialogDescription className="text-sm md:text-base font-medium text-muted-foreground leading-relaxed">
@@ -358,10 +328,8 @@ export default function HomePage() {
                   </DialogDescription>
                 </div>
 
-                {/* COMPACT ONE-ROW ACTIONS */}
                 <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
                   <div className="flex items-center gap-2">
-                    {/* Quantity Selector */}
                     <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
                       <button 
                         onClick={() => setModalQty(Math.max(1, modalQty - 1))}
@@ -378,7 +346,6 @@ export default function HomePage() {
                       </button>
                     </div>
 
-                    {/* Add to Cart Button */}
                     <Button 
                       onClick={() => {
                         addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
@@ -391,7 +358,6 @@ export default function HomePage() {
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
 
-                    {/* WhatsApp Button */}
                     <Button 
                       onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)}
                       className="flex-1 h-10 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-1.5 px-2 text-[11px] shadow-md min-w-0"
@@ -402,7 +368,6 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Customer Reviews Section */}
                 <div className="space-y-6 pt-2">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
                   <div className="grid gap-4">
