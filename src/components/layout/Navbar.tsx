@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingBag, Globe, User } from 'lucide-react';
+import { ShoppingBag, Globe, Search } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 
@@ -63,9 +63,9 @@ export default function Navbar() {
             </Button>
           </Link>
           
-          <Link href="/profile">
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
-              <User className="w-4 h-4" />
+          <Link href="/search">
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full text-foreground/70">
+              <Search className="w-4 h-4" />
             </Button>
           </Link>
         </div>
