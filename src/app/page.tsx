@@ -171,7 +171,7 @@ export default function HomePage() {
           <CarouselContent>
             {banners.map((src, index) => (
               <CarouselItem key={index}>
-                <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10 border border-border/30">
+                <div className="relative h-[200px] w-full rounded-xl overflow-hidden shadow-lg bg-secondary/10 border border-border/30">
                   <Image
                     src={src}
                     alt={`Chef Ayo Banner ${index + 1}`}
@@ -258,7 +258,7 @@ export default function HomePage() {
 
       {/* Social Promo */}
       <section className="mt-8 px-4 mb-4">
-        <div className="bg-[#403332] text-white rounded-[15px] p-6 space-y-4 shadow-xl">
+        <div className="bg-[#403332] text-white rounded-xl p-6 space-y-4 shadow-xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
             <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
           </div>
@@ -267,7 +267,7 @@ export default function HomePage() {
           </h2>
           <div className="flex flex-col gap-3">
             <Link href="https://wa.me/9647767060752" target="_blank" className="w-full">
-              <Button className="w-full h-11 rounded-[10px] bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
+              <Button className="w-full h-11 rounded-lg bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
                 {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
               </Button>
             </Link>
@@ -277,7 +277,7 @@ export default function HomePage() {
 
       {/* Product Detail Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-[30px] p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-xl p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               {/* Product Gallery Layout */}
@@ -316,7 +316,7 @@ export default function HomePage() {
                         key={i} 
                         onClick={() => setActiveImageIdx(i)}
                         className={cn(
-                          "relative w-16 h-16 rounded-[12px] overflow-hidden flex-shrink-0 transition-all border-2",
+                          "relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 transition-all border-2",
                           activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100"
                         )}
                       >
@@ -327,7 +327,7 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="p-6 md:p-8 space-y-6">
+              <div className="p-5 md:p-8 space-y-6">
                 {/* Header Info */}
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2">
@@ -335,12 +335,12 @@ export default function HomePage() {
                       <Tag className="w-3 h-3" />
                       {selectedProduct.category}
                     </span>
-                    <DialogTitle className="text-2xl md:text-3xl font-black text-foreground leading-tight">
+                    <DialogTitle className="text-xl md:text-3xl font-black text-foreground leading-tight">
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
                     </DialogTitle>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-black text-primary mb-1">
+                    <p className="text-xl md:text-2xl font-black text-primary mb-1">
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
                     </p>
                     <div className="flex items-center justify-end gap-1 text-muted-foreground">
@@ -359,20 +359,20 @@ export default function HomePage() {
                 </div>
 
                 {/* COMPACT ONE-ROW ACTIONS */}
-                <div className="bg-secondary/5 p-3 rounded-[20px] border border-border/20 shadow-sm">
+                <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
                   <div className="flex items-center gap-2">
                     {/* Quantity Selector */}
-                    <div className="flex items-center bg-white p-0.5 rounded-[12px] border border-border/40 shadow-sm shrink-0">
+                    <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
                       <button 
                         onClick={() => setModalQty(Math.max(1, modalQty - 1))}
-                        className="w-9 h-9 rounded-[10px] bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"
+                        className="w-9 h-9 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="text-sm font-black min-w-[32px] text-center">{modalQty}</span>
                       <button 
                         onClick={() => setModalQty(modalQty + 1)}
-                        className="w-9 h-9 rounded-[10px] bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"
+                        className="w-9 h-9 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -385,7 +385,7 @@ export default function HomePage() {
                         setSelectedProduct(null);
                       }}
                       variant="outline"
-                      className="flex-1 h-10 rounded-[12px] border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
+                      className="flex-1 h-10 rounded-lg border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span className="truncate">إضافة للسلة</span>
@@ -394,7 +394,7 @@ export default function HomePage() {
                     {/* WhatsApp Button */}
                     <Button 
                       onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)}
-                      className="flex-1 h-10 rounded-[12px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-1.5 px-2 text-[11px] shadow-md min-w-0"
+                      className="flex-1 h-10 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-1.5 px-2 text-[11px] shadow-md min-w-0"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span className="truncate">طلب واتساب</span>
@@ -407,7 +407,7 @@ export default function HomePage() {
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
                   <div className="grid gap-4">
                     {selectedProduct.reviews.map((rev: any, i: number) => (
-                      <div key={i} className="bg-white p-4 rounded-[20px] space-y-3 shadow-sm border border-border/10">
+                      <div key={i} className="bg-white p-4 rounded-xl space-y-3 shadow-sm border border-border/10">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-secondary/30 flex items-center justify-center border border-border/30">
                             <Users className="w-4 h-4 text-primary/60" />
@@ -448,9 +448,9 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
+      className="app-card rounded-xl overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-[12px] bg-secondary/10">
+      <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-lg bg-secondary/10">
         {product.images && product.images.length > 0 ? (
           <Image
             src={product.images[0]}
@@ -492,7 +492,7 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
           </div>
           <Button 
             onClick={handleAddToCart}
-            className="h-8 rounded-[8px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-3 flex gap-1.5"
+            className="h-8 rounded-lg bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-3 flex gap-1.5"
           >
             <Plus className="w-3 h-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
