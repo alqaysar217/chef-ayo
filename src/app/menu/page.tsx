@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -9,7 +10,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 
 export default function MenuPage() {
-  const { t, language, isRTL, addToCart } = useApp();
+  const { t, language, addToCart } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -176,8 +177,14 @@ function ProductCard({ product }: { product: any }) {
 
   return (
     <div className="app-card rounded-xl overflow-hidden flex flex-col h-full">
-      <div className="relative aspect-[4/5] m-2 mb-0 rounded-lg overflow-hidden">
-        <Image src={product.image || ''} alt={product.name_en} fill className="object-cover" />
+      <div className="relative aspect-[4/5] m-2 mb-0 rounded-lg overflow-hidden bg-secondary/10">
+        {product.image ? (
+          <Image src={product.image} alt={product.name_en} fill className="object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <ShoppingBag className="w-8 h-8 text-muted-foreground opacity-20" />
+          </div>
+        )}
         <button className="absolute top-2 right-2 h-7 w-7 rounded-lg bg-white/90 glass flex items-center justify-center text-accent">
           <Heart className="w-4 h-4" />
         </button>

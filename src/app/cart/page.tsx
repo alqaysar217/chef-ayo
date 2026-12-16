@@ -1,9 +1,10 @@
+
 'use client';
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus, Minus, MessageCircle } from 'lucide-react';
+import { Trash2, Plus, Minus, MessageCircle, ShoppingBag } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -87,8 +88,14 @@ export default function CartPage() {
       <div className="space-y-4">
         {cart.map((item) => (
           <div key={item.id} className="app-card rounded-xl p-3 flex gap-4">
-            <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0">
-              <Image src={item.image} alt={item.name_en} fill className="object-cover" />
+            <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-secondary/10">
+              {item.image ? (
+                <Image src={item.image} alt={item.name_en} fill className="object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
+                </div>
+              )}
             </div>
             <div className="flex-grow flex flex-col justify-between">
               <div className="flex justify-between items-start">

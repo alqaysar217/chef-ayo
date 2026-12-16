@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -5,12 +6,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Heart, ShoppingBag } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 
 export default function HomePage() {
-  const { t, language, isRTL, addToCart } = useApp();
+  const { t, language, addToCart } = useApp();
 
   const categories = [
     { id: 'all', name: t('all'), icon: '🍽️' },
@@ -65,18 +66,27 @@ export default function HomePage() {
     }
   ];
 
+  const heroImg = PlaceHolderImages.find(img => img.id === 'hero')?.imageUrl;
+
   return (
     <div className="flex flex-col w-full pb-10">
       {/* Compact Hero Banner */}
       <section className="px-4 pt-6">
-        <div className="relative h-[180px] rounded-xl overflow-hidden shadow-sm">
-          <Image
-            src={PlaceHolderImages.find(img => img.id === 'hero')?.imageUrl || ''}
-            alt="Chef Ayo"
-            fill
-            className="object-cover brightness-[0.75]"
-            priority
-          />
+        <div className="relative h-[180px] rounded-xl overflow-hidden shadow-sm bg-secondary/20">
+          {heroImg ? (
+            <Image
+              src={heroImg}
+              alt="Chef Ayo"
+              fill
+              className="object-cover brightness-[0.75]"
+              priority
+              data-ai-hint="homemade food"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ShoppingBag className="w-12 h-12 text-muted-foreground opacity-20" />
+            </div>
+          )}
           <div className="absolute inset-0 flex flex-col justify-center px-6 text-white bg-black/20">
             <h1 className="text-xl font-black mb-1 leading-tight max-w-[200px]">
               {t('slogan')}
@@ -156,13 +166,19 @@ function ProductCard({ product }: { product: any }) {
 
   return (
     <div className="group app-card rounded-xl overflow-hidden flex flex-col h-full">
-      <div className="relative aspect-[4/5] overflow-hidden m-2 mb-0 rounded-lg">
-        <Image
-          src={product.image || ''}
-          alt={language === 'ar' ? product.name_ar : product.name_en}
-          fill
-          className="object-cover"
-        />
+      <div className="relative aspect-[4/5] overflow-hidden m-2 mb-0 rounded-lg bg-secondary/10">
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={language === 'ar' ? product.name_ar : product.name_en}
+            fill
+            className="object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <ShoppingBag className="w-8 h-8 text-muted-foreground opacity-20" />
+          </div>
+        )}
         <button className="absolute top-2 right-2 h-7 w-7 rounded-lg bg-white/90 glass flex items-center justify-center text-accent shadow-sm active:scale-90 transition-all">
           <Heart className="w-4 h-4" />
         </button>
