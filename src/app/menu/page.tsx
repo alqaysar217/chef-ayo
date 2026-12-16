@@ -187,9 +187,11 @@ export default function MenuPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4">
-      {/* Header Compact */}
+      {/* Header Compact with Catchy Marketing Phrase */}
       <div className="py-6 text-center border-b border-border/30">
-        <h1 className="text-2xl font-black text-foreground">{t('navMenu')}</h1>
+        <h1 className="text-xl md:text-2xl font-black text-foreground tracking-tight">
+          {language === 'ar' ? 'أطباقنا.. حكاية حب في كل لقمة 😋🤍' : 'Our dishes.. a love story in every bite'}
+        </h1>
       </div>
 
       {/* Search & Filter Row */}
