@@ -1,11 +1,11 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -30,6 +30,24 @@ export default function HomePage() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalQty, setModalQty] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  // مصفوفة الصور الـ 9 الموجودة في مجلد public
+  const banners = [
+    '/paner-1.png',
+    '/paner-2.png',
+    '/paner-3.png',
+    '/paner-4.png',
+    '/paner-5.png',
+    '/paner-6.png',
+    '/paner-7.png',
+    '/paner-8.png',
+    '/paner-9.png',
+  ];
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const onSelect = useCallback(() => {
     if (!api) return;
@@ -49,18 +67,6 @@ export default function HomePage() {
       api.off("select", onSelect);
     };
   }, [api, onSelect]);
-
-  const banners = [
-    '/paner-1.png',
-    '/paner-2.png',
-    '/paner-3.png',
-    '/paner-4.png',
-    '/paner-5.png',
-    '/paner-6.png',
-    '/paner-7.png',
-    '/paner-8.png',
-    '/paner-9.png',
-  ];
 
   const categories = [
     { id: 'desserts', name: t('desserts'), image: '/dept-2.png' },
@@ -155,66 +161,76 @@ export default function HomePage() {
     <div className="flex flex-col w-full pb-10">
       {/* Banner Section */}
       <section className="px-4 pt-6 space-y-4 relative group">
-        <Carousel 
-          setApi={setApi}
-          plugins={[
-            Autoplay({
-              delay: 3500,
-              stopOnInteraction: false,
-            }),
-          ]}
-          opts={{
-            align: "start",
-            loop: true,
-          }}
-          className="w-full overflow-hidden rounded-xl shadow-lg border border-border/30 bg-secondary/10"
-        >
-          <CarouselContent className="-ml-0">
-            {banners.map((src, index) => (
-              <CarouselItem key={index} className="pl-0 basis-full">
-                <div className="relative aspect-[16/8] w-full">
-                  <img
-                    src={src}
-                    alt={`Chef Ayo Banner ${index + 1}`}
-                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
-                  />
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          
-          <div className="hidden md:block">
-            <button 
-              onClick={() => api?.scrollPrev()} 
-              className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </button>
-            <button 
-              onClick={() => api?.scrollNext()} 
-              className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
-            >
-              <ChevronRight className="h-6 w-6" />
-            </button>
+        {!mounted ? (
+          <div className="w-full aspect-[16/8] rounded-xl bg-secondary/10 animate-pulse flex items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
           </div>
-        </Carousel>
+        ) : (
+          <>
+            <Carousel 
+              setApi={setApi}
+              plugins={[
+                Autoplay({
+                  delay: 4000,
+                  stopOnInteraction: false,
+                }),
+              ]}
+              opts={{
+                align: "start",
+                loop: true,
+              }}
+              className="w-full overflow-hidden rounded-xl shadow-lg border border-border/30 bg-secondary/5"
+            >
+              <CarouselContent className="-ml-0">
+                {banners.map((src, index) => (
+                  <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
+                    <div className="relative aspect-[16/8] w-full bg-white">
+                      <img
+                        src={src}
+                        alt={`Chef Ayo Banner ${index + 1}`}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        loading={index === 0 ? "eager" : "lazy"}
+                      />
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              
+              {/* Navigation Controls */}
+              <div className="hidden md:block">
+                <button 
+                  onClick={() => api?.scrollPrev()} 
+                  className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button 
+                  onClick={() => api?.scrollNext()} 
+                  className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </div>
+            </Carousel>
 
-        {/* Indicators Dots */}
-        <div className="flex justify-center items-center gap-1.5 pb-2">
-          {Array.from({ length: count || banners.length }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => api?.scrollTo(i)}
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-300",
-                current === i 
-                  ? "w-6 bg-primary" 
-                  : "w-1.5 bg-primary/20 hover:bg-primary/40"
-              )}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
+            {/* Pagination Indicators */}
+            <div className="flex justify-center items-center gap-1.5 pb-2">
+              {banners.map((_, i) => (
+                <button
+                  key={`dot-${i}`}
+                  onClick={() => api?.scrollTo(i)}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all duration-300",
+                    current === i 
+                      ? "w-6 bg-primary" 
+                      : "w-1.5 bg-primary/20 hover:bg-primary/40"
+                  )}
+                  aria-label={`Go to slide ${i + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {/* Categories */}
