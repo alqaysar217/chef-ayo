@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Sparkles, Heart, MessageSquare } from 'lucide-react';
+import { Home, Grid, Sparkles, Heart, Info } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +16,7 @@ export default function BottomNav() {
     { href: '/menu', label: t('navMenu'), icon: Grid },
     { href: '/ai-assistant', label: t('navAI'), icon: Sparkles },
     { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
-    { href: '/contact', label: t('navContact'), icon: MessageSquare },
+    { href: '/about', label: t('navAbout'), icon: Info },
   ];
 
   return (
