@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { 
@@ -10,6 +10,7 @@ import {
   ChevronRight, ChevronLeft, Loader2, Filter 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useSearchParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -25,13 +26,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export default function MenuPage() {
+function MenuContent() {
   const { t, language, addToCart } = useApp();
+  const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalQty, setModalQty] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchParams.get('focus') === 'true') {
+      searchInputRef.current?.focus();
+    }
+  }, [searchParams]);
 
   const categories = [
     { id: 'all', name: t('all') },
@@ -187,18 +197,17 @@ export default function MenuPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4">
-      {/* Header Compact with Catchy Marketing Phrase - Spacing and font size optimized */}
       <div className="py-4 text-center border-b border-border/30">
         <h1 className="text-lg md:text-xl font-black text-foreground tracking-tight">
           {language === 'ar' ? 'أطباقنا.. حكاية حب في كل لقمة 😋🤍' : 'Our dishes.. a love story in every bite'}
         </h1>
       </div>
 
-      {/* Search & Filter Row */}
       <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md py-4 flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
+            ref={searchInputRef}
             type="text"
             placeholder={language === 'ar' ? 'ابحثي هنا...' : 'Search...'}
             className="w-full h-11 pl-10 pr-4 rounded-md bg-white border border-border focus:ring-2 focus:ring-primary/20 transition-all text-xs font-bold"
@@ -224,7 +233,6 @@ export default function MenuPage() {
         </Select>
       </div>
 
-      {/* Grid */}
       <div className="mt-2 pb-20">
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
@@ -244,7 +252,6 @@ export default function MenuPage() {
         )}
       </div>
 
-      {/* Shared Details Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
@@ -256,7 +263,6 @@ export default function MenuPage() {
                     alt={selectedProduct.name_en} 
                     className="w-full h-full object-cover transition-opacity duration-300" 
                   />
-                  {/* Floating Actions Left */}
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
                       <Heart className="w-3.5 h-3.5" />
@@ -316,7 +322,6 @@ export default function MenuPage() {
                   </DialogDescription>
                 </div>
 
-                {/* Compact Row Controls */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
@@ -349,7 +354,6 @@ export default function MenuPage() {
                   </Button>
                 </div>
 
-                {/* Reviews */}
                 <div className="space-y-4 pt-2">
                   <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">آراء العملاء</h4>
                   <div className="grid gap-3">
@@ -443,5 +447,13 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
         </div>
       </div>
     </div>
+  );
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin" /></div>}>
+      <MenuContent />
+    </Suspense>
   );
 }

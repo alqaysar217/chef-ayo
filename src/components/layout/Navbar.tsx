@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -63,7 +64,7 @@ export default function Navbar() {
             </Button>
           </Link>
           
-          <Link href="/search">
+          <Link href="/menu?focus=true">
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full text-foreground/70">
               <Search className="w-4 h-4" />
             </Button>

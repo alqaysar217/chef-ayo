@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 
 const navItems = [
   { icon: Home, label: "الرئيسية", href: "/" },
-  { icon: Search, label: "البحث", href: "/search" },
+  { icon: Search, label: "البحث", href: "/menu?focus=true" },
   { icon: ClipboardList, label: "طلباتي", href: "/orders", protected: true },
   { icon: Heart, label: "المفضلة", href: "/favorites", protected: true },
   { icon: User, label: "حسابي", href: "/profile" },
@@ -27,7 +27,6 @@ export function BottomNav() {
 
   useEffect(() => {
     setMounted(true)
-    // مزامنة إخفاء الشريط مع مدة الـ Splash Screen (2.5 ثانية)
     const timer = setTimeout(() => {
       setIsSplashVisible(false)
     }, 2500)
@@ -36,7 +35,6 @@ export function BottomNav() {
 
   if (!mounted || isSplashVisible) return null;
 
-  // إخفاء شريط التنقل في صفحات البداية والمصادقة
   const authRoutes = ["/login", "/governorates", "/register/user", "/register/driver"]
   const isAuthPage = authRoutes.includes(pathname)
   
@@ -53,7 +51,7 @@ export function BottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-xl border-t border-gray-100 flex items-center justify-around h-18 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.03)] z-[60] rounded-t-[1.5rem]" dir="rtl">
       {navItems.map((item) => {
-        const isActive = pathname === item.href
+        const isActive = pathname === item.href || (item.href.startsWith('/menu') && pathname === '/menu');
         return (
           <Link
             key={item.href}
