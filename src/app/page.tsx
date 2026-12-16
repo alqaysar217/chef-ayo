@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -177,8 +177,8 @@ export default function HomePage() {
       </section>
 
       {/* Boutique Categories */}
-      <section className="mt-6 px-4">
-        <div className="flex items-center justify-between mb-3">
+      <section className="mt-4 px-4">
+        <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
           <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
             {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
@@ -214,8 +214,8 @@ export default function HomePage() {
       </section>
 
       {/* Curated Favorites Section */}
-      <section className="mt-6 px-4 bg-secondary/10 py-4">
-        <div className="flex flex-col items-center text-center mb-4 space-y-0.5">
+      <section className="mt-4 px-4 bg-secondary/5 py-4">
+        <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
           <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
             {language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}
@@ -231,7 +231,7 @@ export default function HomePage() {
 
       {/* Social Promo */}
       <section className="mt-8 px-4 mb-8">
-        <div className="bg-[#403332] text-white rounded-[15px] p-6 space-y-4">
+        <div className="bg-[#403332] text-white rounded-[15px] p-6 space-y-4 shadow-xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
             <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
           </div>
@@ -264,7 +264,10 @@ export default function HomePage() {
               </div>
               <div className="p-6 space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-widest">{selectedProduct.category}</span>
+                  <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5">
+                    <Tag className="w-3 h-3" />
+                    {selectedProduct.category}
+                  </span>
                   <DialogTitle className="text-2xl font-black text-foreground">
                     {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
                   </DialogTitle>
@@ -273,9 +276,12 @@ export default function HomePage() {
                   {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
                 </DialogDescription>
                 <div className="flex items-center justify-between pt-4 border-t border-border/50">
-                  <span className="text-2xl font-black text-foreground">
-                    {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <Wallet className="w-5 h-5 text-primary" />
+                    <span className="text-2xl font-black text-foreground">
+                      {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
+                    </span>
+                  </div>
                   <Button 
                     onClick={() => handleOrderWhatsApp(selectedProduct)}
                     className="rounded-[12px] bg-[#25D366] hover:bg-[#1fb355] text-white font-black px-6 gap-2"
@@ -304,7 +310,7 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all"
+      className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
       <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-[12px] bg-secondary/10">
         {product.image ? (
@@ -328,20 +334,26 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
         </button>
       </div>
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
-        <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
-        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-1 mt-0.5">
+        <div className="flex items-center gap-1 mb-0.5">
+          <Tag className="w-2 h-2 text-primary/70" />
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
+        </div>
+        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2.5 flex items-center justify-between">
-          <span className="text-[11px] font-black text-foreground">
-            {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-          </span>
+          <div className="flex items-center gap-1">
+            <Wallet className="w-2.5 h-2.5 text-primary" />
+            <span className="text-[11px] font-black text-foreground">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+          </div>
           <Button 
             onClick={handleAddToCart}
-            size="icon" 
-            className="h-7 w-7 rounded-[7px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
+            className="h-8 rounded-[8px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-3 flex gap-1.5"
           >
             <ShoppingBag className="w-3 h-3" />
+            <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
         </div>
       </div>
