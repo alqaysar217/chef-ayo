@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft } from 'lucide-react';
@@ -13,6 +12,7 @@ import {
   CarouselItem,
   type CarouselApi
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 import {
   Dialog,
   DialogContent,
@@ -45,17 +45,11 @@ export default function HomePage() {
     api.on("select", onSelect);
     api.on("reInit", onSelect);
 
-    const interval = setInterval(() => {
-      api.scrollNext();
-    }, 4000);
-
     return () => {
-      clearInterval(interval);
       api.off("select", onSelect);
     };
   }, [api, onSelect]);
 
-  // استخدام المسارات المباشرة للصور الـ 9 الموجودة في مجلد public
   const banners = [
     '/paner-1.png',
     '/paner-2.png',
@@ -159,34 +153,36 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col w-full pb-10">
-      {/* Banner Section with 9 moving images */}
+      {/* Banner Section */}
       <section className="px-4 pt-6 space-y-4 relative group">
         <Carousel 
           setApi={setApi}
+          plugins={[
+            Autoplay({
+              delay: 3500,
+              stopOnInteraction: false,
+            }),
+          ]}
           opts={{
             align: "start",
             loop: true,
           }}
-          className="w-full"
+          className="w-full overflow-hidden rounded-xl shadow-lg border border-border/30 bg-secondary/10"
         >
-          <CarouselContent>
+          <CarouselContent className="-ml-0">
             {banners.map((src, index) => (
-              <CarouselItem key={index}>
-                <div className="relative h-[200px] w-full rounded-xl overflow-hidden shadow-lg bg-secondary/10 border border-border/30">
-                  <Image
+              <CarouselItem key={index} className="pl-0 basis-full">
+                <div className="relative aspect-[16/8] w-full">
+                  <img
                     src={src}
                     alt={`Chef Ayo Banner ${index + 1}`}
-                    fill
-                    className="object-cover"
-                    priority={index === 0}
-                    unoptimized
+                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
                   />
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
           
-          {/* Navigation Arrows - Visible on hover on desktop */}
           <div className="hidden md:block">
             <button 
               onClick={() => api?.scrollPrev()} 
@@ -205,7 +201,7 @@ export default function HomePage() {
 
         {/* Indicators Dots */}
         <div className="flex justify-center items-center gap-1.5 pb-2">
-          {Array.from({ length: count }).map((_, i) => (
+          {Array.from({ length: count || banners.length }).map((_, i) => (
             <button
               key={i}
               onClick={() => api?.scrollTo(i)}
@@ -221,7 +217,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories - No Background/Border for 3D effect */}
+      {/* Categories */}
       <section className="mt-4 px-4">
         <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -236,12 +232,10 @@ export default function HomePage() {
               <div className="flex flex-col items-center gap-2">
                 <div className="relative w-16 h-16 active:scale-95 transition-all">
                   {cat.image ? (
-                    <Image 
+                    <img 
                       src={cat.image} 
                       alt={cat.name} 
-                      fill 
-                      className="object-contain group-hover:scale-110 transition-transform duration-500" 
-                      unoptimized
+                      className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" 
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
@@ -281,15 +275,12 @@ export default function HomePage() {
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
                 <div className="relative aspect-square w-full bg-secondary/10">
-                  <Image
+                  <img
                     src={selectedProduct.images[activeImageIdx]}
                     alt={selectedProduct.name_en}
-                    fill
-                    className="object-cover transition-opacity duration-300"
-                    unoptimized
+                    className="w-full h-full object-cover transition-opacity duration-300"
                   />
                   
-                  {/* Action Icons moved to Left to avoid conflict with Close button */}
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
                       <Heart className="w-4 h-4" />
@@ -300,7 +291,6 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Thumbnails if multiple images */}
                 {selectedProduct.images.length > 1 && (
                   <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
@@ -312,7 +302,7 @@ export default function HomePage() {
                           activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100"
                         )}
                       >
-                        <Image src={img} alt="" fill className="object-cover" unoptimized />
+                        <img src={img} alt="" className="w-full h-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -335,7 +325,6 @@ export default function HomePage() {
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
                     </p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
-                      {/* Rating moved inside here */}
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                         <span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span>
@@ -355,7 +344,6 @@ export default function HomePage() {
                   </DialogDescription>
                 </div>
 
-                {/* Actions Bar - Simplified row for mobile */}
                 <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
@@ -396,7 +384,6 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Reviews */}
                 <div className="space-y-6 pt-2">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
                   <div className="grid gap-4">
@@ -446,12 +433,10 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
     >
       <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-lg bg-secondary/10">
         {product.images && product.images.length > 0 ? (
-          <Image
+          <img
             src={product.images[0]}
             alt={language === 'ar' ? product.name_ar : product.name_en}
-            fill
-            className="object-cover transition-transform duration-700 hover:scale-110"
-            unoptimized
+            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
