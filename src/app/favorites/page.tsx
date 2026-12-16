@@ -1,267 +1,356 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useMemo } from "react"
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase"
-import { doc, setDoc, arrayRemove, query, collection, collectionGroup, limit, serverTimestamp, arrayUnion } from "firebase/firestore"
-import { Heart, ShoppingBag, MapPin, Package, Store, ArrowRight, Plus, Minus, Star, Navigation } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
-import { useToast } from "@/hooks/use-toast"
-import { errorEmitter } from "@/firebase/error-emitter"
-import { FirestorePermissionError } from "@/firebase/errors"
-import { BottomNav } from "@/components/layout/bottom-nav"
+import React, { useState, useMemo } from 'react';
+import { useApp } from '@/context/AppContext';
+import { Button } from '@/components/ui/button';
+import { 
+  Heart, ShoppingBag, Search, Tag, Wallet, 
+  ArrowRight, ArrowLeft, Filter, MessageCircle,
+  Plus, Minus, Star, Share2
+} from 'lucide-react';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function FavoritesPage() {
-  const { user, isUserLoading } = useUser()
-  const db = useFirestore()
-  const router = useRouter()
-  const { toast } = useToast()
-  const [mounted, setMounted] = useState(false)
-  const [cart, setCart] = useState<any[]>([])
+  const { t, language, favorites, toggleFavorite, isFavorite, addToCart } = useApp();
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [modalQty, setModalQty] = useState(1);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
-  useEffect(() => {
-    setMounted(true)
-    const updateCart = () => {
-      const savedCart = localStorage.getItem('absher_cart')
-      if (savedCart) setCart(JSON.parse(savedCart))
-    }
-    updateCart()
-    window.addEventListener('cart-updated', updateCart)
-    return () => window.removeEventListener('cart-updated', updateCart)
-  }, [])
+  const categories = [
+    { id: 'all', name: t('all') },
+    { id: 'desserts', name: t('desserts') },
+    { id: 'cakes', name: t('cakes') },
+    { id: 'main', name: t('mainDishes') },
+    { id: 'appetizers', name: t('appetizers') },
+    { id: 'salads', name: t('salads') },
+    { id: 'bakery', name: t('bakery') },
+  ];
 
-  const saveCart = (newCart: any[]) => {
-    setCart(newCart)
-    localStorage.setItem('absher_cart', JSON.stringify(newCart))
-    window.dispatchEvent(new Event('cart-updated'))
+  const filteredFavorites = useMemo(() => {
+    return favorites.filter(p => {
+      const matchesCategory = selectedCategory === 'all' || p.categoryId === selectedCategory;
+      const productName = (language === 'ar' ? p.name_ar : p.name_en).toLowerCase();
+      const matchesSearch = productName.includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [favorites, selectedCategory, searchQuery, language]);
+
+  const openProduct = (product: any) => {
+    setSelectedProduct(product);
+    setModalQty(1);
+    setActiveImageIdx(0);
+  };
+
+  const handleOrderWhatsApp = (product: any, qty: number) => {
+    const whatsappNumber = '9647767060752';
+    const name = language === 'ar' ? product.name_ar : product.name_en;
+    const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`;
+    const total = product.priceOnRequest ? '' : `\n*الإجمالي:* ${(product.price * qty).toLocaleString()} ${t('currency')}`;
+    
+    const message = `*طلب مباشر من شيف آية*\n\n*المنتج:* ${name}\n*السعر:* ${price}\n*الكمية:* ${qty}${total}`;
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+  };
+
+  if (favorites.length === 0) {
+    return (
+      <div className="px-6 py-20 text-center flex flex-col items-center justify-center min-h-[70vh] space-y-8">
+        <div className="relative">
+          <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center text-primary/30">
+            <Heart className="w-12 h-12" />
+          </div>
+          <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-white rounded-full shadow-sm flex items-center justify-center border border-border/40">
+            <div className="w-5 h-5 bg-secondary/30 rounded-full animate-pulse" />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-xl font-black text-foreground">{t('navFavorites')}</h1>
+          <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest px-8 leading-relaxed opacity-60">
+            {t('favoritesEmpty')}
+          </p>
+        </div>
+        <Link href="/menu">
+          <Button size="lg" className="rounded-md bg-primary h-12 font-black px-10 shadow-lg active:scale-95 transition-all">
+            {language === 'ar' ? 'اكتشاف المنيو' : 'Explore Menu'}
+          </Button>
+        </Link>
+      </div>
+    );
   }
-
-  const userRef = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return doc(db, "users", user.uid)
-  }, [db, user])
-  const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef)
-
-  const favoritesStoresQuery = useMemoFirebase(() => {
-    if (!db || !userData) return null
-    return query(collection(db, "stores"), limit(100))
-  }, [db, userData])
-
-  const favoritesProductsQuery = useMemoFirebase(() => {
-    if (!db || !userData) return null
-    return query(collectionGroup(db, "products"), limit(100))
-  }, [db, userData])
-
-  const { data: allStores } = useCollection(favoritesStoresQuery)
-  const { data: allProducts } = useCollection(favoritesProductsQuery)
-
-  const favoriteStores = useMemo(() => {
-    if (!allStores || !userData?.favoritesStoreIds) return []
-    const filtered = allStores.filter(s => userData.favoritesStoreIds.includes(s.id))
-    const unique = new Map();
-    filtered.forEach(s => unique.set(s.id, s));
-    return Array.from(unique.values());
-  }, [allStores, userData?.favoritesStoreIds])
-
-  const favoriteProducts = useMemo(() => {
-    if (!allProducts || !userData?.favoritesProductIds) return []
-    const filtered = allProducts.filter(p => userData.favoritesProductIds.includes(p.id))
-    const unique = new Map();
-    filtered.forEach(p => unique.set(p.id, p));
-    return Array.from(unique.values());
-  }, [allProducts, userData?.favoritesProductIds])
-
-  const toggleFavorite = (e: React.MouseEvent, type: 'store' | 'product', id: string) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (!user || !db) return
-    const field = type === 'store' ? 'favoritesStoreIds' : 'favoritesProductIds'
-    const isFav = userData?.[field]?.includes(id)
-    const updateData = { [field]: isFav ? arrayRemove(id) : arrayUnion(id) }
-    setDoc(userRef as any, updateData, { merge: true })
-      .catch(async () => {
-        const permissionError = new FirestorePermissionError({
-          path: userRef?.path || '',
-          operation: 'write',
-          requestResourceData: updateData,
-        })
-        errorEmitter.emit('permission-error', permissionError)
-      })
-  }
-
-  const addToCart = (e: React.MouseEvent, product: any) => {
-    e.preventDefault(); e.stopPropagation()
-    const existing = cart.find(i => i.id === product.id)
-    const newCart = existing ? cart.map(i => i.id === product.id ? {...i, quantity: i.quantity + 1} : i) : [...cart, {...product, quantity: 1, storeId: product.storeId}]
-    saveCart(newCart); toast({ title: "تمت الإضافة" })
-  }
-
-  const removeFromCart = (e: React.MouseEvent, productId: string) => {
-    e.preventDefault(); e.stopPropagation()
-    const existing = cart.find(i => i.id === productId)
-    if (!existing) return
-    const newCart = cart.map(i => i.id === productId ? {...i, quantity: i.quantity - 1} : i).filter(i => i.quantity > 0)
-    saveCart(newCart)
-  }
-
-  const renderStars = (rating: number) => (
-    <div className="flex items-center gap-1" dir="rtl">
-      <Star className="h-3 w-3 fill-primary text-primary" />
-      <span className="text-[10px] font-bold text-gray-500">{rating}</span>
-    </div>
-  )
-
-  if (!mounted || isUserLoading || isUserDataLoading) return null
-  const cartCount = cart.reduce((s, i) => s + i.quantity, 0)
 
   return (
-    <div className="pb-32 bg-secondary/5 min-h-screen" dir="rtl">
-      <header className="p-4 glass sticky top-0 z-40 flex items-center justify-between shadow-sm">
+    <div className="w-full max-w-7xl mx-auto px-4">
+      {/* Header */}
+      <div className="py-4 flex items-center justify-between border-b border-border/30">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full">
-            <ArrowRight className="h-6 w-6 text-primary" />
-          </Button>
-          <h1 className="text-xl font-bold text-primary">المفضلة</h1>
-        </div>
-        <Link href="/cart" className="relative">
-          <Button variant="ghost" size="icon" className="h-10 w-10 text-primary">
-            <ShoppingBag className="h-5 w-5" />
-          </Button>
-          {cartCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-primary text-white text-[8px] font-black h-4 w-4 rounded-full flex items-center justify-center border-2 border-white">
-              {cartCount}
+          <button 
+            onClick={() => router.back()} 
+            className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
+          >
+            {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+          </button>
+          <h1 className="text-xl font-black flex items-center gap-2">
+            {t('navFavorites')}
+            <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
+              {favorites.length}
             </span>
-          )}
-        </Link>
-      </header>
-
-      <div className="px-5 py-4">
-        <Tabs defaultValue="products" className="w-full" dir="rtl">
-          <TabsList className="grid w-full grid-cols-2 mb-6 bg-white rounded-[10px] p-1 shadow-sm h-14" dir="rtl">
-            <TabsTrigger value="products" className="rounded-md font-bold text-sm h-full gap-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-white shadow-none data-[state=active]:shadow-md">
-              <Package className="h-4 w-4" /> المنتجات
-            </TabsTrigger>
-            <TabsTrigger value="stores" className="rounded-md font-bold text-sm h-full gap-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-white shadow-none data-[state=active]:shadow-md">
-              <Store className="h-4 w-4" /> المتاجر
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="products" className="flex flex-col gap-4">
-            {favoriteProducts.length > 0 ? favoriteProducts.map((product: any) => {
-              const inCart = cart.find(c => c.id === product.id)
-              const isFav = userData?.favoritesProductIds?.includes(product.id)
-              return (
-                <Card key={`product-${product.id}`} className="border-none shadow-sm rounded-[10px] overflow-hidden bg-white">
-                  <CardContent className="p-3 flex items-start gap-4" dir="rtl">
-                    <div className="flex flex-col items-center gap-1 shrink-0">
-                      <div className="relative h-20 w-20 rounded-[10px] overflow-hidden bg-secondary/10">
-                        <Image src={product.imageUrl || `https://picsum.photos/seed/${product.id}/200`} alt={product.name} fill className="object-cover" />
-                      </div>
-                    </div>
-                    <div className="flex-1 min-w-0 flex flex-col justify-between h-20">
-                      <div className="flex justify-between items-start">
-                        <h3 className="font-bold text-sm text-primary truncate leading-tight">{product.name}</h3>
-                        <button onClick={(e) => toggleFavorite(e, 'product', product.id)} className="p-1.5 active:scale-75 transition-transform">
-                          <Heart className={cn("h-4 w-4", isFav ? "fill-destructive text-destructive" : "text-gray-400")} />
-                        </button>
-                      </div>
-                      <p className="text-[10px] text-gray-400 line-clamp-1 leading-relaxed">{product.description || 'وصف المنتج متاح هنا'}</p>
-                      
-                      <div className="flex items-center justify-between mt-auto">
-                        <div className="flex items-center gap-2">
-                          {renderStars(product.rating || 4.8)}
-                          <div className="text-primary font-black text-[11px] shrink-0">{product.price} ريال</div>
-                        </div>
-                        <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                          {inCart ? (
-                            <div className="flex items-center gap-2 bg-secondary/30 p-0.5 rounded-[10px]">
-                              <button onClick={(e) => removeFromCart(e, product.id)} className="h-7 w-7 rounded-[8px] bg-white flex items-center justify-center shadow-sm"><Minus className="h-3.5 w-3.5 text-primary" /></button>
-                              <span className="font-black text-[10px] min-w-[12px] text-center">{inCart.quantity}</span>
-                              <button onClick={(e) => addToCart(e, product)} className="h-7 w-7 rounded-[8px] bg-primary text-white flex items-center justify-center shadow-sm"><Plus className="h-3.5 w-3.5" /></button>
-                            </div>
-                          ) : (
-                            <Button onClick={(e) => addToCart(e, product)} className="h-8 rounded-[8px] bg-primary text-white text-[10px] font-black px-3 shadow-sm flex items-center gap-1">
-                              <span>إضافة</span>
-                              <ShoppingBag className="h-3 w-3" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            }) : (
-              <div className="text-center py-20 opacity-30">
-                <Package className="h-16 w-16 mx-auto mb-4 text-primary" />
-                <p className="font-bold text-primary">لا توجد منتجات مفضلة</p>
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="stores" className="flex flex-col gap-4">
-            {favoriteStores.length > 0 ? favoriteStores.map((store: any) => {
-               const isOpen = store.status === 'مفتوح' || store.status === 'open'
-               const isFav = userData?.favoritesStoreIds?.includes(store.id)
-               return (
-                <Link key={`store-${store.id}`} href={`/store/${store.id}`}>
-                  <Card className="border-none shadow-sm rounded-[10px] overflow-hidden bg-white active:scale-[0.98] transition-all">
-                    <CardContent className="p-3 flex items-start gap-4" dir="rtl">
-                      <div className="relative w-20 h-20 shadow-sm overflow-hidden rounded-[10px] bg-secondary/10 shrink-0">
-                        <Image src={store.logoUrl || `https://picsum.photos/seed/${store.id}/200`} alt={store.name} fill className="object-cover" />
-                      </div>
-                      <div className="flex-1 space-y-1 min-w-0">
-                        <div className="flex justify-between items-center">
-                          <h3 className="font-bold text-sm text-primary truncate">{store.name}</h3>
-                          <button onClick={(e) => toggleFavorite(e, 'store', store.id)} className="p-1.5 active:scale-75 transition-transform">
-                            <Heart className={cn("h-4 w-4", isFav ? "fill-destructive text-destructive" : "text-gray-400")} />
-                          </button>
-                        </div>
-                        <div className="flex items-center justify-between text-[#6B7280]">
-                          <div className="flex items-center gap-1 min-w-0">
-                            <MapPin className="h-3 w-3 text-primary/60" />
-                            <span className="text-[10px] truncate font-medium">{store.address || 'المكلا'}</span>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <Navigation className="h-3 w-3 text-primary/60" />
-                            <span className="text-[10px] font-bold">2.3كم</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 pt-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge variant="secondary" className="bg-primary/5 text-primary text-[8px] h-4 px-1.5 border-none font-black rounded-[10px]">متجر</Badge>
-                            <div className="flex items-center gap-1">
-                              <Star className="h-3 w-3 fill-primary text-primary" />
-                              <span className="text-[10px] font-bold text-gray-500">{store.averageRating || 4.5}</span>
-                            </div>
-                          </div>
-                          <div className="flex-1" />
-                          <Badge className={cn("text-[8px] h-4 px-2 border-none font-black rounded-[10px] shadow-none", isOpen ? "bg-green-500/10 text-[#22C55E]" : "bg-red-500/10 text-[#EF4444]")}>
-                            {isOpen ? 'مفتوح' : 'مغلق'}
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-               )
-            }) : (
-              <div className="text-center py-20 opacity-30">
-                <Store className="h-16 w-16 mx-auto mb-4 text-primary" />
-                <p className="font-bold text-primary">لا توجد متاجر مفضلة</p>
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+          </h1>
+        </div>
       </div>
-      <BottomNav />
+
+      {/* Search & Filter Row */}
+      <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md py-4 flex items-center gap-2">
+        <div className="relative flex-grow">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder={language === 'ar' ? 'ابحثي في مفضلتك...' : 'Search favorites...'}
+            className="w-full h-11 pl-10 pr-4 rounded-md bg-white border border-border focus:ring-2 focus:ring-primary/20 transition-all text-xs font-bold"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <Select onValueChange={(val) => setSelectedCategory(val)} defaultValue="all">
+          <SelectTrigger className="w-32 h-11 rounded-md border-border bg-white text-[10px] font-black uppercase tracking-tighter">
+            <div className="flex items-center gap-2">
+              <Filter className="w-3 h-3 text-primary" />
+              <SelectValue placeholder={t('all')} />
+            </div>
+          </SelectTrigger>
+          <SelectContent className="rounded-md">
+            {categories.map((cat) => (
+              <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">
+                {cat.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Grid */}
+      <div className="mt-2 pb-20">
+        {filteredFavorites.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+            {filteredFavorites.map((product) => (
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                onClick={() => openProduct(product)}
+                isFav={isFavorite(product.id)}
+                onFavToggle={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(product);
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="py-20 text-center opacity-30">
+            <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto text-2xl mb-4">🔍</div>
+            <h3 className="text-xs font-black">{language === 'ar' ? 'لا توجد نتائج' : 'No results'}</h3>
+          </div>
+        )}
+      </div>
+
+      {/* Product Detail Dialog */}
+      <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+          {selectedProduct && (
+            <div className="flex flex-col overflow-y-auto">
+              <div className="relative w-full">
+                <div className="relative aspect-square w-full bg-secondary/10">
+                  <img 
+                    src={selectedProduct.images[activeImageIdx]} 
+                    alt={selectedProduct.name_en} 
+                    className="w-full h-full object-cover transition-opacity duration-300" 
+                  />
+                  <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
+                    <button 
+                      onClick={() => toggleFavorite(selectedProduct)}
+                      className={cn(
+                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
+                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
+                      )}
+                    >
+                      <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
+                    </button>
+                    <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
+                      <Share2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                {selectedProduct.images.length > 1 && (
+                  <div className="flex items-center gap-2 p-3 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
+                    {selectedProduct.images.map((img: string, i: number) => (
+                      <button 
+                        key={i} 
+                        onClick={() => setActiveImageIdx(i)} 
+                        className={cn(
+                          "relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", 
+                          activeImageIdx === i ? "border-primary scale-105 shadow-md" : "border-transparent opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <img src={img} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              
+              <div className="p-5 md:p-8 space-y-6">
+                <div className="flex justify-between items-start gap-4">
+                  <div className="space-y-1.5">
+                    <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit px-2 py-0.5 rounded-md">
+                      <Tag className="w-2.5 h-2.5" />
+                      {selectedProduct.category_name}
+                    </span>
+                    <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">
+                      {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
+                    </DialogTitle>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg md:text-xl font-black text-primary mb-1">
+                      {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
+                    </p>
+                    <div className="flex items-center justify-end gap-2 text-muted-foreground">
+                      <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
+                        <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                        <span className="text-[9px] font-black text-amber-700">{selectedProduct.rating}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">وصف الوجبة</h4>
+                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">
+                    {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
+                  </DialogDescription>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
+                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all">
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="text-xs font-black min-w-[28px] text-center">{modalQty}</span>
+                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <Button 
+                      onClick={() => { 
+                        addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' }); 
+                        setSelectedProduct(null); 
+                      }} 
+                      variant="outline" 
+                      className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0"
+                    >
+                      <ShoppingBag className="w-3 h-3" />
+                      <span className="truncate">إضافة للسلة</span>
+                    </Button>
+                  </div>
+                  <Button 
+                    onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} 
+                    className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>اطلب الآن عبر واتساب</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
-  )
+  );
+}
+
+function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
+  const { t, language, addToCart } = useApp();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
+  };
+
+  return (
+    <div 
+      onClick={onClick}
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
+        {product.images && product.images.length > 0 ? (
+          <img
+            src={product.images[0]}
+            alt={language === 'ar' ? product.name_ar : product.name_en}
+            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <ShoppingBag className="w-5 h-5 text-muted-foreground opacity-20" />
+          </div>
+        )}
+        
+        <button 
+          onClick={onFavToggle}
+          className={cn(
+            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
+            isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
+          )}
+        >
+          <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
+        </button>
+      </div>
+      
+      <div className="px-2.5 pt-0 pb-2.5 flex flex-col flex-grow">
+        <div className="flex items-center gap-1 mb-0.5">
+          <Tag className="w-2 h-2 text-primary/70" />
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">
+            {product.category_name}
+          </span>
+        </div>
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
+          {language === 'ar' ? product.name_ar : product.name_en}
+        </h3>
+        <div className="mt-auto pt-2 flex items-center justify-between gap-1">
+          <div className="flex items-center gap-1 min-w-0">
+            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
+            <span className="text-[9px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+          </div>
+          <Button 
+            onClick={handleAddToCart}
+            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[8px] font-black px-1.5 flex gap-1 shrink-0"
+          >
+            <ShoppingBag className="h-3 w-3" />
+            <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }

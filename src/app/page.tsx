@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ import {
 import { cn } from '@/lib/utils';
 
 export default function HomePage() {
-  const { t, language, addToCart } = useApp();
+  const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
@@ -87,7 +86,8 @@ export default function HomePage() {
         { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
         { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
       ],
-      category: t('desserts')
+      categoryId: 'desserts',
+      category_name: t('desserts')
     },
     {
       id: 'p2',
@@ -102,7 +102,8 @@ export default function HomePage() {
       reviews: [
         { name: 'مريم جاسم', comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط.' }
       ],
-      category: t('mainDishes')
+      categoryId: 'main',
+      category_name: t('mainDishes')
     },
     {
       id: 'p3',
@@ -117,7 +118,8 @@ export default function HomePage() {
       reviews: [
         { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
       ],
-      category: t('salads')
+      categoryId: 'salads',
+      category_name: t('salads')
     },
     {
       id: 'p4',
@@ -132,7 +134,8 @@ export default function HomePage() {
       reviews: [
         { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
       ],
-      category: t('appetizers')
+      categoryId: 'appetizers',
+      category_name: t('appetizers')
     }
   ];
 
@@ -233,7 +236,16 @@ export default function HomePage() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} onClick={() => openProduct(product)} />
+            <ProductCard 
+              key={product.id} 
+              product={product} 
+              onClick={() => openProduct(product)}
+              isFav={isFavorite(product.id)}
+              onFavToggle={(e) => {
+                e.stopPropagation();
+                toggleFavorite(product);
+              }}
+            />
           ))}
         </div>
       </section>
@@ -246,7 +258,15 @@ export default function HomePage() {
                 <div className="relative aspect-square w-full bg-secondary/10">
                   <img src={selectedProduct.images[activeImageIdx]} alt={selectedProduct.name_en} className="w-full h-full object-cover transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                    <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Heart className="w-4 h-4" /></button>
+                    <button 
+                      onClick={() => toggleFavorite(selectedProduct)}
+                      className={cn(
+                        "h-9 w-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all",
+                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
+                      )}
+                    >
+                      <Heart className={cn("w-4 h-4", isFavorite(selectedProduct.id) && "fill-current")} />
+                    </button>
                     <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-4 h-4" /></button>
                   </div>
                 </div>
@@ -261,14 +281,13 @@ export default function HomePage() {
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-full"><Tag className="w-3 h-3" />{selectedProduct.category}</span>
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-full"><Tag className="w-3 h-3" />{selectedProduct.category_name}</span>
                     <DialogTitle className="text-xl md:text-3xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
                   </div>
                   <div className="text-right">
                     <p className="text-xl md:text-2xl font-black text-primary mb-1">{selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}</p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md"><Star className="w-3 h-3 fill-amber-400 text-amber-400" /><span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span></div>
-                      <div className="flex items-center gap-1"><Users className="w-3 h-3" /><span className="text-[10px] font-bold">({selectedProduct.reviews.length} مراجعة)</span></div>
                     </div>
                   </div>
                 </div>
@@ -290,20 +309,6 @@ export default function HomePage() {
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
                 </div>
-                <div className="space-y-6 pt-2">
-                  <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
-                  <div className="grid gap-4">
-                    {selectedProduct.reviews.map((rev: any, i: number) => (
-                      <div key={i} className="bg-white p-4 rounded-xl space-y-3 shadow-sm border border-border/10">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-secondary/30 flex items-center justify-center border border-border/30"><Users className="w-4 h-4 text-primary/60" /></div>
-                          <div className="flex flex-col"><span className="text-xs font-black text-foreground">{rev.name}</span><div className="flex gap-0.5">{[1, 2, 3, 4, 5].map((s) => (<Star key={s} className="w-2 w-2 fill-amber-400 text-amber-400" />))}</div></div>
-                        </div>
-                        <p className="text-[11px] md:text-xs font-medium text-muted-foreground italic leading-relaxed pr-3 border-r-2 border-primary/20 py-0.5">"{rev.comment}"</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           )}
@@ -313,7 +318,7 @@ export default function HomePage() {
   );
 }
 
-function ProductCard({ product, onClick }: { product: any, onClick: () => void }) {
+function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
   const { t, language, addToCart } = useApp();
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -340,17 +345,20 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
         )}
         
         <button 
-          onClick={(e) => { e.stopPropagation(); }}
-          className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all"
+          onClick={onFavToggle}
+          className={cn(
+            "absolute top-2 right-2 h-7 w-7 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
+            isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
+          )}
         >
-          <Heart className="w-3.5 h-3.5" />
+          <Heart className={cn("w-3.5 h-3.5", isFav && "fill-current")} />
         </button>
       </div>
       
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
         <div className="flex items-center gap-1 mb-0.5">
           <Tag className="w-2 h-2 text-primary/70" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
         </div>
         <h3 className="text-xs font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}

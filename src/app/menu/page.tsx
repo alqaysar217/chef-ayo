@@ -1,11 +1,10 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { 
-  ShoppingBag, Heart, Search, X, Star, Tag, Wallet, 
+  ShoppingBag, Heart, Search, Star, Tag, Wallet, 
   MessageCircle, Plus, Minus, Users, Share2, 
   ChevronRight, ChevronLeft, Loader2, Filter 
 } from 'lucide-react';
@@ -27,7 +26,7 @@ import {
 } from "@/components/ui/select";
 
 function MenuContent() {
-  const { t, language, addToCart } = useApp();
+  const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
   const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -241,6 +240,11 @@ function MenuContent() {
                 key={product.id} 
                 product={product} 
                 onClick={() => openProduct(product)}
+                isFav={isFavorite(product.id)}
+                onFavToggle={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(product);
+                }}
               />
             ))}
           </div>
@@ -264,8 +268,14 @@ function MenuContent() {
                     className="w-full h-full object-cover transition-opacity duration-300" 
                   />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                    <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
-                      <Heart className="w-3.5 h-3.5" />
+                    <button 
+                      onClick={() => toggleFavorite(selectedProduct)}
+                      className={cn(
+                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
+                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
+                      )}
+                    >
+                      <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
                       <Share2 className="w-3.5 h-3.5" />
@@ -310,7 +320,6 @@ function MenuContent() {
                         <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
                         <span className="text-[9px] font-black text-amber-700">{selectedProduct.rating}</span>
                       </div>
-                      <span className="text-[9px] font-bold">({selectedProduct.reviews.length})</span>
                     </div>
                   </div>
                 </div>
@@ -353,30 +362,6 @@ function MenuContent() {
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
                 </div>
-
-                <div className="space-y-4 pt-2">
-                  <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">آراء العملاء</h4>
-                  <div className="grid gap-3">
-                    {selectedProduct.reviews.map((rev: any, i: number) => (
-                      <div key={i} className="bg-white p-3 rounded-md space-y-1.5 shadow-sm border border-border/10">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-secondary/30 flex items-center justify-center border border-border/20">
-                            <Users className="w-3 h-3 text-primary/60" />
-                          </div>
-                          <span className="text-[10px] font-black text-foreground">{rev.name}</span>
-                          <div className="flex gap-0.5 ml-auto">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star key={s} className="w-2 w-2 fill-amber-400 text-amber-400" />
-                            ))}
-                          </div>
-                        </div>
-                        <p className="text-[10px] font-medium text-muted-foreground italic leading-relaxed pr-2 border-r border-primary/20">
-                          "{rev.comment}"
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           )}
@@ -386,7 +371,7 @@ function MenuContent() {
   );
 }
 
-function ProductCard({ product, onClick }: { product: any, onClick: () => void }) {
+function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
   const { t, language, addToCart } = useApp();
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -413,10 +398,13 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
         )}
         
         <button 
-          onClick={(e) => { e.stopPropagation(); }}
-          className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all"
+          onClick={onFavToggle}
+          className={cn(
+            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
+            isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
+          )}
         >
-          <Heart className="w-3 h-3" />
+          <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
       

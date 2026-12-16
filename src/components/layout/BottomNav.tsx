@@ -3,19 +3,19 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Image as GalleryIcon, ShoppingBag, MessageSquare } from 'lucide-react';
+import { Home, Grid, Image as GalleryIcon, Heart, MessageSquare } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export default function BottomNav() {
-  const { t, cartCount } = useApp();
+  const { t, favorites } = useApp();
   const pathname = usePathname();
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
     { href: '/gallery', label: t('navGallery'), icon: GalleryIcon },
-    { href: '/cart', label: t('navCart'), icon: ShoppingBag, badge: cartCount },
+    { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
     { href: '/contact', label: t('navContact'), icon: MessageSquare },
   ];
 
