@@ -1,14 +1,43 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star } from 'lucide-react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi
+} from "@/components/ui/carousel";
 
 export default function HomePage() {
   const { t, language, addToCart } = useApp();
+  const [api, setApi] = useState<CarouselApi>();
+
+  // برمجة الحركة التلقائية للسلايدر
+  useEffect(() => {
+    if (!api) return;
+    
+    const interval = setInterval(() => {
+      api.scrollNext();
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [api]);
+
+  const banners = [
+    '/paner-1.png?v=2',
+    '/paner-2.png?v=2',
+    '/paner-3.png?v=2',
+    '/paner-4.png?v=2',
+    '/paner-5.png?v=2',
+    '/paner-6.png?v=2',
+    '/paner-7.png?v=2',
+    '/paner-8.png?v=2',
+  ];
 
   const categories = [
     { id: 'desserts', name: t('desserts'), image: '/dept-2.png?v=2' },
@@ -61,24 +90,35 @@ export default function HomePage() {
     }
   ];
 
-  const heroImg = '/dept-7.png?v=2';
-
   return (
     <div className="flex flex-col w-full">
-      {/* Editorial Hero Section */}
+      {/* Animated Hero Carousel */}
       <section className="px-4 pt-6">
-        <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10">
-          {heroImg && (
-            <Image
-              src={heroImg}
-              alt="Chef Ayo Hero"
-              fill
-              className="object-cover"
-              priority
-              unoptimized
-            />
-          )}
-        </div>
+        <Carousel 
+          setApi={setApi}
+          opts={{
+            align: "start",
+            loop: true,
+          }}
+          className="w-full"
+        >
+          <CarouselContent>
+            {banners.map((src, index) => (
+              <CarouselItem key={index}>
+                <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10">
+                  <Image
+                    src={src}
+                    alt={`Chef Ayo Banner ${index + 1}`}
+                    fill
+                    className="object-cover"
+                    priority={index === 0}
+                    unoptimized
+                  />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
       </section>
 
       {/* Boutique Categories */}
