@@ -94,13 +94,13 @@ export default function HomePage() {
           {categories.map((cat) => (
             <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group">
               <div className="flex flex-col items-center gap-2">
-                <div className="relative w-16 h-16 rounded-[12px] overflow-hidden border border-border shadow-sm active:scale-95 transition-all bg-white">
+                <div className="relative w-16 h-16 active:scale-95 transition-all">
                   {cat.image ? (
                     <Image 
                       src={cat.image} 
                       alt={cat.name} 
                       fill 
-                      className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                      className="object-contain group-hover:scale-110 transition-transform duration-500" 
                       unoptimized
                     />
                   ) : (
