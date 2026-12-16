@@ -55,25 +55,25 @@ export default function HomePage() {
     };
   }, [api, onSelect]);
 
-  // الصور الـ 9 التي وضعتها في المشروع
+  // استخدام المسارات المباشرة للصور الـ 9 الموجودة في مجلد public
   const banners = [
-    '/paner-1.png?v=2',
-    '/paner-2.png?v=2',
-    '/paner-3.png?v=2',
-    '/paner-4.png?v=2',
-    '/paner-5.png?v=2',
-    '/paner-6.png?v=2',
-    '/paner-7.png?v=2',
-    '/paner-8.png?v=2',
-    '/paner-9.png?v=2',
+    '/paner-1.png',
+    '/paner-2.png',
+    '/paner-3.png',
+    '/paner-4.png',
+    '/paner-5.png',
+    '/paner-6.png',
+    '/paner-7.png',
+    '/paner-8.png',
+    '/paner-9.png',
   ];
 
   const categories = [
-    { id: 'desserts', name: t('desserts'), image: '/dept-2.png?v=2' },
-    { id: 'main', name: t('mainDishes'), image: '/dept-7.png?v=2' },
-    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png?v=2' },
-    { id: 'salads', name: t('salads'), image: '/dept-3.png?v=2' },
-    { id: 'bakery', name: t('bakery'), image: '/dept-6.png?v=2' },
+    { id: 'desserts', name: t('desserts'), image: '/dept-2.png' },
+    { id: 'main', name: t('mainDishes'), image: '/dept-7.png' },
+    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png' },
+    { id: 'salads', name: t('salads'), image: '/dept-3.png' },
+    { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
   ];
 
   const featuredProducts = [
@@ -85,7 +85,7 @@ export default function HomePage() {
       description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
       price: 5000,
       priceOnRequest: false,
-      images: ['/dept-1.png?v=2', '/dept-2.png?v=2', '/dept-5.png?v=2'],
+      images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
       rating: 4.8,
       reviews: [
         { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
@@ -101,7 +101,7 @@ export default function HomePage() {
       description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
       price: 15000,
       priceOnRequest: false,
-      images: ['/dept-2.png?v=2', '/dept-7.png?v=2', '/dept-1.png?v=2'],
+      images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
       rating: 4.9,
       reviews: [
         { name: 'مريم جاسم', comment: 'ورق العنب حامض ونفس اللي أحبه بالضبط.' }
@@ -116,7 +116,7 @@ export default function HomePage() {
       description_en: 'A refreshing blend of fresh herbs and vegetables.',
       price: 7500,
       priceOnRequest: false,
-      images: ['/dept-3.png?v=2', '/dept-4.png?v=2'],
+      images: ['/dept-3.png', '/dept-4.png'],
       rating: 4.7,
       reviews: [
         { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
@@ -131,7 +131,7 @@ export default function HomePage() {
       description_en: 'Golden baked stuffed rolls, beautifully arranged.',
       price: 12000,
       priceOnRequest: false,
-      images: ['/dept-4.png?v=2', '/dept-6.png?v=2'],
+      images: ['/dept-4.png', '/dept-6.png'],
       rating: 4.6,
       reviews: [
         { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
@@ -221,7 +221,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories */}
+      {/* Categories - No Background/Border for 3D effect */}
       <section className="mt-4 px-4">
         <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -259,7 +259,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured Products */}
-      <section className="mt-4 px-4 py-4 bg-white/50">
+      <section className="mt-4 px-4 py-4">
         <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
           <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
           <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
@@ -289,6 +289,7 @@ export default function HomePage() {
                     unoptimized
                   />
                   
+                  {/* Action Icons moved to Left to avoid conflict with Close button */}
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all">
                       <Heart className="w-4 h-4" />
@@ -334,13 +335,14 @@ export default function HomePage() {
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
                     </p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
+                      {/* Rating moved inside here */}
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                         <span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="w-3 h-3" />
-                        <span className="text-[10px] font-bold">({selectedProduct.reviews.length})</span>
+                        <span className="text-[10px] font-bold">({selectedProduct.reviews.length} مراجعة)</span>
                       </div>
                     </div>
                   </div>
@@ -353,7 +355,7 @@ export default function HomePage() {
                   </DialogDescription>
                 </div>
 
-                {/* Actions Bar */}
+                {/* Actions Bar - Simplified row for mobile */}
                 <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
