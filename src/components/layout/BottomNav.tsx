@@ -3,12 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ShoppingBag, Grid, Image as GalleryIcon, MessageSquare } from 'lucide-react';
+import { Home, Grid, Image as GalleryIcon, ShoppingBag, MessageSquare } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export default function BottomNav() {
-  const { t, cartCount, language } = useApp();
+  const { t, cartCount } = useApp();
   const pathname = usePathname();
 
   const navItems = [
@@ -20,7 +20,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border px-4 py-2 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.03)] h-[68px]">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px]">
       <div className="flex justify-between items-center max-w-md mx-auto h-full">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -31,19 +31,19 @@ export default function BottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center flex-1 transition-all h-full",
-                isActive ? "text-accent" : "text-muted-foreground"
+                "flex flex-col items-center justify-center flex-1 transition-all h-full gap-1.5",
+                isActive ? "text-primary" : "text-muted-foreground/60"
               )}
             >
               <div className="relative">
-                <Icon className={cn("w-[22px] h-[22px]", isActive && "stroke-[2.5px]")} />
+                <Icon className={cn("w-[20px] h-[20px]", isActive && "stroke-[2.5px]")} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-accent text-white text-[9px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-white">
+                  <span className="absolute -top-1.5 -right-2 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-background">
                     {item.badge}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-bold mt-1 tracking-tight">
+              <span className="text-[10px] font-bold tracking-tight">
                 {item.label}
               </span>
             </Link>

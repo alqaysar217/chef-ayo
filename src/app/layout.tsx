@@ -22,14 +22,14 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body className="antialiased selection:bg-accent/30 font-body">
+      <body className="antialiased selection:bg-primary/20 font-tajawal font-medium">
         <FirebaseClientProvider>
           <AppProvider>
-            <div className="flex flex-col min-h-screen max-w-[1200px] mx-auto shadow-sm bg-background">
+            <div className="flex flex-col min-h-screen bg-background">
               <Navbar />
-              <main className="flex-grow">
+              <main className="flex-grow pb-safe-nav">
                 {children}
               </main>
               <BottomNav />

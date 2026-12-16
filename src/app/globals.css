@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 35 100% 98.6%; /* #FFFCF8 - Cream Background */
-    --foreground: 351 15% 25%; /* #493638 - Dark Cocoa */
-    --card: 0 0% 100%; /* #FFFFFF - White Surface */
-    --card-foreground: 351 15% 25%;
+    --background: 35 43% 97%; /* #FAF7F1 - Cream */
+    --foreground: 7 12% 22%; /* #403332 - Cocoa */
+    --card: 0 0% 100%; /* #FFFFFF - White */
+    --card-foreground: 7 12% 22%;
     --popover: 0 0% 100%;
-    --popover-foreground: 351 15% 25%;
-    --primary: 341 62% 72%; /* #E58EAA - Primary Pink */
+    --popover-foreground: 7 12% 22%;
+    --primary: 341 51% 66%; /* #D77C99 - Primary Rose */
     --primary-foreground: 0 0% 100%;
-    --secondary: 34 50% 90%; /* #F3E8D9 - Warm Beige */
-    --secondary-foreground: 351 15% 25%;
-    --muted: 34 30% 95%; 
-    --muted-foreground: 351 8% 50%; /* #8A7776 - Secondary Text */
-    --accent: 339 49% 58%; /* #C65F82 - Deep Rose */
+    --secondary: 34 35% 87%; /* #EDE0CE - Warm Beige */
+    --secondary-foreground: 7 12% 22%;
+    --muted: 34 35% 95%; 
+    --muted-foreground: 7 7% 48%; /* #837573 - Muted Text */
+    --accent: 341 36% 50%; /* #AD526F - Deep Rose */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 24 30% 87%; /* #E9DCD5 - Light Border */
-    --input: 24 30% 87%;
-    --ring: 339 49% 58%;
-    --radius: 15px; /* Moderately rounded system */
+    --border: 34 25% 85%; /* #E9DED7 - Light Beige Border */
+    --input: 34 25% 85%;
+    --ring: 341 51% 66%;
+    --radius: 15px;
   }
 }
 
@@ -37,11 +37,11 @@
   }
 }
 
-.font-body-ar {
-  font-family: 'Cairo', sans-serif;
+.font-tajawal {
+  font-family: 'Tajawal', sans-serif;
 }
 
-.font-body-en {
+.font-poppins {
   font-family: 'Poppins', sans-serif;
 }
 
@@ -59,9 +59,14 @@
 }
 
 .app-card {
-  @apply bg-white border border-border shadow-sm transition-all active:scale-[0.98];
+  @apply bg-white border border-border/50 shadow-sm transition-all active:scale-[0.98] hover:shadow-md;
 }
 
 .btn-primary {
-  @apply bg-accent hover:bg-accent/90 text-white font-bold transition-all active:scale-95 shadow-sm;
+  @apply bg-primary hover:bg-accent text-white font-bold transition-all active:scale-95 shadow-sm;
+}
+
+/* Custom spacing for fixed nav */
+.pb-safe-nav {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
