@@ -74,7 +74,7 @@ export default function HomePage() {
               src={heroImg}
               alt="Chef Ayo Hero"
               fill
-              className="object-cover brightness-90"
+              className="object-cover"
               priority
             />
           ) : (
@@ -82,18 +82,6 @@ export default function HomePage() {
               <ShoppingBag className="w-12 h-12" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent flex flex-col justify-center px-6">
-            <div className="max-w-[240px] space-y-3">
-              <h1 className="text-xl font-black text-white leading-tight">
-                {language === 'ar' ? 'كل مشكلة ولها أكلة تحلها' : 'Every Craving Has Its Perfect Bite.'}
-              </h1>
-              <Link href="/menu">
-                <Button size="sm" className="bg-primary hover:bg-accent text-white rounded-[10px] h-9 px-6 font-black text-xs shadow-xl transition-all">
-                  {t('exploreMenu')}
-                </Button>
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
