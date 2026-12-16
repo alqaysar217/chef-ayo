@@ -1,21 +1,19 @@
+
 'use client';
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Trash2, Plus, Minus, MessageCircle, ShoppingBag, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Trash2, Plus, Minus, MessageCircle, ShoppingBag, ArrowRight, ArrowLeft, RotateCcw } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 export default function CartPage() {
-  const { t, language, cart, updateQuantity, removeFromCart, cartCount } = useApp();
+  const { t, language, cart, updateQuantity, removeFromCart, cartCount, clearCart } = useApp();
   const [formData, setFormData] = useState({
     name: '',
-    phone: '',
-    address: '',
-    date: '',
-    time: '',
+    region: '',
     notes: ''
   });
 
@@ -37,10 +35,7 @@ export default function CartPage() {
     
     let message = `*طلب جديد من شيف آية*\n\n`;
     message += `*الاسم:* ${formData.name}\n`;
-    message += `*الهاتف:* ${formData.phone}\n`;
-    message += `*العنوان:* ${formData.address}\n`;
-    message += `*التاريخ:* ${formData.date}\n`;
-    message += `*الوقت:* ${formData.time}\n`;
+    message += `*المنطقة:* ${formData.region}\n`;
     if (formData.notes) message += `*ملاحظات:* ${formData.notes}\n`;
     
     message += `\n*الأصناف المطلوبة:*\n`;
@@ -58,7 +53,7 @@ export default function CartPage() {
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
-  const isFormValid = formData.name && formData.phone && formData.address && formData.date;
+  const isFormValid = formData.name && formData.region;
 
   if (cartCount === 0) {
     return (
@@ -91,10 +86,19 @@ export default function CartPage() {
                 {cartCount} {language === 'ar' ? 'أصناف' : 'Items'}
               </span>
             </h1>
-            <Link href="/menu" className="text-[10px] font-black text-primary hover:underline uppercase tracking-widest flex items-center gap-1">
-              {language === 'ar' ? 'إضافة المزيد' : 'Add More'}
-              {language === 'ar' ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}
-            </Link>
+            <div className="flex items-center gap-4">
+               <button 
+                onClick={clearCart}
+                className="text-[9px] font-black text-destructive flex items-center gap-1 uppercase tracking-widest hover:opacity-80"
+              >
+                <RotateCcw className="w-3 h-3" />
+                {language === 'ar' ? 'تفريغ السلة' : 'Clear All'}
+              </button>
+              <Link href="/menu" className="text-[10px] font-black text-primary hover:underline uppercase tracking-widest flex items-center gap-1">
+                {language === 'ar' ? 'إضافة المزيد' : 'Add More'}
+                {language === 'ar' ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}
+              </Link>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -166,62 +170,30 @@ export default function CartPage() {
                 <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{t('customerName')}</label>
                 <input 
                   name="name" 
-                  placeholder={t('customerName')} 
+                  placeholder={language === 'ar' ? 'أدخل اسمك الكريم' : 'Enter your name'} 
                   className="w-full h-11 px-4 rounded-md bg-secondary/5 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
                   value={formData.name} 
                   onChange={handleInputChange} 
                 />
               </div>
+              
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{t('phoneNumber')}</label>
+                <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{language === 'ar' ? 'المنطقة / الحي' : 'Region / Area'}</label>
                 <input 
-                  name="phone" 
-                  placeholder={t('phoneNumber')} 
-                  type="tel" 
+                  name="region" 
+                  placeholder={language === 'ar' ? 'مثال: حي المنصور' : 'e.g. Al Mansour'} 
                   className="w-full h-11 px-4 rounded-md bg-secondary/5 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
-                  value={formData.phone} 
+                  value={formData.region} 
                   onChange={handleInputChange} 
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{t('address')}</label>
-                <textarea 
-                  name="address" 
-                  placeholder={t('address')} 
-                  rows={2} 
-                  className="w-full p-4 rounded-md bg-secondary/5 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all outline-none resize-none" 
-                  value={formData.address} 
-                  onChange={handleInputChange} 
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{language === 'ar' ? 'التاريخ' : 'Date'}</label>
-                  <input 
-                    name="date" 
-                    type="date" 
-                    className="w-full h-11 px-4 rounded-md bg-secondary/5 border border-border/40 text-[10px] font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
-                    value={formData.date} 
-                    onChange={handleInputChange} 
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{language === 'ar' ? 'الوقت' : 'Time'}</label>
-                  <input 
-                    name="time" 
-                    type="time" 
-                    className="w-full h-11 px-4 rounded-md bg-secondary/5 border border-border/40 text-[10px] font-bold focus:ring-2 focus:ring-primary/20 outline-none" 
-                    value={formData.time} 
-                    onChange={handleInputChange} 
-                  />
-                </div>
-              </div>
+
               <div className="space-y-1.5">
                 <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">{t('notes')}</label>
                 <textarea 
                   name="notes" 
                   placeholder={t('notes')} 
-                  rows={2} 
+                  rows={3} 
                   className="w-full p-4 rounded-md bg-secondary/5 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/20 outline-none resize-none" 
                   value={formData.notes} 
                   onChange={handleInputChange} 
@@ -251,3 +223,4 @@ export default function CartPage() {
     </div>
   );
 }
+
