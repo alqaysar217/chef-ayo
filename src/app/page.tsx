@@ -75,6 +75,7 @@ export default function HomePage() {
               fill
               className="object-cover"
               priority
+              unoptimized
             />
           )}
         </div>
@@ -95,7 +96,13 @@ export default function HomePage() {
               <div className="flex flex-col items-center gap-2">
                 <div className="relative w-16 h-16 rounded-[12px] overflow-hidden border border-border shadow-sm active:scale-95 transition-all bg-white">
                   {cat.image ? (
-                    <Image src={cat.image} alt={cat.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                    <Image 
+                      src={cat.image} 
+                      alt={cat.name} 
+                      fill 
+                      className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                      unoptimized
+                    />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
                       <ShoppingBag className="w-5 h-5" />
@@ -161,6 +168,7 @@ function ProductCard({ product }: { product: any }) {
             alt={language === 'ar' ? product.name_ar : product.name_en}
             fill
             className="object-cover transition-transform duration-700 hover:scale-110"
+            unoptimized
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

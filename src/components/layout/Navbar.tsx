@@ -26,6 +26,7 @@ export default function Navbar() {
               fill
               className="object-contain p-1"
               priority
+              unoptimized
             />
           </div>
           <div className="flex flex-col -space-y-1">

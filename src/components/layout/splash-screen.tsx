@@ -25,6 +25,7 @@ export function SplashScreen() {
           fill 
           className="object-contain"
           priority
+          unoptimized
         />
       </div>
       
