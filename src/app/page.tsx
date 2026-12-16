@@ -6,17 +6,16 @@ import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function HomePage() {
   const { t, language, addToCart } = useApp();
 
   const categories = [
-    { id: 'desserts', name: t('desserts'), image: PlaceHolderImages.find(img => img.id === 'donuts')?.imageUrl },
-    { id: 'main', name: t('mainDishes'), image: PlaceHolderImages.find(img => img.id === 'grape-leaves-mix')?.imageUrl },
-    { id: 'appetizers', name: t('appetizers'), image: PlaceHolderImages.find(img => img.id === 'rolls')?.imageUrl },
-    { id: 'salads', name: t('salads'), image: PlaceHolderImages.find(img => img.id === 'salad')?.imageUrl },
-    { id: 'bakery', name: t('bakery'), image: PlaceHolderImages.find(img => img.id === 'ring-cake')?.imageUrl },
+    { id: 'desserts', name: t('desserts'), image: '/dept-2.png' },
+    { id: 'main', name: t('mainDishes'), image: '/dept-7.png' },
+    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png' },
+    { id: 'salads', name: t('salads'), image: '/dept-3.png' },
+    { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
   ];
 
   const featuredProducts = [
@@ -27,7 +26,7 @@ export default function HomePage() {
       description_ar: 'دونات بتغطيات وردية وبيضاء وبنفسجية، مزينة بحبيبات ملونة ومغلفة بشكل أنيق.',
       description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
       priceOnRequest: true,
-      image: PlaceHolderImages.find(img => img.id === 'donuts')?.imageUrl,
+      image: '/dept-1.png',
       category: t('desserts')
     },
     {
@@ -37,7 +36,7 @@ export default function HomePage() {
       description_ar: 'تشكيلة من ورق العنب المحشي والبصل المحشي، مقدمة بطريقة شهية وأنيقة.',
       description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
       priceOnRequest: true,
-      image: PlaceHolderImages.find(img => img.id === 'grape-leaves-mix')?.imageUrl,
+      image: '/dept-2.png',
       category: t('mainDishes')
     },
     {
@@ -47,7 +46,7 @@ export default function HomePage() {
       description_ar: 'سلطة خضراء طازجة بالأعشاب والخضروات مع حبات الرمان والليمون.',
       description_en: 'A refreshing blend of fresh herbs and vegetables.',
       priceOnRequest: true,
-      image: PlaceHolderImages.find(img => img.id === 'salad')?.imageUrl,
+      image: '/dept-3.png',
       category: t('salads')
     },
     {
@@ -57,19 +56,19 @@ export default function HomePage() {
       description_ar: 'لفائف ذهبية محشية ومخبوزة، تقدم في صينية مناسبة للمشاركة.',
       description_en: 'Golden baked stuffed rolls, beautifully arranged.',
       priceOnRequest: true,
-      image: PlaceHolderImages.find(img => img.id === 'rolls')?.imageUrl,
+      image: '/dept-4.png',
       category: t('appetizers')
     }
   ];
 
-  const heroImg = PlaceHolderImages.find(img => img.id === 'hero')?.imageUrl;
+  const heroImg = '/dept-7.png';
 
   return (
     <div className="flex flex-col w-full">
       {/* Editorial Hero Section */}
       <section className="px-4 pt-6">
         <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10">
-          {heroImg ? (
+          {heroImg && (
             <Image
               src={heroImg}
               alt="Chef Ayo Hero"
@@ -77,10 +76,6 @@ export default function HomePage() {
               className="object-cover"
               priority
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
-              <ShoppingBag className="w-12 h-12" />
-            </div>
           )}
         </div>
       </section>
@@ -134,7 +129,7 @@ export default function HomePage() {
 
       {/* Social Promo */}
       <section className="mt-8 px-4 mb-8">
-        <div className="bg-cocoa text-white rounded-[15px] p-6 space-y-4">
+        <div className="bg-[#403332] text-white rounded-[15px] p-6 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
             <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
           </div>
@@ -142,7 +137,7 @@ export default function HomePage() {
             {language === 'ar' ? 'احتفالاتكم تكتمل معنا' : 'Your Celebrations Are Better With Us'}
           </h2>
           <div className="flex flex-col gap-3">
-            <Link href="https://wa.me/9677767060752" target="_blank">
+            <Link href="https://wa.me/9677767060752" target="_blank" className="w-full">
               <Button className="w-full h-11 rounded-[10px] bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
                 {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
               </Button>
