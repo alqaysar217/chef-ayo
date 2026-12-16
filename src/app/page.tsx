@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -120,9 +120,9 @@ export default function HomePage() {
   ];
 
   const handleOrderWhatsApp = (product: any) => {
-    const whatsappNumber = '9677767060752';
+    const whatsappNumber = '9647767060752';
     const name = language === 'ar' ? product.name_ar : product.name_en;
-    const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`;
+    const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`;
     const message = `*طلب مباشر من شيف آية*\n\nالمنتج: ${name}\nالسعر: ${price}\nالكمية: 1`;
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
@@ -159,7 +159,7 @@ export default function HomePage() {
         </Carousel>
 
         {/* Dynamic Dots Indicator */}
-        <div className="flex justify-center items-center gap-1.5">
+        <div className="flex justify-center items-center gap-1.5 pb-2">
           {Array.from({ length: count }).map((_, i) => (
             <button
               key={i}
@@ -239,7 +239,7 @@ export default function HomePage() {
             {language === 'ar' ? 'احتفالاتكم تكتمل معنا' : 'Your Celebrations Are Better With Us'}
           </h2>
           <div className="flex flex-col gap-3">
-            <Link href="https://wa.me/9677767060752" target="_blank" className="w-full">
+            <Link href="https://wa.me/9647767060752" target="_blank" className="w-full">
               <Button className="w-full h-11 rounded-[10px] bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
                 {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
               </Button>
@@ -253,7 +253,7 @@ export default function HomePage() {
         <DialogContent className="max-w-[90vw] md:max-w-md rounded-[20px] p-0 overflow-hidden border-none bg-background">
           {selectedProduct && (
             <div className="flex flex-col">
-              <div className="relative h-[250px] w-full">
+              <div className="relative aspect-square w-full">
                 <Image
                   src={selectedProduct.image}
                   alt={language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
@@ -352,7 +352,7 @@ function ProductCard({ product, onClick }: { product: any, onClick: () => void }
             onClick={handleAddToCart}
             className="h-8 rounded-[8px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-3 flex gap-1.5"
           >
-            <ShoppingBag className="w-3 h-3" />
+            <Plus className="w-3 h-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
         </div>

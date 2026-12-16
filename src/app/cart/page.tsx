@@ -32,7 +32,7 @@ export default function CartPage() {
   };
 
   const handleCheckout = () => {
-    const whatsappNumber = '9677767060752';
+    const whatsappNumber = '9647767060752';
     
     let message = `*طلب جديد من CHEF AYO*\n\n`;
     message += `*الاسم:* ${formData.name}\n`;
@@ -50,7 +50,7 @@ export default function CartPage() {
     });
 
     if (!hasPriceOnRequest) {
-      message += `\n*الإجمالي:* ${cartTotal} ${t('currency')}`;
+      message += `\n*الإجمالي:* ${cartTotal.toLocaleString()} ${t('currency')}`;
     }
 
     const encodedMessage = encodeURIComponent(message);
@@ -113,7 +113,7 @@ export default function CartPage() {
                     <div className="space-y-1">
                       <h3 className="text-sm md:text-lg font-black leading-tight line-clamp-2">{language === 'ar' ? item.name_ar : item.name_en}</h3>
                       <p className="text-[10px] md:text-xs font-bold text-primary uppercase tracking-widest">
-                        {item.priceOnRequest ? t('priceOnRequest') : `${item.price} ${t('currency')}`}
+                        {item.priceOnRequest ? t('priceOnRequest') : `${item.price?.toLocaleString()} ${t('currency')}`}
                       </p>
                     </div>
                     <button onClick={() => removeFromCart(item.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors p-1">
@@ -132,7 +132,7 @@ export default function CartPage() {
                       </button>
                     </div>
                     <span className="text-sm md:text-base font-black text-foreground">
-                      {item.priceOnRequest ? t('priceOnRequest') : `${item.price! * item.quantity} ${t('currency')}`}
+                      {item.priceOnRequest ? t('priceOnRequest') : `${(item.price! * item.quantity).toLocaleString()} ${t('currency')}`}
                     </span>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export default function CartPage() {
             <div className="pt-8 border-t border-border/40 space-y-4">
               <div className="flex justify-between items-center px-1">
                 <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">{language === 'ar' ? 'المجموع الإجمالي' : 'Grand Total'}</span>
-                <span className="text-2xl font-black text-foreground">{hasPriceOnRequest ? t('priceOnRequest') : `${cartTotal} ${t('currency')}`}</span>
+                <span className="text-2xl font-black text-foreground">{hasPriceOnRequest ? t('priceOnRequest') : `${cartTotal.toLocaleString()} ${t('currency')}`}</span>
               </div>
               <Button 
                 className="w-full h-16 rounded-[12px] bg-primary hover:bg-accent text-white font-black text-sm uppercase tracking-widest gap-3 shadow-xl active:scale-95 transition-all"
