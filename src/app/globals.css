@@ -1,30 +1,29 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 40 40% 98%; /* Cream White #FFFCF8 */
-    --foreground: 0 10% 25%; /* Deep Cocoa #493B3C */
-    --card: 0 0% 100%;
-    --card-foreground: 0 10% 25%;
+    --background: 35 100% 98.6%; /* #FFFCF8 - Cream Background */
+    --foreground: 351 15% 25%; /* #493638 - Dark Cocoa */
+    --card: 0 0% 100%; /* #FFFFFF - White Surface */
+    --card-foreground: 351 15% 25%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 10% 25%;
-    --primary: 344 65% 80%; /* Soft Pink #EFA9BC */
-    --primary-foreground: 0 10% 25%;
-    --secondary: 345 53% 94%; /* Blush Pink #F7DCE4 */
-    --secondary-foreground: 0 10% 25%;
-    --muted: 36 34% 92%; /* Warm Beige #F5EBDD */
-    --muted-foreground: 0 5% 45%;
-    --accent: 341 43% 65%; /* Muted Rose #C98198 */
+    --popover-foreground: 351 15% 25%;
+    --primary: 341 62% 72%; /* #E58EAA - Primary Pink */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 34 50% 90%; /* #F3E8D9 - Warm Beige */
+    --secondary-foreground: 351 15% 25%;
+    --muted: 34 30% 95%; 
+    --muted-foreground: 351 8% 50%; /* #8A7776 - Secondary Text */
+    --accent: 339 49% 58%; /* #C65F82 - Deep Rose */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 24 23% 88%; /* Light Border #E9DED7 */
-    --input: 24 23% 88%;
-    --ring: 344 65% 80%;
-    --radius: 1.25rem;
+    --border: 24 30% 87%; /* #E9DCD5 - Light Border */
+    --input: 24 30% 87%;
+    --ring: 339 49% 58%;
+    --radius: 15px; /* Moderately rounded system */
   }
 }
 
@@ -33,9 +32,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
-    background-image: radial-gradient(circle at 2px 2px, rgba(233, 222, 215, 0.4) 1px, transparent 0);
-    background-size: 40px 40px;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
   }
 }
 
@@ -57,7 +55,13 @@
 }
 
 .glass {
-  background: rgba(255, 252, 248, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  @apply bg-background/80 backdrop-blur-md;
+}
+
+.app-card {
+  @apply bg-white border border-border shadow-sm transition-all active:scale-[0.98];
+}
+
+.btn-primary {
+  @apply bg-accent hover:bg-accent/90 text-white font-bold transition-all active:scale-95 shadow-sm;
 }

@@ -1,10 +1,10 @@
-
 export type Language = 'ar' | 'en';
 
 export const translations = {
   ar: {
     brandName: 'شيف آية',
     slogan: 'كل مشكلة ولها أكلة تحلها 😋🤍',
+    heroHeading: 'أشهى الأكلات والحلويات المنزلية محضّرة بحب.',
     description: 'أكلات وحلويات منزلية محضّرة بحب واهتمام، لتصنع لحظات لذيذة في كل مناسبة.',
     navHome: 'الرئيسية',
     navMenu: 'القائمة',
@@ -12,8 +12,6 @@ export const translations = {
     navCart: 'السلة',
     navContact: 'تواصل',
     navAbout: 'عن الشيف',
-    heroHeading: 'طعم البيت.. بلمسة من الحب 🤍',
-    heroSub: 'من الحلويات اللذيذة إلى الأطباق المنزلية المميزة، اختاري ما تشتهيه نفسك.',
     exploreMenu: 'اكتشفي القائمة',
     orderNow: 'اطلبي الآن',
     categoriesTitle: 'تصفحي حسب القسم',
@@ -46,6 +44,7 @@ export const translations = {
   en: {
     brandName: 'CHEF AYO',
     slogan: 'Every Craving Has Its Perfect Bite.',
+    heroHeading: 'Delicious homemade meals and desserts, made with love.',
     description: 'Homemade meals and desserts, carefully prepared with love to make every occasion special.',
     navHome: 'Home',
     navMenu: 'Menu',
@@ -53,8 +52,6 @@ export const translations = {
     navCart: 'Cart',
     navContact: 'Contact',
     navAbout: 'About Chef',
-    heroHeading: 'A Taste of Home, Made with Love.',
-    heroSub: 'From delightful desserts to delicious homemade meals, discover something special for every craving.',
     exploreMenu: 'Explore Menu',
     orderNow: 'Order Now',
     categoriesTitle: 'Explore Categories',

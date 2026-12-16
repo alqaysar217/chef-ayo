@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -9,7 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export default function BottomNav() {
-  const { t, cartCount } = useApp();
+  const { t, cartCount, language } = useApp();
   const pathname = usePathname();
 
   const navItems = [
@@ -21,8 +20,8 @@ export default function BottomNav() {
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border px-4 py-2 sm:py-3 pb-safe">
-      <div className="flex justify-between items-center max-w-md mx-auto">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border px-4 py-2 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.03)] h-[68px]">
+      <div className="flex justify-between items-center max-w-md mx-auto h-full">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -32,19 +31,19 @@ export default function BottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center space-y-1 min-w-[60px] transition-all",
-                isActive ? "text-accent scale-105" : "text-foreground/50"
+                "flex flex-col items-center justify-center flex-1 transition-all h-full",
+                isActive ? "text-accent" : "text-muted-foreground"
               )}
             >
               <div className="relative">
-                <Icon className={cn("w-6 h-6", isActive && "fill-accent/10")} />
+                <Icon className={cn("w-[22px] h-[22px]", isActive && "stroke-[2.5px]")} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-accent text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                  <span className="absolute -top-1.5 -right-1.5 bg-accent text-white text-[9px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-white">
                     {item.badge}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-bold tracking-tight">
+              <span className="text-[10px] font-bold mt-1 tracking-tight">
                 {item.label}
               </span>
             </Link>

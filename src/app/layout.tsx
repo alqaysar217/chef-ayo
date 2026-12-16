@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
@@ -25,12 +24,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body className="antialiased selection:bg-primary/30">
+      <body className="antialiased selection:bg-accent/30 font-body">
         <FirebaseClientProvider>
           <AppProvider>
-            <div className="flex flex-col min-h-screen">
+            <div className="flex flex-col min-h-screen max-w-[1200px] mx-auto shadow-sm bg-background">
               <Navbar />
-              <main className="flex-grow pb-24 md:pb-0">
+              <main className="flex-grow">
                 {children}
               </main>
               <BottomNav />
