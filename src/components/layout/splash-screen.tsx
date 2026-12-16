@@ -20,7 +20,7 @@ export function SplashScreen() {
     <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-out duration-1000 fill-mode-forwards delay-[2000ms]">
       <div className="relative w-32 h-32 mb-6 animate-in zoom-in duration-1000 ease-out">
         <Image 
-          src="/logo.png?v=1" 
+          src="/logo.png?v=2" 
           alt="Chef Ayo Logo" 
           fill 
           className="object-contain"

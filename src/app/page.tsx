@@ -11,11 +11,11 @@ export default function HomePage() {
   const { t, language, addToCart } = useApp();
 
   const categories = [
-    { id: 'desserts', name: t('desserts'), image: '/dept-2.png' },
-    { id: 'main', name: t('mainDishes'), image: '/dept-7.png' },
-    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png' },
-    { id: 'salads', name: t('salads'), image: '/dept-3.png' },
-    { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
+    { id: 'desserts', name: t('desserts'), image: '/dept-2.png?v=2' },
+    { id: 'main', name: t('mainDishes'), image: '/dept-7.png?v=2' },
+    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png?v=2' },
+    { id: 'salads', name: t('salads'), image: '/dept-3.png?v=2' },
+    { id: 'bakery', name: t('bakery'), image: '/dept-6.png?v=2' },
   ];
 
   const featuredProducts = [
@@ -26,7 +26,7 @@ export default function HomePage() {
       description_ar: 'دونات بتغطيات وردية وبيضاء وبنفسجية، مزينة بحبيبات ملونة ومغلفة بشكل أنيق.',
       description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
       priceOnRequest: true,
-      image: '/dept-1.png',
+      image: '/dept-1.png?v=2',
       category: t('desserts')
     },
     {
@@ -36,7 +36,7 @@ export default function HomePage() {
       description_ar: 'تشكيلة من ورق العنب المحشي والبصل المحشي، مقدمة بطريقة شهية وأنيقة.',
       description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
       priceOnRequest: true,
-      image: '/dept-2.png',
+      image: '/dept-2.png?v=2',
       category: t('mainDishes')
     },
     {
@@ -46,7 +46,7 @@ export default function HomePage() {
       description_ar: 'سلطة خضراء طازجة بالأعشاب والخضروات مع حبات الرمان والليمون.',
       description_en: 'A refreshing blend of fresh herbs and vegetables.',
       priceOnRequest: true,
-      image: '/dept-3.png',
+      image: '/dept-3.png?v=2',
       category: t('salads')
     },
     {
@@ -56,12 +56,12 @@ export default function HomePage() {
       description_ar: 'لفائف ذهبية محشية ومخبوزة، تقدم في صينية مناسبة للمشاركة.',
       description_en: 'Golden baked stuffed rolls, beautifully arranged.',
       priceOnRequest: true,
-      image: '/dept-4.png',
+      image: '/dept-4.png?v=2',
       category: t('appetizers')
     }
   ];
 
-  const heroImg = '/dept-7.png';
+  const heroImg = '/dept-7.png?v=2';
 
   return (
     <div className="flex flex-col w-full">
