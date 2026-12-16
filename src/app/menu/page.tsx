@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -114,7 +115,6 @@ export default function MenuPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto pb-10">
-      {/* Editorial Header */}
       <div className="px-4 pt-10 md:pt-16 pb-10 text-center space-y-4">
         <h1 className="text-3xl md:text-5xl font-black text-foreground">{t('navMenu')}</h1>
         <p className="text-muted-foreground text-sm md:text-lg max-w-2xl mx-auto font-medium">
@@ -122,10 +122,8 @@ export default function MenuPage() {
         </p>
       </div>
 
-      {/* Sticky Filters */}
       <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md px-4 py-5 border-b border-border/40">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center gap-6">
-          {/* Categories Toggle */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
             {categories.map((cat) => (
               <button
@@ -143,7 +141,6 @@ export default function MenuPage() {
             ))}
           </div>
 
-          {/* Search Bar */}
           <div className="relative md:ml-auto w-full md:w-80">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
@@ -154,7 +151,7 @@ export default function MenuPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary">
+              <button onClick={() => searchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary">
                 <X className="w-4 h-4" />
               </button>
             )}
@@ -162,7 +159,6 @@ export default function MenuPage() {
         </div>
       </div>
 
-      {/* Product Grid */}
       <div className="px-4 mt-12">
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
@@ -208,16 +204,16 @@ function ProductCard({ product }: { product: any }) {
         <p className="text-[11px] text-muted-foreground mt-2 line-clamp-2 font-medium leading-relaxed">
           {language === 'ar' ? product.description_ar : product.description_en}
         </p>
-        <div className="mt-auto pt-6 flex items-center justify-between">
-          <span className="text-[12px] md:text-sm font-black text-foreground">
+        <div className="mt-auto pt-4 flex items-center justify-between gap-1">
+          <span className="text-[10px] md:text-sm font-black text-foreground truncate min-w-0">
             {product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`}
           </span>
           <Button 
             onClick={() => addToCart({ ...product, quantity: 1, image: product.image || '' })}
-            size="icon" 
-            className="h-10 w-10 rounded-[10px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
+            className="h-8 rounded-md bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent text-[10px] font-black px-2 flex gap-1.5 shrink-0"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">إضافة</span>
           </Button>
         </div>
       </div>
