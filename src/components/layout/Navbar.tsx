@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ShoppingBag, Globe, User } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 export default function Navbar() {
   const { t, language, setLanguage, cartCount } = useApp();
@@ -15,8 +14,8 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center">
-      <div className="w-full max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center">
+    <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full">
+      <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-[10px] bg-primary flex items-center justify-center text-white font-black italic text-sm shadow-sm">
@@ -30,16 +29,8 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
-          <Link href="/" className="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors">{t('navHome')}</Link>
-          <Link href="/menu" className="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors">{t('navMenu')}</Link>
-          <Link href="/gallery" className="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors">{t('navGallery')}</Link>
-          <Link href="/contact" className="text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors">{t('navContact')}</Link>
-        </div>
-
         {/* Actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
@@ -64,7 +55,7 @@ export default function Navbar() {
             </Button>
           </Link>
           
-          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full md:flex hidden">
+          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
             <User className="w-4 h-4" />
           </Button>
         </div>

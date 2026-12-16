@@ -7,7 +7,6 @@ import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { cn } from '@/lib/utils';
 
 export default function HomePage() {
   const { t, language, addToCart } = useApp();
@@ -66,11 +65,11 @@ export default function HomePage() {
   const heroImg = PlaceHolderImages.find(img => img.id === 'hero')?.imageUrl;
 
   return (
-    <div className="flex flex-col w-full max-w-7xl mx-auto">
+    <div className="flex flex-col w-full">
       {/* Editorial Hero Section */}
-      <section className="relative px-4 pt-6 md:pt-10">
-        <div className="relative h-[240px] md:h-[450px] w-full rounded-[15px] overflow-hidden shadow-2xl">
-          {heroImg && (
+      <section className="px-4 pt-6">
+        <div className="relative h-[200px] w-full rounded-[15px] overflow-hidden shadow-lg bg-secondary/10">
+          {heroImg ? (
             <Image
               src={heroImg}
               alt="Chef Ayo Hero"
@@ -78,17 +77,18 @@ export default function HomePage() {
               className="object-cover brightness-90"
               priority
             />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
+              <ShoppingBag className="w-12 h-12" />
+            </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent flex flex-col justify-center px-8 md:px-20">
-            <div className="max-w-[280px] md:max-w-md space-y-4">
-              <h1 className="text-2xl md:text-5xl font-black text-white leading-tight">
+          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent flex flex-col justify-center px-6">
+            <div className="max-w-[240px] space-y-3">
+              <h1 className="text-xl font-black text-white leading-tight">
                 {language === 'ar' ? 'كل مشكلة ولها أكلة تحلها' : 'Every Craving Has Its Perfect Bite.'}
               </h1>
-              <p className="text-white/90 text-sm md:text-lg font-medium">
-                {language === 'ar' ? 'أشهى الأكلات والحلويات المنزلية محضّرة بحب.' : 'Delicious homemade meals and desserts, made with love.'}
-              </p>
               <Link href="/menu">
-                <Button size="lg" className="bg-primary hover:bg-accent text-white rounded-[12px] h-11 md:h-14 px-8 font-black text-sm md:text-base shadow-xl active:scale-95 transition-all">
+                <Button size="sm" className="bg-primary hover:bg-accent text-white rounded-[10px] h-9 px-6 font-black text-xs shadow-xl transition-all">
                   {t('exploreMenu')}
                 </Button>
               </Link>
@@ -98,31 +98,28 @@ export default function HomePage() {
       </section>
 
       {/* Boutique Categories */}
-      <section className="mt-12 md:mt-20 px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-xl md:text-3xl font-black text-foreground">{t('categoriesTitle')}</h2>
-            <div className="w-12 h-1 bg-primary rounded-full mt-2" />
-          </div>
-          <Link href="/menu" className="text-xs font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-2">
-            {t('all')} {language === 'ar' ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}
+      <section className="mt-8 px-4">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
+          <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
+            {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
           </Link>
         </div>
 
-        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-4 -mx-4 px-4 md:mx-0 md:px-0">
+        <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
           {categories.map((cat) => (
             <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group">
-              <div className="flex flex-col items-center gap-4">
-                <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-[12px] overflow-hidden border border-border shadow-sm active:scale-95 transition-all group-hover:shadow-md">
+              <div className="flex flex-col items-center gap-2">
+                <div className="relative w-16 h-16 rounded-[12px] overflow-hidden border border-border shadow-sm active:scale-95 transition-all bg-white">
                   {cat.image ? (
                     <Image src={cat.image} alt={cat.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
                   ) : (
-                    <div className="w-full h-full bg-secondary flex items-center justify-center text-muted-foreground/30">
-                      <ShoppingBag className="w-6 h-6" />
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+                      <ShoppingBag className="w-5 h-5" />
                     </div>
                   )}
                 </div>
-                <span className="text-[11px] md:text-sm font-black uppercase tracking-tighter text-foreground/80 group-hover:text-primary transition-colors">
+                <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">
                   {cat.name}
                 </span>
               </div>
@@ -132,59 +129,36 @@ export default function HomePage() {
       </section>
 
       {/* Curated Favorites Section */}
-      <section className="mt-16 md:mt-24 px-4 bg-secondary/10 py-16 -mx-4 md:mx-0 md:rounded-[20px]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col items-center text-center mb-12 space-y-3">
-            <h2 className="text-2xl md:text-4xl font-black text-foreground">{t('featuredTitle')}</h2>
-            <p className="text-muted-foreground text-xs md:text-base font-medium max-w-md">
-              {language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest homemade creations.'}
-            </p>
-          </div>
+      <section className="mt-8 px-4 bg-secondary/10 py-8">
+        <div className="flex flex-col items-center text-center mb-6 space-y-1">
+          <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
+          <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
+            {language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}
+          </p>
+        </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-4">
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
       </section>
 
-      {/* Promotional Art Piece */}
-      <section className="mt-20 md:mt-32 px-4 mb-20">
-        <div className="relative bg-cocoa text-white rounded-[20px] overflow-hidden md:flex items-center min-h-[300px]">
-          <div className="p-8 md:p-16 flex-1 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[10px] font-black uppercase tracking-widest">
-              <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest Release'}
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black leading-tight">
-              {language === 'ar' ? 'احتفالاتكم تكتمل معنا' : 'Your Celebrations Are Better With Us'}
-            </h2>
-            <p className="text-white/60 text-sm md:text-lg font-medium leading-relaxed max-w-md">
-              {t('reviewsTitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Link href="https://wa.me/9677767060752" target="_blank" className="flex-1 sm:flex-none">
-                <Button className="w-full sm:px-10 h-14 rounded-[12px] bg-primary text-white font-black text-sm uppercase tracking-widest shadow-lg">
-                  {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
-                </Button>
-              </Link>
-              <Link href="https://www.instagram.com/chef__ayo/" target="_blank" className="flex-1 sm:flex-none">
-                <Button variant="outline" className="w-full sm:px-10 h-14 rounded-[12px] border-white/20 text-white hover:bg-white hover:text-cocoa font-black text-sm uppercase tracking-widest transition-all">
-                  {t('followUs')}
-                </Button>
-              </Link>
-            </div>
+      {/* Social Promo */}
+      <section className="mt-8 px-4 mb-8">
+        <div className="bg-cocoa text-white rounded-[15px] p-6 space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-primary border border-primary/30 rounded-full text-[9px] font-black uppercase">
+            <Star className="w-3 h-3 fill-current" /> {language === 'ar' ? 'جديدنا' : 'Latest'}
           </div>
-          <div className="relative hidden md:block w-1/2 h-[500px]">
-            {PlaceHolderImages.find(img => img.id === 'donuts')?.imageUrl && (
-              <Image 
-                src={PlaceHolderImages.find(img => img.id === 'donuts')!.imageUrl} 
-                alt="Promo" 
-                fill 
-                className="object-cover opacity-80"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-l from-cocoa via-transparent to-transparent" />
+          <h2 className="text-2xl font-black leading-tight">
+            {language === 'ar' ? 'احتفالاتكم تكتمل معنا' : 'Your Celebrations Are Better With Us'}
+          </h2>
+          <div className="flex flex-col gap-3">
+            <Link href="https://wa.me/9677767060752" target="_blank">
+              <Button className="w-full h-11 rounded-[10px] bg-primary text-white font-black text-xs uppercase tracking-widest shadow-lg">
+                {language === 'ar' ? 'تواصلي معنا' : 'Contact Us'}
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -197,7 +171,7 @@ function ProductCard({ product }: { product: any }) {
 
   return (
     <div className="app-card rounded-[15px] overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30">
-      <div className="relative aspect-[4/5] overflow-hidden m-2.5 rounded-[12px] bg-secondary/10">
+      <div className="relative aspect-[4/5] overflow-hidden m-2 rounded-[12px] bg-secondary/10">
         {product.image ? (
           <Image
             src={product.image}
@@ -207,32 +181,28 @@ function ProductCard({ product }: { product: any }) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-8 h-8 text-muted-foreground opacity-20" />
+            <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
           </div>
         )}
-        <button className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all">
-          <Heart className="w-4 h-4" />
+        <button className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all">
+          <Heart className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="p-4 pt-2 flex flex-col flex-grow">
-        <div className="flex flex-col space-y-1">
-          <span className="text-[9px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
-          <h3 className="text-sm md:text-base font-black text-foreground leading-tight line-clamp-2">
-            {language === 'ar' ? product.name_ar : product.name_en}
-          </h3>
-        </div>
-        <div className="mt-auto pt-5 flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-[12px] md:text-sm font-black text-foreground">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`}
-            </span>
-          </div>
+      <div className="p-3 pt-1 flex flex-col flex-grow">
+        <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category}</span>
+        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-2 mt-0.5">
+          {language === 'ar' ? product.name_ar : product.name_en}
+        </h3>
+        <div className="mt-auto pt-3 flex items-center justify-between">
+          <span className="text-[11px] font-black text-foreground">
+            {product.priceOnRequest ? t('priceOnRequest') : `${product.price} ${t('currency')}`}
+          </span>
           <Button 
             onClick={() => addToCart({ ...product, quantity: 1, image: product.image || '' })}
             size="icon" 
-            className="h-10 w-10 rounded-[10px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
+            className="h-8 w-8 rounded-[8px] bg-primary text-white shadow-md active:scale-90 transition-all hover:bg-accent"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-3.5 h-3.5" />
           </Button>
         </div>
       </div>

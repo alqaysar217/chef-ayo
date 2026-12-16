@@ -27,14 +27,14 @@ export default function RootLayout({
       <body className="antialiased selection:bg-primary/20 font-tajawal font-medium">
         <FirebaseClientProvider>
           <AppProvider>
-            <div className="flex flex-col min-h-screen bg-background">
+            <div className="mobile-container flex flex-col min-h-screen">
               <Navbar />
               <main className="flex-grow pb-safe-nav">
                 {children}
               </main>
               <BottomNav />
+              <Toaster />
             </div>
-            <Toaster />
           </AppProvider>
         </FirebaseClientProvider>
       </body>

@@ -32,17 +32,21 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-[#F2F2F2] text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
 }
 
-.font-tajawal {
-  font-family: 'Tajawal', sans-serif;
+/* Container to simulate a mobile app on desktop */
+.mobile-container {
+  @apply bg-background min-h-screen mx-auto relative shadow-2xl;
+  max-width: 450px;
 }
 
-.font-poppins {
-  font-family: 'Poppins', sans-serif;
+@media (max-width: 450px) {
+  .mobile-container {
+    @apply shadow-none max-w-full;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -62,11 +66,6 @@
   @apply bg-white border border-border/50 shadow-sm transition-all active:scale-[0.98] hover:shadow-md;
 }
 
-.btn-primary {
-  @apply bg-primary hover:bg-accent text-white font-bold transition-all active:scale-95 shadow-sm;
-}
-
-/* Custom spacing for fixed nav */
 .pb-safe-nav {
   padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }

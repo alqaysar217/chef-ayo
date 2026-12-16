@@ -20,8 +20,8 @@ export default function BottomNav() {
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px]">
-      <div className="flex justify-between items-center max-w-md mx-auto h-full">
+    <div className="fixed bottom-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px] w-full max-w-[450px] left-1/2 -translate-x-1/2 md:max-w-[450px]">
+      <div className="flex justify-between items-center h-full">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
