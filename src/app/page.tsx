@@ -276,7 +276,7 @@ export default function HomePage() {
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">وصف الوجبة</h4>
                   <DialogDescription className="text-sm md:text-base font-medium text-muted-foreground leading-relaxed">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
                 </div>
-                <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm">
+                <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm space-y-3">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
                       <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-9 h-9 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"><Minus className="w-3.5 h-3.5" /></button>
@@ -284,8 +284,11 @@ export default function HomePage() {
                       <button onClick={() => setModalQty(modalQty + 1)} className="w-9 h-9 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3.5 h-3.5" /></button>
                     </div>
                     <Button onClick={() => { addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' }); setSelectedProduct(null); }} variant="outline" className="flex-1 h-10 rounded-lg border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"><ShoppingBag className="w-3.5 h-3.5" /><span className="truncate">إضافة للسلة</span></Button>
-                    <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="flex-1 h-10 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-1.5 px-2 text-[11px] shadow-md min-w-0"><MessageCircle className="w-3.5 h-3.5" /><span className="truncate">طلب واتساب</span></Button>
                   </div>
+                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-12 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-sm shadow-md">
+                    <MessageCircle className="w-5 h-5" />
+                    <span>اطلب الآن عبر واتساب</span>
+                  </Button>
                 </div>
                 <div className="space-y-6 pt-2">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">ماذا يقول عملاؤنا</h4>
