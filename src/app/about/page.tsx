@@ -42,7 +42,7 @@ export default function AboutPage() {
       </div>
 
       {/* Hero Section */}
-      <section className="relative h-60 w-full overflow-hidden z-10">
+      <section className="relative h-64 w-full overflow-hidden z-10">
         <Image 
           src="/paner-7.png" 
           alt="Chef Ayo Boutique"
@@ -73,7 +73,7 @@ export default function AboutPage() {
 
       <div className="px-5 -mt-8 relative z-10 space-y-6">
         {/* Intro Card */}
-        <div className="bg-white/90 backdrop-blur-sm rounded-md shadow-xl shadow-primary/5 border border-border/40 p-6 space-y-4">
+        <div className="bg-white/95 backdrop-blur-sm rounded-md shadow-xl shadow-primary/5 border border-primary/10 p-6 space-y-4">
           <div className="flex items-center gap-3 border-b border-border/20 pb-4">
             <div className="h-2 w-10 bg-primary rounded-full" />
             <h2 className="text-sm font-black text-foreground uppercase tracking-tight">قصتنا وشغفنا</h2>
@@ -83,24 +83,25 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Quick Info Grid */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-white/80 backdrop-blur-sm rounded-md p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
-            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-sm">
-              <MapPin className="w-5 h-5" />
+        {/* Quick Info Grid - Improved Version */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-white/95 backdrop-blur-md rounded-md p-5 border border-primary/5 shadow-lg shadow-primary/5 flex flex-col items-center text-center space-y-3 active:scale-[0.98] transition-all">
+            <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/5">
+              <MapPin className="w-6 h-6" />
             </div>
-            <div>
-              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">المقر</p>
-              <p className="text-xs font-black text-foreground">العراق - ديالى</p>
+            <div className="space-y-0.5">
+              <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">المقر الرئيسي</p>
+              <p className="text-[13px] font-black text-foreground">العراق - ديالى</p>
             </div>
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-md p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
-            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-sm">
-              <Truck className="w-5 h-5" />
+          
+          <div className="bg-white/95 backdrop-blur-md rounded-md p-5 border border-primary/5 shadow-lg shadow-primary/5 flex flex-col items-center text-center space-y-3 active:scale-[0.98] transition-all">
+            <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/5">
+              <Truck className="w-6 h-6" />
             </div>
-            <div>
-              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">النطاق</p>
-              <p className="text-xs font-black text-foreground">داخل ديالى حصراً</p>
+            <div className="space-y-0.5">
+              <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">نطاق التوصيل</p>
+              <p className="text-[13px] font-black text-foreground">داخل ديالى حصراً</p>
             </div>
           </div>
         </div>
