@@ -20,19 +20,6 @@ export default function AboutPage() {
 
   return (
     <div className="flex flex-col w-full bg-background pb-10">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-border/30 flex items-center gap-3 bg-white/50 backdrop-blur-md sticky top-0 z-10">
-        <button 
-          onClick={() => router.back()} 
-          className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-        >
-          {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-        </button>
-        <h1 className="text-sm font-black text-foreground uppercase tracking-tight">
-          {t('navAbout')}
-        </h1>
-      </div>
-
       <div className="px-4 pt-6 space-y-6">
         {/* Intro Section */}
         <section className="relative overflow-hidden rounded-xl bg-white border border-border/40 p-5 shadow-sm">

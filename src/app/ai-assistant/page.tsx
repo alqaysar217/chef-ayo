@@ -78,24 +78,6 @@ export default function AIAssistantPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-136px)] bg-background">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-border/30 flex items-center gap-3 bg-white/50 backdrop-blur-md sticky top-0 z-10">
-        <button 
-          onClick={() => router.back()} 
-          className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-        >
-          {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-        </button>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary animate-pulse">
-            <Bot className="w-4 h-4" />
-          </div>
-          <h1 className="text-sm font-black text-foreground uppercase tracking-tight">
-            {t('navAI')}
-          </h1>
-        </div>
-      </div>
-
       {/* Chat Area */}
       <div 
         ref={scrollRef}
