@@ -23,7 +23,7 @@
     --border: 34 25% 85%; /* #E9DED7 - Light Beige Border */
     --input: 34 25% 85%;
     --ring: 341 51% 66%;
-    --radius: 4px; /* Reduced smoothness as requested */
+    --radius: 10px; /* Increased slightly for a softer look while remaining professional */
   }
 }
 
