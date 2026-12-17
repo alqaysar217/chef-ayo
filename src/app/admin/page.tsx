@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -13,12 +12,15 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function AdminDashboard() {
   const [currentDate, setCurrentDate] = useState<string>("");
+  const firestore = useFirestore();
 
   useEffect(() => {
-    // Force English numerals for dates
+    // Ensure English numerals for dates
     setCurrentDate(new Date().toLocaleDateString('en-US', { 
       weekday: 'long', 
       year: 'numeric', 
@@ -27,19 +29,24 @@ export default function AdminDashboard() {
     }));
   }, []);
 
+  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products } = useCollection(productsQuery);
+
+  const reviewsQuery = useMemoFirebase(() => collection(firestore, 'reviews'), [firestore]);
+  const { data: reviews } = useCollection(reviewsQuery);
+
   const stats = [
-    { label: 'إجمالي المنتجات', value: '7', icon: ShoppingBag, color: 'text-primary bg-primary/5' },
-    { label: 'آراء العملاء', value: '124', icon: Star, color: 'text-accent bg-accent/5' },
-    { label: 'الطلبات الجديدة', value: '18', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
-    { label: 'النمو', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
+    { label: 'Total Products', value: (products?.length || 0).toString(), icon: ShoppingBag, color: 'text-primary bg-primary/5' },
+    { label: 'Customer Reviews', value: (reviews?.length || 0).toString(), icon: Star, color: 'text-accent bg-accent/5' },
+    { label: 'New Growth', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
+    { label: 'Active Users', value: '24', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Header */}
+    <div className="space-y-6 relative min-h-[80vh]">
       <div className="space-y-1.5 text-right">
         <h1 className="text-xl font-black text-foreground">مرحباً شيف آية</h1>
-        <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20">
+        <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20 shadow-sm">
           <Clock className="w-3.5 h-3.5 text-primary" />
           <span className="text-[10px] font-black uppercase tracking-wider">
             {currentDate || "Loading..."}
@@ -47,7 +54,6 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-4">
         {stats.map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden ring-1 ring-border/30">
@@ -64,7 +70,6 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Quick Actions */}
       <Card className="border-none shadow-md bg-white/90 backdrop-blur-sm ring-1 ring-border/30">
         <CardHeader className="pb-2 border-b border-border/20">
           <CardTitle className="text-[10px] font-black uppercase text-primary tracking-widest">إجراءات سريعة</CardTitle>
@@ -77,20 +82,12 @@ export default function AdminDashboard() {
             { label: 'تعديل ردود الذكاء', href: '/admin/ai', color: 'text-accent bg-accent/5' },
           ].map((action, i) => (
             <Link key={i} href={action.href}>
-              <div className={cn("flex items-center justify-between p-4 rounded-md active:scale-[0.98] transition-all border border-transparent hover:border-primary/20", action.color)}>
+              <div className={cn("flex items-center justify-between p-4 rounded-md active:scale-[0.98] transition-all border border-transparent hover:border-primary/20 shadow-sm", action.color)}>
                 <span className="text-[11px] font-black">{action.label}</span>
                 <ChevronLeft className="w-4 h-4 opacity-40" />
               </div>
             </Link>
           ))}
-        </CardContent>
-      </Card>
-
-      {/* Recent Activity Placeholder */}
-      <Card className="border-none shadow-sm bg-white/40 border-dashed border-2 border-border/50">
-        <CardContent className="p-12 flex flex-col items-center justify-center opacity-30">
-          <ShoppingBag className="w-10 h-10 text-primary mb-3" />
-          <p className="text-[9px] font-black text-foreground uppercase tracking-[0.3em]">لا يوجد نشاط جديد حالياً</p>
         </CardContent>
       </Card>
     </div>
