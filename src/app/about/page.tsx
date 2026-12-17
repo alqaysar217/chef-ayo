@@ -19,9 +19,22 @@ export default function AboutPage() {
   const instagramUser = 'chef_ayo_boutique';
 
   return (
-    <div className="flex flex-col w-full bg-background pb-12 overflow-x-hidden">
+    <div className="relative flex flex-col w-full bg-background pb-12 overflow-x-hidden min-h-screen">
+      {/* Geometric Background Pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03] z-0 overflow-hidden">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="geometric-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+              <path d="M0 0 L50 100 L100 0 Z" fill="currentColor" className="text-primary" />
+              <path d="M50 0 L100 100 L0 100 Z" fill="currentColor" className="text-accent" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#geometric-pattern)" />
+        </svg>
+      </div>
+
       {/* Hero Section */}
-      <section className="relative h-60 w-full overflow-hidden">
+      <section className="relative h-60 w-full overflow-hidden z-10">
         <Image 
           src="/paner-7.png" 
           alt="Chef Ayo Boutique"
@@ -52,7 +65,7 @@ export default function AboutPage() {
 
       <div className="px-5 -mt-8 relative z-10 space-y-6">
         {/* Intro Card */}
-        <div className="bg-white rounded-xl shadow-xl shadow-primary/5 border border-border/40 p-6 space-y-4">
+        <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl shadow-primary/5 border border-border/40 p-6 space-y-4">
           <div className="flex items-center gap-3 border-b border-border/20 pb-4">
             <div className="h-2 w-10 bg-primary rounded-full" />
             <h2 className="text-sm font-black text-foreground uppercase tracking-tight">قصتنا وشغفنا</h2>
@@ -64,8 +77,8 @@ export default function AboutPage() {
 
         {/* Quick Info Grid */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-secondary/20 rounded-xl p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
-            <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-primary shadow-sm">
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shadow-sm">
               <MapPin className="w-5 h-5" />
             </div>
             <div>
@@ -73,8 +86,8 @@ export default function AboutPage() {
               <p className="text-xs font-black text-foreground">العراق - ديالى</p>
             </div>
           </div>
-          <div className="bg-secondary/20 rounded-xl p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
-            <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-primary shadow-sm">
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-border/20 flex flex-col items-center text-center space-y-2">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shadow-sm">
               <Truck className="w-5 h-5" />
             </div>
             <div>
@@ -96,7 +109,7 @@ export default function AboutPage() {
               { id: '02', text: 'أكملي بيانات الاسم والعنوان بدقة في السلة.', icon: CheckCircle2 },
               { id: '03', text: 'أرسلي طلبك ليتم توجيهك للواتساب وتأكيد الحجز.', icon: MessageCircle }
             ].map((step, idx) => (
-              <div key={idx} className="bg-white rounded-lg border border-border/30 p-4 flex items-start gap-4 hover:border-primary/30 transition-colors shadow-sm">
+              <div key={idx} className="bg-white/90 backdrop-blur-sm rounded-lg border border-border/30 p-4 flex items-start gap-4 hover:border-primary/30 transition-colors shadow-sm">
                 <span className="text-lg font-black text-primary/10 italic leading-none">{step.id}</span>
                 <p className="text-[12px] font-bold text-foreground/80 leading-snug pt-1">{step.text}</p>
               </div>
