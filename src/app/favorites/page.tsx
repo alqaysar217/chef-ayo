@@ -90,105 +90,135 @@ export default function FavoritesPage() {
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
+  // Reusable background component for consistent design
+  const GeometricBackground = () => (
+    <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="thin-line-pattern-fav" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+            {/* Thin Triangles */}
+            <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
+            <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
+            
+            {/* Thin Circles */}
+            <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
+            <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
+            
+            {/* Intersecting Thin Lines */}
+            <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#thin-line-pattern-fav)" />
+      </svg>
+    </div>
+  );
+
   if (favorites.length === 0) {
     return (
-      <div className="px-6 py-20 text-center flex flex-col items-center justify-center min-h-[70vh] space-y-8">
-        <div className="relative">
-          <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center text-primary/30">
-            <Heart className="w-12 h-12" />
+      <div className="relative flex flex-col items-center justify-center min-h-screen bg-background overflow-hidden">
+        <GeometricBackground />
+        <div className="relative z-10 px-6 py-20 text-center space-y-8 animate-in fade-in duration-700">
+          <div className="relative">
+            <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center text-primary/30">
+              <Heart className="w-12 h-12" />
+            </div>
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-white rounded-full shadow-sm flex items-center justify-center border border-border/40">
+              <div className="w-5 h-5 bg-secondary/30 rounded-full animate-pulse" />
+            </div>
           </div>
-          <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-white rounded-full shadow-sm flex items-center justify-center border border-border/40">
-            <div className="w-5 h-5 bg-secondary/30 rounded-full animate-pulse" />
+          <div className="space-y-2">
+            <h1 className="text-xl font-black text-foreground">{t('navFavorites')}</h1>
+            <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest px-8 leading-relaxed opacity-60">
+              {t('favoritesEmpty')}
+            </p>
           </div>
+          <Link href="/menu">
+            <Button size="lg" className="rounded-md bg-primary h-12 font-black px-10 shadow-lg active:scale-95 transition-all">
+              {language === 'ar' ? 'اكتشاف المنيو' : 'Explore Menu'}
+            </Button>
+          </Link>
         </div>
-        <div className="space-y-2">
-          <h1 className="text-xl font-black text-foreground">{t('navFavorites')}</h1>
-          <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest px-8 leading-relaxed opacity-60">
-            {t('favoritesEmpty')}
-          </p>
-        </div>
-        <Link href="/menu">
-          <Button size="lg" className="rounded-md bg-primary h-12 font-black px-10 shadow-lg active:scale-95 transition-all">
-            {language === 'ar' ? 'اكتشاف المنيو' : 'Explore Menu'}
-          </Button>
-        </Link>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4">
-      {/* Header */}
-      <div className="py-4 flex items-center justify-between border-b border-border/30">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => router.back()} 
-            className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-          >
-            {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-          </button>
-          <h1 className="text-xl font-black flex items-center gap-2">
-            {t('navFavorites')}
-            <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
-              {favorites.length}
-            </span>
-          </h1>
-        </div>
-      </div>
-
-      {/* Search & Filter Row */}
-      <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md py-4 flex items-center gap-2">
-        <div className="relative flex-grow">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder={language === 'ar' ? 'ابحثي في مفضلتك...' : 'Search favorites...'}
-            className="w-full h-11 pl-10 pr-4 rounded-md bg-white border border-border focus:ring-2 focus:ring-primary/20 transition-all text-xs font-bold"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+    <div className="relative w-full min-h-screen bg-background overflow-hidden pb-12">
+      <GeometricBackground />
+      
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4">
+        {/* Header */}
+        <div className="py-4 flex items-center justify-between border-b border-border/30">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => router.back()} 
+              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
+            >
+              {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+            </button>
+            <h1 className="text-xl font-black flex items-center gap-2">
+              {t('navFavorites')}
+              <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
+                {favorites.length}
+              </span>
+            </h1>
+          </div>
         </div>
 
-        <Select onValueChange={(val) => setSelectedCategory(val)} defaultValue="all">
-          <SelectTrigger className="w-32 h-11 rounded-md border-border bg-white text-[10px] font-black uppercase tracking-tighter">
-            <div className="flex items-center gap-2">
-              <Filter className="w-3 h-3 text-primary" />
-              <SelectValue placeholder={t('all')} />
+        {/* Search & Filter Row */}
+        <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md py-4 flex items-center gap-2">
+          <div className="relative flex-grow">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder={language === 'ar' ? 'ابحثي في مفضلتك...' : 'Search favorites...'}
+              className="w-full h-11 pl-10 pr-4 rounded-md bg-white border border-border focus:ring-2 focus:ring-primary/20 transition-all text-xs font-bold"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <Select onValueChange={(val) => setSelectedCategory(val)} defaultValue="all">
+            <SelectTrigger className="w-32 h-11 rounded-md border-border bg-white text-[10px] font-black uppercase tracking-tighter">
+              <div className="flex items-center gap-2">
+                <Filter className="w-3 h-3 text-primary" />
+                <SelectValue placeholder={t('all')} />
+              </div>
+            </SelectTrigger>
+            <SelectContent className="rounded-md">
+              {categories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">
+                  {cat.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Grid */}
+        <div className="mt-2 pb-20">
+          {filteredFavorites.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+              {filteredFavorites.map((product) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  onClick={() => openProduct(product)}
+                  isFav={isFavorite(product.id)}
+                  onFavToggle={(e) => {
+                    e.stopPropagation();
+                    handleToggleFavorite(product);
+                  }}
+                />
+              ))}
             </div>
-          </SelectTrigger>
-          <SelectContent className="rounded-md">
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">
-                {cat.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Grid */}
-      <div className="mt-2 pb-20">
-        {filteredFavorites.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
-            {filteredFavorites.map((product) => (
-              <ProductCard 
-                key={product.id} 
-                product={product} 
-                onClick={() => openProduct(product)}
-                isFav={isFavorite(product.id)}
-                onFavToggle={(e) => {
-                  e.stopPropagation();
-                  handleToggleFavorite(product);
-                }}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="py-20 text-center opacity-30">
-            <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto text-2xl mb-4">🔍</div>
-            <h3 className="text-xs font-black">{language === 'ar' ? 'لا توجد نتائج' : 'No results'}</h3>
-          </div>
-        )}
+          ) : (
+            <div className="py-20 text-center opacity-30">
+              <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto text-2xl mb-4">🔍</div>
+              <h3 className="text-xs font-black">{language === 'ar' ? 'لا توجد نتائج' : 'No results'}</h3>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Product Detail Dialog */}
