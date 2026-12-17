@@ -151,27 +151,25 @@ export default function Navbar() {
                     <p className="text-[11px] font-black text-primary uppercase tracking-widest px-1 text-center">
                       التواصل مع الشيف
                     </p>
-                    <div className="flex gap-2">
-                      <Button 
-                        variant="outline" 
-                        className="flex-1 h-12 rounded-md border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
-                        asChild
+                    <div className="flex gap-2.5">
+                      <a 
+                        href={`https://wa.me/${whatsappNumber}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex-1 h-14 rounded-md border-2 border-primary/20 bg-white flex items-center justify-center gap-2 text-primary font-black text-xs shadow-sm active:scale-95 transition-all hover:bg-primary/5"
                       >
-                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-xs">
-                          <MessageCircle className="w-4 h-4" />
-                          <span>واتساب</span>
-                        </a>
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        className="flex-1 h-12 rounded-md border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
-                        asChild
+                        <MessageCircle className="w-4.5 h-4.5" />
+                        <span>واتساب</span>
+                      </a>
+                      <a 
+                        href={`https://www.instagram.com/${instagramUser}/`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex-1 h-14 rounded-md border-2 border-accent/20 bg-white flex items-center justify-center gap-2 text-accent font-black text-xs shadow-sm active:scale-95 transition-all hover:bg-accent/5"
                       >
-                        <a href={`https://www.instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-xs">
-                          <Instagram className="w-4 h-4" />
-                          <span>إنستقرام</span>
-                        </a>
-                      </Button>
+                        <Instagram className="w-4.5 h-4.5" />
+                        <span>إنستقرام</span>
+                      </a>
                     </div>
                   </div>
                   <div className="text-center pt-2 border-t border-border/10">
