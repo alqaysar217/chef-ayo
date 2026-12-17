@@ -57,28 +57,28 @@ function MenuContent() {
   const products = [
     {
       id: 'p1',
-      name_ar: 'دونات ملونة',
-      name_en: 'Colorful Decorated Donuts',
-      description_ar: 'دونات بتغطيات وردية وبيضاء وبنفسجية، مزينة بحبيبات ملونة ومغلفة بشكل أنيق.',
-      description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
-      price: 5000,
+      name_ar: 'كيك الشوكولاته',
+      name_en: 'Chocolate Cake',
+      description_ar: 'كيكة الشوكولاتة الغنية والمحضرة منزلياً بكل حب، مغطاة بطبقة كريمية فاخرة.',
+      description_en: 'Rich homemade chocolate cake made with love, covered in a premium creamy layer.',
+      price: 15000,
       priceOnRequest: false,
       images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
       rating: 4.8,
       reviews: [
         { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
-        { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
+        { name: 'زينب علي', comment: 'أفضل كيكة جربتها، خفيفة جداً ولذيذة.' }
       ],
-      categoryId: 'desserts',
-      category_name: t('desserts')
+      categoryId: 'cakes',
+      category_name: t('cakes')
     },
     {
       id: 'p2',
-      name_ar: 'ميكس ورق عنب ومحشي بصل',
-      name_en: 'Stuffed Grape Leaves & Onion Mix',
-      description_ar: 'تشكيلة من ورق العنب المحشي والبصل المحشي، مقدمة بطريقة شهية وأنيقة.',
-      description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
-      price: 15000,
+      name_ar: 'ورق عنب',
+      name_en: 'Stuffed Grape Leaves',
+      description_ar: 'ورق عنب حامض حلو بخلطة مميزة وتقديم منزلي راقي، يذوب في الفم.',
+      description_en: 'Sweet and sour stuffed grape leaves with a special mix and elegant home presentation.',
+      price: 10000,
       priceOnRequest: false,
       images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
       rating: 4.9,
@@ -90,83 +90,83 @@ function MenuContent() {
     },
     {
       id: 'p3',
-      name_ar: 'سلطة خضراء بالرمان والليمون',
-      name_en: 'Fresh Pomegranate & Herb Salad',
-      description_ar: 'سلطة خضراء طازجة بالأعشاب والخضروات مع حبات الرمان والليمون.',
-      description_en: 'A refreshing blend of fresh herbs and vegetables.',
-      price: 7500,
+      name_ar: 'فتة ورق عنب',
+      name_en: 'Grape Leaves Fatteh',
+      description_ar: 'فتة ورق العنب اللذيذة مع الصوص الخاص والرمان والخبز المقرمش واللبن.',
+      description_en: 'Delicious grape leaves fatteh with special sauce, pomegranate, and crispy bread.',
+      price: 8500,
       priceOnRequest: false,
       images: ['/dept-3.png', '/dept-4.png'],
       rating: 4.7,
       reviews: [
         { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
       ],
-      categoryId: 'salads',
-      category_name: t('salads')
+      categoryId: 'appetizers',
+      category_name: t('appetizers')
     },
     {
       id: 'p4',
-      name_ar: 'لفائف محشية مخبوزة',
-      name_en: 'Baked Stuffed Rolls',
-      description_ar: 'لفائف ذهبية محشية ومخبوزة، تقدم في صينية مناسبة للمشاركة.',
-      description_en: 'Golden baked stuffed rolls, beautifully arranged.',
-      price: 12000,
+      name_ar: 'مندي',
+      name_en: 'Mandi',
+      description_ar: 'طبق المندي التقليدي المطهو بعناية مع الأرز المتبل واللحم أو الدجاج المحمر.',
+      description_en: 'Traditional Mandi dish carefully cooked with seasoned rice and roasted chicken.',
+      price: 13000,
       priceOnRequest: false,
       images: ['/dept-4.png', '/dept-6.png'],
       rating: 4.6,
       reviews: [
         { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
       ],
-      categoryId: 'appetizers',
-      category_name: t('appetizers')
+      categoryId: 'main',
+      category_name: t('mainDishes')
     },
     {
       id: 'p5',
-      name_ar: 'كيك دائري بالسمسم والحبة السوداء',
-      name_en: 'Sesame & Black Seed Ring Cake',
-      description_ar: 'كيك دائري منزلي مزين بالسمسم والحبة السوداء.',
-      description_en: 'A homemade ring-shaped savory-style cake.',
-      price: 8500,
+      name_ar: 'سلطة',
+      name_en: 'Fresh Salad',
+      description_ar: 'تشكيلة من الخضروات الطازجة المختارة بعناية مع تتبيلة شيف آية الخاصة.',
+      description_en: 'A variety of carefully selected fresh vegetables with Chef Ayo\'s special dressing.',
+      price: 5000,
       priceOnRequest: false,
-      images: ['/dept-6.png', '/dept-7.png'],
+      images: ['/dept-5.png', '/dept-7.png'],
       rating: 4.8,
       reviews: [
-        { name: 'علي حسن', comment: 'كيكة خفيفة ومناسبة للشاي.' }
+        { name: 'علي حسن', comment: 'سلطة خفيفة ومنعشة جداً.' }
+      ],
+      categoryId: 'salads',
+      category_name: t('salads')
+    },
+    {
+      id: 'p6',
+      name_ar: 'خلية نحل',
+      name_en: 'Honeycomb Bread',
+      description_ar: 'خلية نحل هشة جداً ومحشوة بالجبن الفاخر مع لمسة من العسل والحبة السوداء.',
+      description_en: 'Very soft honeycomb bread stuffed with premium cheese with a touch of honey.',
+      price: 7000,
+      priceOnRequest: false,
+      images: ['/dept-6.png', '/dept-1.png'],
+      rating: 4.9,
+      reviews: [
+        { name: 'ليلى هادي', comment: 'التقديم جداً راقي والطعم أروع.' }
       ],
       categoryId: 'bakery',
       category_name: t('bakery')
     },
     {
-      id: 'p6',
-      name_ar: 'ورق عنب',
-      name_en: 'Stuffed Grape Leaves',
-      description_ar: 'ورق عنب محشي يقدم في صينية بتقديم منزلي مميز.',
-      description_en: 'Homemade stuffed grape leaves, beautifully arranged.',
-      price: 10000,
-      priceOnRequest: false,
-      images: ['/dept-2.png', '/dept-1.png'],
-      rating: 4.9,
-      reviews: [
-        { name: 'ليلى هادي', comment: 'التقديم جداً راقي والطعم أروع.' }
-      ],
-      categoryId: 'main',
-      category_name: t('mainDishes')
-    },
-    {
       id: 'p7',
-      name_ar: 'أرز أحمر مع الدجاج',
-      name_en: 'Spiced Red Rice with Chicken',
-      description_ar: 'طبق من الأرز الأحمر المتبل مع الدجاج المحمر وتقديم مميز.',
-      description_en: 'Flavorful spiced red rice served with roasted chicken.',
-      price: 13000,
+      name_ar: 'طرشي',
+      name_en: 'Pickles',
+      description_ar: 'طرشي منزلي بخلطة بهارات عراقية أصيلة، يضيف نكهة مميزة لأي مائدة.',
+      description_en: 'Homemade pickles with authentic Iraqi spice mix, perfect for any table.',
+      price: 3500,
       priceOnRequest: false,
       images: ['/dept-7.png', '/dept-5.png'],
       rating: 4.7,
       reviews: [
-        { name: 'حسين جواد', comment: 'أطيب رز أحمر ذقته، الدجاج تتبيلته خرافية.' }
+        { name: 'حسين جواد', comment: 'أطيب طرشي ذقته، حموضته ممتازة.' }
       ],
-      categoryId: 'main',
-      category_name: t('mainDishes')
+      categoryId: 'appetizers',
+      category_name: t('appetizers')
     }
   ];
 

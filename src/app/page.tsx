@@ -66,38 +66,38 @@ export default function HomePage() {
   }, [api, onSelect]);
 
   const categories = [
-    { id: 'desserts', name: t('desserts'), image: '/dept-2.png' },
-    { id: 'main', name: t('mainDishes'), image: '/dept-7.png' },
-    { id: 'appetizers', name: t('appetizers'), image: '/dept-4.png' },
-    { id: 'salads', name: t('salads'), image: '/dept-3.png' },
+    { id: 'cakes', name: t('cakes'), image: '/dept-1.png' },
+    { id: 'main', name: t('mainDishes'), image: '/dept-2.png' },
+    { id: 'appetizers', name: t('appetizers'), image: '/dept-3.png' },
+    { id: 'salads', name: t('salads'), image: '/dept-5.png' },
     { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
   ];
 
   const featuredProducts = [
     {
       id: 'p1',
-      name_ar: 'دونات ملونة',
-      name_en: 'Colorful Decorated Donuts',
-      description_ar: 'دونات بتغطيات وردية وبيضاء وبنفسجية، مزينة بحبيبات ملونة ومغلفة بشكل أنيق.',
-      description_en: 'Beautifully decorated donuts with pastel pink, white, and purple coatings.',
-      price: 5000,
+      name_ar: 'كيك الشوكولاته',
+      name_en: 'Chocolate Cake',
+      description_ar: 'كيكة الشوكولاتة الغنية والمحضرة منزلياً بكل حب، مغطاة بطبقة كريمية فاخرة.',
+      description_en: 'Rich homemade chocolate cake made with love, covered in a premium creamy layer.',
+      price: 15000,
       priceOnRequest: false,
       images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
       rating: 4.8,
       reviews: [
         { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
-        { name: 'زينب علي', comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً.' }
+        { name: 'زينب علي', comment: 'أفضل كيكة جربتها، خفيفة جداً ولذيذة.' }
       ],
-      categoryId: 'desserts',
-      category_name: t('desserts')
+      categoryId: 'cakes',
+      category_name: t('cakes')
     },
     {
       id: 'p2',
-      name_ar: 'ميكس ورق عنب ومحشي بصل',
-      name_en: 'Stuffed Grape Leaves & Onion Mix',
-      description_ar: 'تشكيلة من ورق العنب المحشي والبصل المحشي، مقدمة بطريقة شهية وأنيقة.',
-      description_en: 'A delicious combination of stuffed grape leaves and stuffed onions.',
-      price: 15000,
+      name_ar: 'ورق عنب',
+      name_en: 'Stuffed Grape Leaves',
+      description_ar: 'ورق عنب حامض حلو بخلطة مميزة وتقديم منزلي راقي، يذوب في الفم.',
+      description_en: 'Sweet and sour stuffed grape leaves with a special mix and elegant home presentation.',
+      price: 10000,
       priceOnRequest: false,
       images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
       rating: 4.9,
@@ -109,35 +109,35 @@ export default function HomePage() {
     },
     {
       id: 'p3',
-      name_ar: 'سلطة خضراء بالرمان والليمون',
-      name_en: 'Fresh Pomegranate & Herb Salad',
-      description_ar: 'سلطة خضراء طازجة بالأعشاب والخضروات مع حبات الرمان والليمون.',
-      description_en: 'A refreshing blend of fresh herbs and vegetables.',
-      price: 7500,
+      name_ar: 'فتة ورق عنب',
+      name_en: 'Grape Leaves Fatteh',
+      description_ar: 'فتة ورق العنب اللذيذة مع الصوص الخاص والرمان والخبز المقرمش واللبن.',
+      description_en: 'Delicious grape leaves fatteh with special sauce, pomegranate, and crispy bread.',
+      price: 8500,
       priceOnRequest: false,
       images: ['/dept-3.png', '/dept-4.png'],
       rating: 4.7,
       reviews: [
         { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
       ],
-      categoryId: 'salads',
-      category_name: t('salads')
+      categoryId: 'appetizers',
+      category_name: t('appetizers')
     },
     {
       id: 'p4',
-      name_ar: 'لفائف محشية مخبوزة',
-      name_en: 'Baked Stuffed Rolls',
-      description_ar: 'لفائف ذهبية محشية ومخبوزة، تقدم في صينية مناسبة للمشاركة.',
-      description_en: 'Golden baked stuffed rolls, beautifully arranged.',
-      price: 12000,
+      name_ar: 'مندي',
+      name_en: 'Mandi',
+      description_ar: 'طبق المندي التقليدي المطهو بعناية مع الأرز المتبل واللحم أو الدجاج المحمر.',
+      description_en: 'Traditional Mandi dish carefully cooked with seasoned rice and roasted chicken.',
+      price: 13000,
       priceOnRequest: false,
       images: ['/dept-4.png', '/dept-6.png'],
       rating: 4.6,
       reviews: [
         { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
       ],
-      categoryId: 'appetizers',
-      category_name: t('appetizers')
+      categoryId: 'main',
+      category_name: t('mainDishes')
     }
   ];
 
