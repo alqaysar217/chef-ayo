@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   ShoppingBag, Search, Menu, Grid, Bot, Heart, 
-  Info, Star, X, Instagram, MessageCircle
+  Info, Star, X, Instagram, MessageCircle, Sparkles
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -148,15 +148,18 @@ export default function Navbar() {
                 {/* Sidebar Footer with Social Links and Dev Credit */}
                 <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-4">
                   <div className="space-y-3">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">تواصلوا معنا</p>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest px-1 flex items-center gap-2">
+                      <Sparkles className="w-3 h-3" />
+                      التواصل مع الشيف
+                    </p>
                     <div className="flex gap-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="flex-1 h-11 rounded-xl border-primary/20 text-primary font-black gap-2 text-[11px] bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all"
+                        className="flex-1 h-11 rounded-xl border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
-                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
                           <MessageCircle className="w-4 h-4" />
                           <span>واتساب</span>
                         </a>
@@ -164,10 +167,10 @@ export default function Navbar() {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="flex-1 h-11 rounded-xl border-accent/20 text-accent font-black gap-2 text-[11px] bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all"
+                        className="flex-1 h-11 rounded-xl border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
-                        <a href={`https://instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`https://www.instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
                           <Instagram className="w-4 h-4" />
                           <span>إنستقرام</span>
                         </a>
