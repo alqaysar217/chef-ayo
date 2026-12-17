@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -43,12 +42,14 @@ export default function Navbar() {
     { href: '/reviews', label: 'آراء العملاء', icon: Star },
   ];
 
+  if (!mounted) return null;
+
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white">
+        {/* Logo Section - Fixed nested link error */}
+        <div className="flex items-center gap-2.5">
+          <Link href="/" className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
             <Image
               src="/logo.png?v=2"
               alt={safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
@@ -57,16 +58,16 @@ export default function Navbar() {
               priority
               unoptimized
             />
-          </div>
+          </Link>
           <div className="flex flex-col -space-y-1">
-            <span className="text-sm font-black text-foreground tracking-tighter uppercase">
+            <Link href="/" className="text-sm font-black text-foreground tracking-tighter uppercase hover:text-primary transition-colors">
               {safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
-            </span>
+            </Link>
             <Link href="/admin/login" className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase hover:text-primary transition-colors">
               Boutique
             </Link>
           </div>
-        </Link>
+        </div>
 
         {/* Actions - Ordered: Search, Cart, Menu */}
         <div className="flex items-center gap-1">
