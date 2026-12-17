@@ -31,7 +31,7 @@ export default function Navbar() {
   }, []);
 
   // Use defaults for SSR to match the initial client render
-  const safeLanguage = mounted ? language : 'ar';
+  const safeLanguage = language || 'ar';
   const safeCartCount = mounted ? cartCount : 0;
 
   const navLinks = [
@@ -140,9 +140,7 @@ export default function Navbar() {
                   })}
                 </div>
 
-                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
-                  {/* Credit Removed From Here as requested */}
-                </div>
+                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5" />
               </div>
             </SheetContent>
           </Sheet>
