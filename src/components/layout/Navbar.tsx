@@ -59,7 +59,7 @@ export default function Navbar() {
     { href: '/ai-assistant', label: t('navAI'), icon: Bot },
     { href: '/favorites', label: t('navFavorites'), icon: Heart },
     { href: '/about', label: t('navAbout'), icon: Info },
-    { href: '#', label: 'آراء العملاء', icon: Star },
+    { href: '/reviews', label: 'آراء العملاء', icon: Star },
   ];
 
   const socialLinks = [
