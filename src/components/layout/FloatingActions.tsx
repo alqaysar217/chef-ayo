@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { MessageCircle, Bot } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -33,10 +33,14 @@ export function FloatingActions() {
         {/* زر المساعد الذكي */}
         <Button
           onClick={handleAI}
-          className="w-12 h-12 rounded-full bg-white text-primary shadow-2xl border border-primary/20 hover:bg-primary/5 active:scale-90 transition-all flex items-center justify-center p-0 group relative"
+          className="w-12 h-12 rounded-full bg-white text-primary shadow-2xl border border-primary/20 hover:bg-primary/5 active:scale-90 transition-all flex items-center justify-center p-0 group relative overflow-hidden"
           aria-label="AI Assistant"
         >
-          <Bot className="w-6 h-6 group-hover:rotate-12 transition-transform duration-300 text-primary" />
+          <img 
+            src="/ai-chat.gif" 
+            alt="AI Assistant" 
+            className="w-full h-full object-cover"
+          />
         </Button>
 
         {/* زر الواتساب */}
