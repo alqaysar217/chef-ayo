@@ -1,28 +1,24 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /**
  * مكون الأزرار العائمة للتواصل السريع والذكاء الاصطناعي
+ * تم تحسينه ليظهر فوراً دون تأخير عند التحديث
  */
 export function FloatingActions() {
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const whatsappNumber = '9647767060752';
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // إخفاء الأزرار في صفحة المساعد الذكي وصفحات الإدارة
   const isChatPage = pathname === '/ai-assistant';
   const isAdminPage = pathname?.startsWith('/admin');
   
-  if (!mounted || isChatPage || isAdminPage) return null;
+  if (isChatPage || isAdminPage) return null;
 
   const handleWhatsApp = () => {
     window.open(`https://wa.me/${whatsappNumber}`, '_blank');
@@ -33,9 +29,9 @@ export function FloatingActions() {
   };
 
   return (
-    <div className="fixed bottom-[85px] z-[55] w-full max-w-[450px] left-1/2 -translate-x-1/2 pointer-events-none">
-      {/* حاوية الأزرار - تظل في جهة اليمين */}
-      <div className="flex flex-col gap-2.5 items-end px-5 pointer-events-auto animate-in slide-in-from-right-10 duration-700">
+    <div className="fixed bottom-[82px] z-[55] w-full max-w-[450px] left-1/2 -translate-x-1/2 pointer-events-none">
+      {/* حاوية الأزرار - تظهر فوراً مع الأنيميشن البسيط */}
+      <div className="flex flex-col gap-2.5 items-end px-5 pointer-events-auto animate-in fade-in slide-in-from-right-5 duration-500">
         {/* زر المساعد الذكي */}
         <Button
           onClick={handleAI}

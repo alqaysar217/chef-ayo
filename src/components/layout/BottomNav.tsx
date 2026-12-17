@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -8,6 +7,9 @@ import { Home, Grid, Bot, Heart, Info } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
+/**
+ * شريط التنقل السفلي - تم تحسينه ليظهر فوراً بناءً على الرابط الحالي
+ */
 export default function BottomNav() {
   const { t, favorites, isBottomNavVisible, setBottomNavVisible } = useApp();
   const pathname = usePathname();
@@ -15,16 +17,18 @@ export default function BottomNav() {
 
   useEffect(() => {
     setMounted(true);
-    // Control visibility based on route
+    // تحديث حالة الظهور في السياق العام فقط عند الحاجة
     if (pathname === '/ai-assistant' || pathname?.startsWith('/admin')) {
-      setBottomNavVisible(false);
+      if (isBottomNavVisible) setBottomNavVisible(false);
     } else {
-      setBottomNavVisible(true);
+      if (!isBottomNavVisible) setBottomNavVisible(true);
     }
-  }, [pathname, setBottomNavVisible]);
+  }, [pathname, isBottomNavVisible, setBottomNavVisible]);
 
-  // Don't render if explicitly hidden by state
-  if (!isBottomNavVisible) return null;
+  // تحديد ما إذا كان يجب إخفاء البار بناءً على الرابط الحالي مباشرة (أسرع من الحالة)
+  const isHiddenRoute = pathname === '/ai-assistant' || pathname?.startsWith('/admin');
+
+  if (isHiddenRoute || !isBottomNavVisible) return null;
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
@@ -55,6 +59,7 @@ export default function BottomNav() {
                   "w-[20px] h-[20px]", 
                   isActive && "stroke-[2.5px]"
                 )} />
+                {/* شارة العدد تظهر فقط بعد تحميل المتصفح لتجنب تعارض البيانات */}
                 {mounted && item.badge !== undefined && item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-background">
                     {item.badge}
