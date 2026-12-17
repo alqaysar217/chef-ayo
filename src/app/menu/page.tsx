@@ -242,7 +242,7 @@ function MenuContent() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4">
         <div className="py-4 text-center border-b border-border/30">
           <h1 className="text-lg md:text-xl font-black text-foreground tracking-tight">
-            {language === 'ar' ? 'أطباقنا.. حكاية حب في كل لقمة 😋🤍' : 'Our dishes.. a love story in every bite'}
+            {language === 'ar' ? 'أطباقنا.. حكاية حب في كل لقمة' : 'Our dishes.. a love story in every bite'}
           </h1>
         </div>
 
@@ -440,7 +440,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-5 h-5 text-muted-foreground opacity-20" />
+            <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
           </div>
         )}
         
@@ -455,12 +455,10 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
         </button>
       </div>
       
-      <div className="px-2.5 pt-0 pb-2.5 flex flex-col flex-grow">
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
         <div className="flex items-center gap-1 mb-0.5">
           <Tag className="w-2 h-2 text-primary/70" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">
-            {product.category_name}
-          </span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
@@ -474,7 +472,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
           </div>
           <Button 
             onClick={handleAddToCart}
-            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[8px] font-black px-1.5 flex gap-1 shrink-0"
+            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
           >
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>

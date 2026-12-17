@@ -302,7 +302,7 @@ export default function FavoritesPage() {
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
                       <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all">
-                        <minus className="w-3 h-3" />
+                        <Minus className="w-3 h-3" />
                       </button>
                       <span className="text-xs font-black min-w-[28px] text-center">{modalQty}</span>
                       <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
