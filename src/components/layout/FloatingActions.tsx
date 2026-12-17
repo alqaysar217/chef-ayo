@@ -35,6 +35,7 @@ export function FloatingActions() {
 
   return (
     <div className="fixed bottom-[100px] z-[55] w-full max-w-[450px] left-1/2 -translate-x-1/2 pointer-events-none">
+      {/* حاوية الأزرار - تظل في جهة اليمين */}
       <div className="flex flex-col gap-3 items-end px-5 pointer-events-auto animate-in slide-in-from-right-10 duration-700">
         {/* زر المساعد الذكي */}
         <Button
@@ -57,18 +58,18 @@ export function FloatingActions() {
         >
           <MessageCircle className="w-6 h-6" />
         </Button>
+      </div>
 
-        {/* توقيع المطور */}
-        <div className="opacity-30 pr-1 select-none">
-          <a 
-            href="https://www.instagram.com/mahmoud_codes/" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-[7px] font-black text-muted-foreground uppercase tracking-[0.2em] hover:text-primary transition-colors block text-right"
-          >
-            تطوير م. محمود حساني
-          </a>
-        </div>
+      {/* توقيع المطور - في المنتصف */}
+      <div className="w-full text-center mt-4 opacity-30 select-none pointer-events-auto">
+        <a 
+          href="https://www.instagram.com/mahmoud_codes/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.3em] hover:text-primary transition-colors"
+        >
+          تطوير م. محمود حساني
+        </a>
       </div>
     </div>
   );
