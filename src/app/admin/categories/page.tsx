@@ -3,17 +3,14 @@
 
 import React, { useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { 
   Plus, 
   Trash2, 
   Edit, 
-  Save, 
-  X, 
   Grid, 
   CheckCircle2, 
   XCircle,
-  MoreVertical,
   Search
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -25,6 +22,7 @@ import {
   deleteDocumentNonBlocking 
 } from '@/firebase/non-blocking-updates';
 import { useToast } from "@/hooks/use-toast";
+import { cn } from '@/lib/utils';
 
 export default function AdminCategories() {
   const firestore = useFirestore();
@@ -42,10 +40,7 @@ export default function AdminCategories() {
     order: 0
   });
 
-  const categoriesQuery = useMemoFirebase(() => {
-    return collection(firestore, 'categories');
-  }, [firestore]);
-
+  const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
   const { data: categories, isLoading } = useCollection(categoriesQuery);
 
   const filteredCategories = categories?.filter(c => 
@@ -76,6 +71,7 @@ export default function AdminCategories() {
     setEditingId(cat.id);
     setFormData({ ...cat });
     setIsAdding(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = (id: string) => {
@@ -88,17 +84,16 @@ export default function AdminCategories() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">إدارة الأقسام</h1>
-          <p className="text-slate-500 text-[11px] font-bold">إضافة وتصنيف الوجبات والحلويات.</p>
+          <h1 className="text-lg font-black text-slate-800 uppercase">الأقسام</h1>
+          <p className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">إدارة تصنيفات المنيو</p>
         </div>
         <Button 
           onClick={() => { setIsAdding(true); setEditingId(null); }}
-          className="bg-primary hover:bg-accent text-white gap-2 h-10 px-6 rounded-lg text-xs font-black shadow-lg shadow-primary/10"
+          className="bg-primary hover:bg-primary/90 text-white w-10 h-10 rounded-lg p-0"
         >
-          <Plus className="w-4 h-4" />
-          إضافة قسم جديد
+          <Plus className="w-5 h-5" />
         </Button>
       </div>
 
@@ -106,83 +101,58 @@ export default function AdminCategories() {
         <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input 
           placeholder="ابحث عن قسم..." 
-          className="pr-10 h-11 bg-white border-slate-200 text-xs font-bold focus:ring-primary/10"
+          className="pr-10 h-11 bg-white border-slate-200 text-xs font-bold"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
       </div>
 
       {isAdding && (
-        <Card className="border-primary/20 bg-primary/5 shadow-inner">
-          <CardContent className="p-6 space-y-4">
-            <h3 className="text-sm font-black text-primary mb-4 flex items-center gap-2">
-              <Grid className="w-4 h-4" />
-              {editingId ? 'تعديل قسم' : 'إضافة قسم جديد'}
+        <Card className="border-primary/20 bg-white shadow-lg overflow-hidden">
+          <CardContent className="p-5 space-y-4">
+            <h3 className="text-xs font-black text-primary uppercase tracking-widest border-b pb-3 mb-4">
+              {editingId ? 'تعديل بيانات القسم' : 'إضافة قسم جديد'}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase px-1">الاسم (بالعربي)</label>
-                <Input 
-                  value={formData.name_ar} 
-                  onChange={e => setFormData({...formData, name_ar: e.target.value})} 
-                  className="bg-white border-slate-200 text-xs font-bold h-10"
-                />
+                <label className="text-[10px] font-black text-slate-400 uppercase">الاسم بالعربي</label>
+                <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="h-10 text-xs font-bold" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase px-1">الاسم (English)</label>
-                <Input 
-                  value={formData.name_en} 
-                  onChange={e => setFormData({...formData, name_en: e.target.value})} 
-                  className="bg-white border-slate-200 text-xs font-bold h-10"
-                />
+                <label className="text-[10px] font-black text-slate-400 uppercase">Name (English)</label>
+                <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="h-10 text-xs font-bold" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase px-1">المعرف (Slug)</label>
-                <Input 
-                  value={formData.slug} 
-                  onChange={e => setFormData({...formData, slug: e.target.value.toLowerCase()})} 
-                  placeholder="e.g. desserts"
-                  className="bg-white border-slate-200 text-xs font-bold h-10"
-                />
+                <label className="text-[10px] font-black text-slate-400 uppercase">المعرف (Slug)</label>
+                <Input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value.toLowerCase()})} className="h-10 text-xs font-bold" />
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-4 border-t border-primary/10">
-              <Button variant="ghost" onClick={() => setIsAdding(false)} className="text-xs font-black h-10 px-6">إلغاء</Button>
-              <Button onClick={handleSave} className="bg-primary hover:bg-accent text-white text-xs font-black h-10 px-8 shadow-md">حفظ البيانات</Button>
+            <div className="flex gap-2 pt-4">
+              <Button onClick={handleSave} className="flex-grow bg-primary text-white text-xs font-black h-11">حفظ القسم</Button>
+              <Button variant="outline" onClick={() => setIsAdding(false)} className="h-11 text-xs font-black">إلغاء</Button>
             </div>
           </CardContent>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="space-y-3">
         {isLoading ? (
-          [1,2,3].map(i => <div key={i} className="h-32 bg-slate-100 animate-pulse rounded-xl" />)
+          [1,2,3].map(i => <div key={i} className="h-20 bg-white animate-pulse rounded-xl" />)
         ) : filteredCategories?.map((cat) => (
-          <Card key={cat.id} className="border-none shadow-sm hover:shadow-md transition-all group overflow-hidden">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                  <Grid className="w-6 h-6" />
+          <Card key={cat.id} className="border-none shadow-sm overflow-hidden">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-300">
+                  <Grid className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-800">{cat.name_ar}</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{cat.name_en}</p>
+                  <h3 className="text-xs font-black text-slate-800">{cat.name_ar}</h3>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{cat.name_en}</p>
                 </div>
               </div>
-              <div className="flex flex-col items-end gap-2">
-                <div className="flex items-center gap-2">
-                  <button onClick={() => handleEdit(cat)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors"><Edit className="w-4 h-4" /></button>
-                  <button onClick={() => handleDelete(cat.id)} className="p-2 text-slate-400 hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
-                </div>
-                {cat.active ? (
-                  <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <CheckCircle2 className="w-2.5 h-2.5" /> مفعّل
-                  </span>
-                ) : (
-                  <span className="text-[9px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <XCircle className="w-2.5 h-2.5" /> معطل
-                  </span>
-                )}
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => handleEdit(cat)} className="text-slate-400 hover:text-blue-600"><Edit className="w-4 h-4" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(cat.id)} className="text-slate-400 hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
               </div>
             </CardContent>
           </Card>
