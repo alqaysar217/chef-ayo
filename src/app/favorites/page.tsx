@@ -159,22 +159,17 @@ export default function FavoritesPage() {
       <GeometricBackground />
       
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4">
-        {/* Header */}
-        <div className="py-4 flex items-center justify-between border-b border-border/30">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={() => router.back()} 
-              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-            >
-              {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-            </button>
-            <h1 className="text-xl font-black flex items-center gap-2">
-              {t('navFavorites')}
-              <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md uppercase tracking-tighter">
-                {favorites.length}
-              </span>
-            </h1>
-          </div>
+        {/* Header - Attractive Centered Phrase */}
+        <div className="py-6 text-center border-b border-border/30 relative">
+          <button 
+            onClick={() => router.back()} 
+            className="absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
+          >
+            {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+          </button>
+          <h1 className="text-lg md:text-xl font-black text-foreground tracking-tight px-10">
+            {language === 'ar' ? 'أطباقكِ المفضلة.. منتقاة بكل حب 😋✨' : 'Your favorite dishes.. selected with love 😋✨'}
+          </h1>
         </div>
 
         {/* Search & Filter Row */}
@@ -362,7 +357,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-[0.98] transition-all bg-white"
     >
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
         {product.images && product.images.length > 0 ? (
