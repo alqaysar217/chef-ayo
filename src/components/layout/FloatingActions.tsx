@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,15 +9,21 @@ import { Button } from '@/components/ui/button';
  * مكون الأزرار العائمة للتواصل السريع والذكاء الاصطناعي
  */
 export function FloatingActions() {
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const whatsappNumber = '9647767060752';
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // إخفاء الأزرار في صفحة المساعد الذكي وصفحات الإدارة
   const isChatPage = pathname === '/ai-assistant';
   const isAdminPage = pathname?.startsWith('/admin');
   
-  if (isChatPage || isAdminPage) return null;
+  // ننتظر التحميل على المتصفح لمنع أخطاء الـ Hydration
+  if (!mounted || isChatPage || isAdminPage) return null;
 
   const handleWhatsApp = () => {
     window.open(`https://wa.me/${whatsappNumber}`, '_blank');
