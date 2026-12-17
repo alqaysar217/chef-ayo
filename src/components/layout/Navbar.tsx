@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingBag, Globe, Search, ChevronDown, ChevronUp } from 'lucide-react';
@@ -9,10 +9,20 @@ import { Button } from '@/components/ui/button';
 
 export default function Navbar() {
   const { t, language, setLanguage, cartCount, isBottomNavVisible, toggleBottomNav } = useApp();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleLanguage = () => {
     setLanguage(language === 'ar' ? 'en' : 'ar');
   };
+
+  // حماية العناصر التي تعتمد على الحالة من أخطاء الـ Hydration
+  const safeLanguage = mounted ? language : 'ar';
+  const safeCartCount = mounted ? cartCount : 0;
+  const safeIsBottomNavVisible = mounted ? isBottomNavVisible : true;
 
   return (
     <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full">
@@ -22,7 +32,7 @@ export default function Navbar() {
           <div className="relative w-10 h-10 overflow-hidden rounded-[10px] shadow-sm active:scale-95 transition-transform bg-white">
             <Image
               src="/logo.png?v=2"
-              alt={language === 'ar' ? 'شيف آية' : 'Chef Ayo'}
+              alt={safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
               fill
               className="object-contain p-1"
               priority
@@ -31,7 +41,7 @@ export default function Navbar() {
           </div>
           <div className="flex flex-col -space-y-1">
             <span className="text-sm font-black text-foreground tracking-tighter uppercase">
-              {language === 'ar' ? 'شيف آية' : 'Chef Ayo'}
+              {safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
             </span>
             <span className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase">Boutique</span>
           </div>
@@ -55,9 +65,9 @@ export default function Navbar() {
               className="relative w-9 h-9 rounded-full"
             >
               <ShoppingBag className="w-4 h-4" />
-              {cartCount > 0 && (
+              {safeCartCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full shadow-sm">
-                  {cartCount}
+                  {safeCartCount}
                 </span>
               )}
             </Button>
@@ -68,10 +78,10 @@ export default function Navbar() {
             variant="ghost"
             size="icon"
             onClick={toggleBottomNav}
-            title={isBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
+            title={safeIsBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
             className="w-9 h-9 rounded-full text-primary active:scale-90 transition-all"
           >
-            {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+            {safeIsBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
           </Button>
           
           <Link href="/menu?focus=true">
