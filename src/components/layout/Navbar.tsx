@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   ShoppingBag, Search, Menu, Grid, Bot, Heart, 
-  Info, Star, X
+  Info, Star, X, Instagram, MessageCircle
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -43,21 +43,26 @@ export default function Navbar() {
     { href: '/reviews', label: 'آراء العملاء', icon: Star },
   ];
 
+  const whatsappNumber = '9647767060752';
+  const instagramUser = 'chef_ayo_boutique';
+
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
-        {/* Logo Section - Separated Links to avoid nested <a> tag errors */}
+        {/* Logo Section */}
         <div className="flex items-center gap-2.5">
-          <Link href="/" className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
-            <Image
-              src="/logo.png?v=2"
-              alt={safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
-              fill
-              className="object-contain p-1"
-              priority
-              unoptimized
-            />
-          </Link>
+          <div className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
+            <Link href="/">
+              <Image
+                src="/logo.png?v=2"
+                alt={safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
+                fill
+                className="object-contain p-1"
+                priority
+                unoptimized
+              />
+            </Link>
+          </div>
           <div className="flex flex-col -space-y-1">
             <Link href="/" className="text-sm font-black text-foreground tracking-tighter uppercase hover:text-primary transition-colors">
               {safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
@@ -68,7 +73,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Actions - Ordered: Search, Cart, Menu */}
+        {/* Actions */}
         <div className="flex items-center gap-1">
           <Link href="/menu?focus=true">
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-md text-foreground/70">
@@ -140,7 +145,39 @@ export default function Navbar() {
                   })}
                 </div>
 
-                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5" />
+                {/* Sidebar Footer with Social Links and Dev Credit */}
+                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
+                  <div className="flex flex-col gap-2.5">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full h-11 rounded-xl border-primary/20 text-primary font-black gap-3 text-xs bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all"
+                      onClick={() => window.open(`https://wa.me/${whatsappNumber}`, '_blank')}
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>واتساب</span>
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full h-11 rounded-xl border-accent/20 text-accent font-black gap-3 text-xs bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all"
+                      onClick={() => window.open(`https://instagram.com/${instagramUser}`, '_blank')}
+                    >
+                      <Instagram className="w-4 h-4" />
+                      <span>إنستقرام</span>
+                    </Button>
+                  </div>
+                  <div className="text-center pt-2 border-t border-border/10">
+                    <a 
+                      href="https://www.instagram.com/mahmoud_codes/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.2em] hover:text-primary transition-colors"
+                    >
+                      تطوير م. محمود حساني
+                    </a>
+                  </div>
+                </div>
               </div>
             </SheetContent>
           </Sheet>
