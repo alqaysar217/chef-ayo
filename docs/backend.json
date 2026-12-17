@@ -65,6 +65,19 @@
         "notes": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "KnowledgeBase": {
+      "title": "KnowledgeBase",
+      "description": "Information for the AI assistant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content"]
     }
   },
   "firestore": {
@@ -83,6 +96,10 @@
     "/orders/{orderId}": {
       "schema": "Order",
       "description": "Collection of customer orders"
+    },
+    "/knowledge_base/{infoId}": {
+      "schema": "KnowledgeBase",
+      "description": "Knowledge entries for AI assistant"
     }
   },
   "auth": {
