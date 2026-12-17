@@ -2,34 +2,45 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { initializeFirestore } from 'firebase/firestore'
+import { getAuth, Auth } from 'firebase/auth';
+import { initializeFirestore, Firestore, getFirestore } from 'firebase/firestore';
 
-// دالة لتهيئة خدمات Firebase بشكل مستقر
+// Variables to cache the instances
+let firebaseApp: FirebaseApp | null = null;
+let firestore: Firestore | null = null;
+let auth: Auth | null = null;
+
+/**
+ * Initializes Firebase services in a stable, singleton manner.
+ * Ensures that Firestore is initialized with the correct settings only once.
+ */
 export function initializeFirebase() {
-  let firebaseApp: FirebaseApp;
-
-  // التحقق مما إذا كان هناك تطبيق مهيأ بالفعل لمنع التكرار
   if (!getApps().length) {
-    // استخدام الإعدادات المحلية دائماً لضمان استقرار الاتصال في بيئة التطوير
     firebaseApp = initializeApp(firebaseConfig);
   } else {
     firebaseApp = getApp();
   }
 
-  return getSdks(firebaseApp);
-}
+  // Only initialize Firestore if it hasn't been initialized yet
+  if (!firestore) {
+    try {
+      firestore = initializeFirestore(firebaseApp, {
+        experimentalForceLongPolling: true,
+      });
+    } catch (e) {
+      // If already initialized, get the existing instance
+      firestore = getFirestore(firebaseApp);
+    }
+  }
 
-export function getSdks(firebaseApp: FirebaseApp) {
-  // استخدام التوصيل الطويل (Long Polling) لضمان عمل Firestore في كافة بيئات الشبكة
-  const firestore = initializeFirestore(firebaseApp, {
-    experimentalForceLongPolling: true,
-  });
+  if (!auth) {
+    auth = getAuth(firebaseApp);
+  }
 
   return {
     firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: firestore
+    auth,
+    firestore,
   };
 }
 
