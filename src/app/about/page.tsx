@@ -148,13 +148,27 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Signature Footer */}
-        <div className="text-center py-10 opacity-30">
-          <div className="flex justify-center gap-2 mb-3">
-            <Heart className="w-3 h-3 fill-primary text-primary" />
-            <Utensils className="h-3 w-3 text-primary" />
+        {/* Signature Footer & Developer Credit */}
+        <div className="text-center py-10 space-y-4">
+          <div className="opacity-30">
+            <div className="flex justify-center gap-2 mb-3">
+              <Heart className="w-3 h-3 fill-primary text-primary" />
+              <Utensils className="h-3 w-3 text-primary" />
+            </div>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em]">{t('brandName')} Boutique</p>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em]">{t('brandName')} Boutique</p>
+          
+          {/* Developer Credit - Integrated into content */}
+          <div className="pt-2 opacity-20 hover:opacity-50 transition-opacity">
+            <a 
+              href="https://www.instagram.com/mahmoud_codes/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.3em] hover:text-primary transition-colors"
+            >
+              تطوير م. محمود حساني
+            </a>
+          </div>
         </div>
       </div>
     </div>

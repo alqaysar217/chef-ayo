@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -142,11 +141,7 @@ export default function Navbar() {
                 </div>
 
                 <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
-                  <div className="text-center pt-2 opacity-30">
-                    <a href="https://www.instagram.com/mahmoud_codes/" target="_blank" rel="noopener noreferrer" className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] hover:text-primary transition-colors block">
-                      تطوير م. محمود حساني
-                    </a>
-                  </div>
+                  {/* Credit Removed From Here as requested */}
                 </div>
               </div>
             </SheetContent>

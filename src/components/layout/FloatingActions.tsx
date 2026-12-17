@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -58,18 +57,6 @@ export function FloatingActions() {
         >
           <MessageCircle className="w-5 h-5" />
         </Button>
-      </div>
-
-      {/* توقيع المطور - في المنتصف */}
-      <div className="w-full text-center mt-3 opacity-30 select-none pointer-events-auto">
-        <a 
-          href="https://www.instagram.com/mahmoud_codes/" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.3em] hover:text-primary transition-colors"
-        >
-          تطوير م. محمود حساني
-        </a>
       </div>
     </div>
   );
