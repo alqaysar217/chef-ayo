@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
@@ -34,10 +35,9 @@ export default function RootLayout({
           <AppProvider>
             <div className="mobile-container flex flex-col min-h-screen relative overflow-x-hidden">
               <Navbar />
-              <main className="flex-grow pb-safe-nav pt-16">
+              <main className="flex-grow pb-safe-nav">
                 {children}
               </main>
-              {/* Note: Order matters for hydration. Fixed/Absolute items placed last avoid indexing issues */}
               <FloatingActions />
               <BottomNav />
               <FloatingCart />
