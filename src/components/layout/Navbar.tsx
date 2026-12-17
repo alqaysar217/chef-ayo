@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -31,11 +30,14 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
+  // الحماية من تعارض Hydration: لا نعرض البار العلوي في صفحات الإدارة
   const isAdminPage = pathname?.startsWith('/admin');
-  if (isAdminPage) return null;
+
+  // إذا لم يكتمل تحميل المكون على المتصفح أو كنا في صفحة إدارة، نعرض حاوية فارغة مستقرة
+  if (!mounted || isAdminPage) return null;
 
   const safeLanguage = language || 'ar';
-  const safeCartCount = mounted ? cartCount : 0;
+  const safeCartCount = cartCount || 0;
 
   const navLinks = [
     { href: '/', label: t('navHome'), icon: Home },
@@ -190,7 +192,7 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
-      {/* Spacer to prevent content from going under the fixed Navbar */}
+      {/* سبيسر لمنع المحتوى من الاختفاء تحت البار الثابت، لا يظهر في صفحات الإدارة */}
       <div className="h-16" />
     </>
   );
