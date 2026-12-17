@@ -57,8 +57,31 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Actions */}
+        {/* Actions - Ordered: Search, Cart, Menu */}
         <div className="flex items-center gap-1">
+          {/* Search Icon */}
+          <Link href="/menu?focus=true">
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-md text-foreground/70">
+              <Search className="w-4 h-4" />
+            </Button>
+          </Link>
+          
+          {/* Cart Icon */}
+          <Link href="/cart">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative w-9 h-9 rounded-md text-foreground/70"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              {safeCartCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full shadow-sm">
+                  {safeCartCount}
+                </span>
+              )}
+            </Button>
+          </Link>
+
           {/* Side Menu Trigger */}
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
@@ -116,29 +139,6 @@ export default function Navbar() {
               </div>
             </SheetContent>
           </Sheet>
-
-          {/* Search Icon */}
-          <Link href="/menu?focus=true">
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-md text-foreground/70">
-              <Search className="w-4 h-4" />
-            </Button>
-          </Link>
-          
-          {/* Cart Icon */}
-          <Link href="/cart">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative w-9 h-9 rounded-md"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              {safeCartCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full shadow-sm">
-                  {safeCartCount}
-                </span>
-              )}
-            </Button>
-          </Link>
         </div>
       </div>
     </nav>
