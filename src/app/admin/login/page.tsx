@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,7 +5,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Lock, Mail, Loader2, ArrowLeft } from 'lucide-react';
+import { Lock, Mail, Loader2, ArrowLeft, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -36,14 +35,15 @@ export default function AdminLoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "تم الدخول بنجاح",
-        description: "أهلاً بكِ مجدداً، شيف آية",
+        description: "أهلاً بكِ مجدداً في لوحة تحكم البوتيك",
       });
       router.push('/admin');
     } catch (error: any) {
+      console.error(error);
       toast({
         variant: "destructive",
         title: "فشل تسجيل الدخول",
-        description: "البيانات المدخلة غير صحيحة. يرجى المحاولة مرة أخرى.",
+        description: "البيانات المدخلة غير صحيحة. يرجى التأكد من البريد وكلمة المرور.",
       });
     } finally {
       setIsLoading(false);
@@ -118,12 +118,15 @@ export default function AdminLoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full h-12 bg-primary hover:bg-accent text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+                className="w-full h-12 bg-primary hover:bg-accent text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-[0.98] gap-3"
               >
                 {isLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  "تسجيل الدخول للبوتيك"
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    <span>تسجيل الدخول للبوتيك</span>
+                  </>
                 )}
               </Button>
             </form>
