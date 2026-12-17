@@ -29,7 +29,7 @@ export default function Navbar() {
       <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="relative w-10 h-10 overflow-hidden rounded-[10px] shadow-sm active:scale-95 transition-transform bg-white">
+          <div className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white">
             <Image
               src="/logo.png?v=2"
               alt={safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
@@ -53,7 +53,7 @@ export default function Navbar() {
             variant="ghost"
             size="icon"
             onClick={toggleLanguage}
-            className="w-9 h-9 rounded-full text-foreground/70"
+            className="w-9 h-9 rounded-md text-foreground/70"
           >
             <Globe className="w-4 h-4" />
           </Button>
@@ -62,7 +62,7 @@ export default function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="relative w-9 h-9 rounded-full"
+              className="relative w-9 h-9 rounded-md"
             >
               <ShoppingBag className="w-4 h-4" />
               {safeCartCount > 0 && (
@@ -73,19 +73,18 @@ export default function Navbar() {
             </Button>
           </Link>
 
-          {/* Toggle Bottom Nav Button - Placed before Search */}
+          {/* Toggle Bottom Nav Button - Placed BEFORE Search */}
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleBottomNav}
-            title={safeIsBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
-            className="w-9 h-9 rounded-full text-primary active:scale-90 transition-all"
+            className="w-9 h-9 rounded-md text-primary active:scale-90 transition-all"
           >
             {safeIsBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
           </Button>
           
           <Link href="/menu?focus=true">
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full text-foreground/70">
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-md text-foreground/70">
               <Search className="w-4 h-4" />
             </Button>
           </Link>

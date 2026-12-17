@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Send, Bot, User, Loader2 } from 'lucide-react';
+import { SendHorizontal, Bot, User, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 
@@ -87,7 +87,7 @@ export default function AIAssistantPage() {
       {/* Chat Area */}
       <div 
         ref={scrollRef}
-        className="flex-grow overflow-y-auto p-4 space-y-6 no-scrollbar bg-[#f0f2f5]/30"
+        className="flex-grow overflow-y-auto p-4 space-y-4 no-scrollbar bg-[#f0f2f5]/30"
       >
         {messages.map((msg) => (
           <div 
@@ -98,16 +98,16 @@ export default function AIAssistantPage() {
             )}
           >
             <div className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-border/20 shadow-sm",
+              "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-border/10 shadow-sm",
               msg.sender === 'user' ? "bg-accent text-white" : "bg-white text-primary"
             )}>
               {msg.sender === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className={cn("w-3.5 h-3.5", !isLoading && "animate-pulse")} />}
             </div>
             <div className={cn(
-              "p-3 rounded-2xl text-xs font-bold leading-relaxed shadow-sm relative",
+              "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
               msg.sender === 'user' 
                 ? "bg-accent text-white rounded-br-none" 
-                : "bg-white text-foreground border border-border/20 rounded-bl-none"
+                : "bg-white text-foreground border border-border/10 rounded-bl-none"
             )}>
               {msg.text}
               <span className={cn(
@@ -121,24 +121,24 @@ export default function AIAssistantPage() {
         ))}
         {isLoading && (
           <div className="flex items-end gap-2 max-w-[85%] mr-auto ml-0 animate-in fade-in duration-300">
-            <div className="w-7 h-7 rounded-full bg-white text-primary flex items-center justify-center shrink-0 border border-border/20">
+            <div className="w-7 h-7 rounded-full bg-white text-primary flex items-center justify-center shrink-0 border border-border/10">
               <Bot className="w-3.5 h-3.5 animate-pulse" />
             </div>
-            <div className="bg-white p-3 rounded-2xl border border-border/20 rounded-bl-none shadow-sm flex items-center gap-2">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary/60" />
-              <span className="text-[10px] font-black text-muted-foreground animate-pulse uppercase">يفكر...</span>
+            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-bl-none shadow-sm flex items-center gap-2">
+              <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
+              <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase">يفكر...</span>
             </div>
           </div>
         )}
       </div>
 
       {/* Input Area */}
-      <div className="p-4 border-t border-border/30 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)]">
+      <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)]">
         <div className="relative flex items-center gap-2">
           <input 
             type="text"
-            placeholder={language === 'ar' ? 'اكتبي ما تشعرين به أو أي استفسار...' : 'Describe your mood or ask anything...'}
-            className="flex-grow h-12 pl-4 pr-12 rounded-xl bg-secondary/5 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all outline-none"
+            placeholder={language === 'ar' ? 'اكتبي ما تشعرين به...' : 'How are you feeling?'}
+            className="flex-grow h-11 pl-4 pr-11 rounded-lg bg-secondary/10 border border-border/20 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -147,15 +147,15 @@ export default function AIAssistantPage() {
             size="icon"
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="absolute left-1.5 w-9 h-9 rounded-lg bg-primary hover:bg-accent text-white shadow-md active:scale-90 transition-all disabled:opacity-50"
+            className="absolute left-1.5 w-8 h-8 rounded-md bg-primary hover:bg-accent text-white shadow-md active:scale-90 transition-all disabled:opacity-50"
           >
-            <Send className={cn("w-4 h-4", language === 'ar' && "rotate-180")} />
+            <SendHorizontal className={cn("w-4 h-4", language === 'ar' && "rotate-180")} />
           </Button>
         </div>
-        <p className="text-[9px] text-center text-muted-foreground mt-3 font-medium opacity-60">
+        <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
           {language === 'ar' 
-            ? 'المساعد الذكي قد يخطئ، للحالات الطارئة تواصلي معنا عبر واتساب' 
-            : 'AI can make mistakes, for emergencies contact us via WhatsApp'}
+            ? 'المساعد الذكي قد يخطئ، للحالات الطارئة تواصلي عبر واتساب' 
+            : 'AI can make mistakes, for emergencies use WhatsApp'}
         </p>
       </div>
     </div>
