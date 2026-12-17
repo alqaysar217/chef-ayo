@@ -57,6 +57,18 @@ export function FloatingActions() {
         >
           <MessageCircle className="w-6 h-6" />
         </Button>
+
+        {/* توقيع المطور */}
+        <div className="opacity-30 pr-1 select-none">
+          <a 
+            href="https://www.instagram.com/mahmoud_codes/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-[7px] font-black text-muted-foreground uppercase tracking-[0.2em] hover:text-primary transition-colors block text-right"
+          >
+            تطوير م. محمود حساني
+          </a>
+        </div>
       </div>
     </div>
   );
