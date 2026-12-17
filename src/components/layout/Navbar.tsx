@@ -48,7 +48,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full shadow-sm">
+    <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5">

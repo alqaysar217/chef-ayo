@@ -34,7 +34,7 @@ export default function RootLayout({
           <AppProvider>
             <div className="mobile-container flex flex-col min-h-screen relative overflow-x-hidden">
               <Navbar />
-              <main className="flex-grow pb-safe-nav">
+              <main className="flex-grow pb-safe-nav pt-16">
                 {children}
               </main>
               <FloatingActions />
