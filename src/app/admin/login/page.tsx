@@ -35,15 +35,15 @@ export default function AdminLoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
-        title: "Success",
-        description: "Welcome back, Chef Ayo",
+        title: "تم الدخول بنجاح",
+        description: "أهلاً بكِ مجدداً، شيف آية",
       });
       router.push('/admin');
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Authentication Failed",
-        description: "Invalid credentials. Please try again.",
+        title: "فشل تسجيل الدخول",
+        description: "البيانات المدخلة غير صحيحة. يرجى المحاولة مرة أخرى.",
       });
     } finally {
       setIsLoading(false);
@@ -72,47 +72,47 @@ export default function AdminLoginPage() {
             <Image src="/logo.png?v=2" alt="Chef Ayo" width={64} height={64} className="object-contain" unoptimized />
           </div>
           <div className="text-center space-y-1">
-            <h1 className="text-2xl font-black text-foreground uppercase tracking-tight">Chef Ayo</h1>
-            <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Boutique Admin Panel</p>
+            <h1 className="text-2xl font-black text-foreground uppercase tracking-tight">شيف آية</h1>
+            <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">لوحة تحكم البوتيك</p>
           </div>
         </div>
 
         <Card className="border-none shadow-2xl bg-white/90 backdrop-blur-md ring-1 ring-border/30 overflow-hidden">
           <CardHeader className="pb-2 border-b border-border/20 bg-primary/5">
             <CardTitle className="text-[11px] font-black text-center uppercase tracking-[0.2em] text-primary">
-              Secure Access
+              دخول آمن
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Email Address</label>
-                <div className="relative">
-                  <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
-                  <Input 
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@chefayo.com"
-                    className="pr-10 h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20"
-                    required
-                  />
+                <div className="flex items-center gap-2 px-1">
+                  <Mail className="w-3.5 h-3.5 text-primary/60" />
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">البريد الإلكتروني</label>
                 </div>
+                <Input 
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@chefayo.com"
+                  className="h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20 px-4"
+                  required
+                />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Password</label>
-                <div className="relative">
-                  <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
-                  <Input 
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="pr-10 h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20"
-                    required
-                  />
+                <div className="flex items-center gap-2 px-1">
+                  <Lock className="w-3.5 h-3.5 text-primary/60" />
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">كلمة المرور</label>
                 </div>
+                <Input 
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20 px-4"
+                  required
+                />
               </div>
 
               <Button 
@@ -123,7 +123,7 @@ export default function AdminLoginPage() {
                 {isLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  "Login to Boutique"
+                  "تسجيل الدخول للبوتيك"
                 )}
               </Button>
             </form>
@@ -134,7 +134,7 @@ export default function AdminLoginPage() {
                 className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-2 mx-auto uppercase tracking-widest"
               >
                 <ArrowLeft className="w-3 h-3" />
-                Return to Store
+                العودة للمتجر
               </button>
             </div>
           </CardContent>
