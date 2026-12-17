@@ -3,17 +3,15 @@
 
 import React, { useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { 
   BrainCircuit, 
   Plus, 
   Trash2, 
   Edit, 
-  Save, 
   X, 
   Lightbulb, 
   Info,
-  ChevronRight,
   Database
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -26,6 +24,7 @@ import {
   deleteDocumentNonBlocking 
 } from '@/firebase/non-blocking-updates';
 import { useToast } from "@/hooks/use-toast";
+import { cn } from '@/lib/utils';
 
 export default function AdminAIKnowledge() {
   const firestore = useFirestore();
