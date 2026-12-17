@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   ShoppingBag, Search, Menu, Grid, Bot, Heart, 
-  Info, Star, MessageCircle, X
+  Info, Star, X
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
+  // Use defaults for SSR to match the initial client render
   const safeLanguage = mounted ? language : 'ar';
   const safeCartCount = mounted ? cartCount : 0;
 
@@ -42,12 +43,11 @@ export default function Navbar() {
     { href: '/reviews', label: 'آراء العملاء', icon: Star },
   ];
 
-  if (!mounted) return null;
-
+  // We always render the nav tag to keep the DOM structure stable for hydration
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
-        {/* Logo Section - Fixed nested link error */}
+        {/* Logo Section */}
         <div className="flex items-center gap-2.5">
           <Link href="/" className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
             <Image

@@ -24,13 +24,16 @@ export default function BottomNav() {
     }
   }, [pathname, setBottomNavVisible]);
 
-  if (!mounted || !isBottomNavVisible) return null;
+  // Handle visibility safely during hydration
+  const isVisible = mounted ? isBottomNavVisible : true;
+
+  if (!isVisible) return null;
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
     { href: '/ai-assistant', label: t('navAI'), icon: Bot },
-    { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
+    { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: mounted ? favorites.length : 0 },
     { href: '/about', label: t('navAbout'), icon: Info },
   ];
 
