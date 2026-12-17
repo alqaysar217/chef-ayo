@@ -15,9 +15,6 @@ export default function BottomNav() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
     // Control visibility based on route
     if (pathname === '/ai-assistant' || pathname?.startsWith('/admin')) {
       setBottomNavVisible(false);
@@ -58,7 +55,7 @@ export default function BottomNav() {
                   "w-[20px] h-[20px]", 
                   isActive && "stroke-[2.5px]"
                 )} />
-                {item.badge !== undefined && item.badge > 0 && (
+                {mounted && item.badge !== undefined && item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-background">
                     {item.badge}
                   </span>
