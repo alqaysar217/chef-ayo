@@ -23,12 +23,11 @@ export default function AboutPage() {
       {/* Hero Section */}
       <section className="relative h-60 w-full overflow-hidden">
         <Image 
-          src="https://picsum.photos/seed/chefayo-about/1200/800" 
+          src="/paner-7.png" 
           alt="Chef Ayo Boutique"
           fill
-          className="object-cover brightness-[0.4]"
+          className="object-cover brightness-[0.5]"
           priority
-          data-ai-hint="homemade food"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/20" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
