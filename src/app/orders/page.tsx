@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from "react"
 import { Clock, ChevronLeft, Utensils, ShoppingBag, ArrowRight, Package, CheckCircle2, Truck, XCircle, Search, Activity, Check } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { BottomNav } from "@/components/layout/bottom-nav"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, where } from "firebase/firestore"
@@ -170,7 +169,6 @@ export default function OrdersPage() {
           ))}
         </Tabs>
       </div>
-      <BottomNav />
     </div>
   )
 }

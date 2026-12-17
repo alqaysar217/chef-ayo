@@ -2,7 +2,6 @@
 
 import { User, MapPin, Gift, Shield, HelpCircle, LogOut, ChevronLeft, Star, HandHeart, Crown, Trash2, ChevronDown, BadgeCheck, Phone, Wallet, FileText, LogIn, ArrowRight } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { BottomNav } from "@/components/layout/bottom-nav"
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
@@ -124,7 +123,6 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <BottomNav />
       </div>
     )
   }
@@ -247,7 +245,6 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
-      <BottomNav />
     </div>
   )
 }

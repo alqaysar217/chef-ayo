@@ -3,10 +3,10 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { AppProvider } from '@/context/AppContext';
 import Navbar from '@/components/layout/Navbar';
-import BottomNav from '@/components/layout/BottomNav';
 import { Toaster } from '@/components/ui/toaster';
-import { FloatingCart } from '@/components/layout/floating-cart';
 import { FloatingActions } from '@/components/layout/FloatingActions';
+import { FloatingCart } from '@/components/layout/floating-cart';
+import BottomNav from '@/components/layout/BottomNav';
 
 export const metadata: Metadata = {
   title: 'CHEF AYO | Homemade Food & Desserts',
