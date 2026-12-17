@@ -26,7 +26,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body className="antialiased selection:bg-primary/20 font-tajawal font-medium">
+      <body 
+        className="antialiased selection:bg-primary/20 font-tajawal font-medium"
+        suppressHydrationWarning
+      >
         <FirebaseClientProvider>
           <AppProvider>
             <div className="mobile-container flex flex-col min-h-screen relative overflow-x-hidden">
