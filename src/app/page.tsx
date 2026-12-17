@@ -176,101 +176,124 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col w-full pb-10">
-      <section className="px-4 pt-6 space-y-4 relative group">
-        {!mounted ? (
-          <div className="w-full aspect-[16/8] rounded-xl bg-secondary/10 animate-pulse flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
-          </div>
-        ) : (
-          <>
-            <Carousel 
-              key={banners.length}
-              setApi={setApi}
-              plugins={[
-                Autoplay({
-                  delay: 4000,
-                  stopOnInteraction: false,
-                }),
-              ]}
-              opts={{
-                align: "start",
-                loop: true,
-              }}
-              className="w-full overflow-hidden rounded-xl shadow-lg border border-border/30 bg-secondary/5"
-            >
-              <CarouselContent className="-ml-0">
-                {banners.map((src, index) => (
-                  <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
-                    <div className="relative aspect-[16/8] w-full bg-white">
-                      <img
-                        src={src}
-                        alt={`Chef Ayo Banner ${index + 1}`}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        loading={index === 0 ? "eager" : "lazy"}
-                      />
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <div className="hidden md:block">
-                <button onClick={() => api?.scrollPrev()} className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronLeft className="h-6 w-6" /></button>
-                <button onClick={() => api?.scrollNext()} className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronRight className="h-6 w-6" /></button>
-              </div>
-            </Carousel>
-            <div className="flex justify-center items-center gap-1.5 pb-2">
-              {banners.map((_, i) => (
-                <button key={`dot-${i}`} onClick={() => api?.scrollTo(i)} className={cn("h-1.5 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} />
-              ))}
+    <div className="relative flex flex-col w-full pb-10 bg-background overflow-x-hidden min-h-screen">
+      {/* Thin Line Geometric Background Pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="thin-line-pattern-home" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+              {/* Thin Triangles */}
+              <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
+              <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
+              
+              {/* Thin Circles */}
+              <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
+              <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
+              
+              {/* Intersecting Thin Lines */}
+              <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#thin-line-pattern-home)" />
+        </svg>
+      </div>
+
+      <div className="relative z-10 w-full">
+        <section className="px-4 pt-6 space-y-4 relative group">
+          {!mounted ? (
+            <div className="w-full aspect-[16/8] rounded-md bg-secondary/10 animate-pulse flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
-          </>
-        )}
-      </section>
-
-      <section className="mt-4 px-4">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
-          <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
-            {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
-          </Link>
-        </div>
-        <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
-          {categories.map((cat) => (
-            <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
-              <div className="flex flex-col items-center gap-2">
-                <div className="relative w-16 h-16 active:scale-95 transition-all">
-                  {cat.image ? <img src={cat.image} alt={cat.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground/20"><ShoppingBag className="w-5 h-5" /></div>}
+          ) : (
+            <>
+              <Carousel 
+                key={banners.length}
+                setApi={setApi}
+                plugins={[
+                  Autoplay({
+                    delay: 4000,
+                    stopOnInteraction: false,
+                  }),
+                ]}
+                opts={{
+                  align: "start",
+                  loop: true,
+                }}
+                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-secondary/5"
+              >
+                <CarouselContent className="-ml-0">
+                  {banners.map((src, index) => (
+                    <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
+                      <div className="relative aspect-[16/8] w-full bg-white">
+                        <img
+                          src={src}
+                          alt={`Chef Ayo Banner ${index + 1}`}
+                          className="absolute inset-0 w-full h-full object-cover"
+                          loading={index === 0 ? "eager" : "lazy"}
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <div className="hidden md:block">
+                  <button onClick={() => api?.scrollPrev()} className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronLeft className="h-6 w-6" /></button>
+                  <button onClick={() => api?.scrollNext()} className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronRight className="h-6 w-6" /></button>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">{cat.name}</span>
+              </Carousel>
+              <div className="flex justify-center items-center gap-1.5 pb-2">
+                {banners.map((_, i) => (
+                  <button key={`dot-${i}`} onClick={() => api?.scrollTo(i)} className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} />
+                ))}
               </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+            </>
+          )}
+        </section>
 
-      <section className="mt-4 px-4 py-4">
-        <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
-          <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
-          <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">{language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {featuredProducts.map((product) => (
-            <ProductCard 
-              key={product.id} 
-              product={product} 
-              onClick={() => openProduct(product)}
-              isFav={isFavorite(product.id)}
-              onFavToggle={(e) => {
-                e.stopPropagation();
-                handleToggleFavorite(product);
-              }}
-            />
-          ))}
-        </div>
-      </section>
+        <section className="mt-4 px-4">
+          <div className="flex items-center justify-between mb-3 px-1">
+            <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
+            <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
+              {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
+            </Link>
+          </div>
+          <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
+            {categories.map((cat) => (
+              <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="relative w-16 h-16 active:scale-95 transition-all">
+                    {cat.image ? <img src={cat.image} alt={cat.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground/20"><ShoppingBag className="w-5 h-5" /></div>}
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">{cat.name}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-4 px-4 py-4">
+          <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
+            <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
+            <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">{language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            {featuredProducts.map((product) => (
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                onClick={() => openProduct(product)}
+                isFav={isFavorite(product.id)}
+                onFavToggle={(e) => {
+                  e.stopPropagation();
+                  handleToggleFavorite(product);
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
 
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-xl p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
@@ -280,19 +303,19 @@ export default function HomePage() {
                     <button 
                       onClick={() => handleToggleFavorite(selectedProduct)}
                       className={cn(
-                        "h-9 w-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all",
+                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all",
                         isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
                       )}
                     >
-                      <Heart className={cn("w-4 h-4", isFavorite(selectedProduct.id) && "fill-current")} />
+                      <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
-                    <button className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-4 h-4" /></button>
+                    <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
                 {selectedProduct.images.length > 1 && (
                   <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
-                      <button key={i} onClick={() => setActiveImageIdx(i)} className={cn("relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 transition-all border-2", activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100")}><img src={img} alt="" className="w-full h-full object-cover" /></button>
+                      <button key={i} onClick={() => setActiveImageIdx(i)} className={cn("relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100")}><img src={img} alt="" className="w-full h-full object-cover" /></button>
                     ))}
                   </div>
                 )}
@@ -300,11 +323,11 @@ export default function HomePage() {
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-full"><Tag className="w-3 h-3" />{selectedProduct.category_name}</span>
-                    <DialogTitle className="text-xl md:text-3xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-md"><Tag className="w-3 h-3" />{selectedProduct.category_name}</span>
+                    <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl md:text-2xl font-black text-primary mb-1">{selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}</p>
+                    <p className="text-lg md:text-xl font-black text-primary mb-1">{selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}</p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md"><Star className="w-3 h-3 fill-amber-400 text-amber-400" /><span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span></div>
                     </div>
@@ -312,26 +335,26 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-3">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">وصف الوجبة</h4>
-                  <DialogDescription className="text-sm md:text-base font-medium text-muted-foreground leading-relaxed">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
+                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
                 </div>
-                <div className="bg-secondary/5 p-3 rounded-xl border border-border/20 shadow-sm space-y-3">
+                <div className="bg-secondary/5 p-3 rounded-md border border-border/20 shadow-sm space-y-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center bg-white p-0.5 rounded-lg border border-border/40 shadow-sm shrink-0">
-                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-9 h-9 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"><Minus className="w-3.5 h-3.5" /></button>
-                      <span className="text-sm font-black min-w-[32px] text-center">{modalQty}</span>
-                      <button onClick={() => setModalQty(modalQty + 1)} className="w-9 h-9 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3.5 h-3.5" /></button>
+                    <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm shrink-0">
+                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"><Minus className="w-3 h-3" /></button>
+                      <span className="text-xs font-black min-w-[32px] text-center">{modalQty}</span>
+                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3 h-3" /></button>
                     </div>
                     <Button 
                       onClick={handleAddToCartModal} 
                       variant="outline" 
-                      className="flex-1 h-10 rounded-lg border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
+                      className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
                   </div>
-                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-12 rounded-lg bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-sm shadow-md">
-                    <MessageCircle className="w-5 h-5" />
+                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md">
+                    <MessageCircle className="w-4 h-4" />
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
                 </div>
@@ -360,9 +383,9 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-xl overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      <div className="relative aspect-[4/3] overflow-hidden m-2 rounded-lg bg-secondary/10">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
         {product.images && product.images.length > 0 ? (
           <img
             src={product.images[0]}
@@ -378,7 +401,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
         <button 
           onClick={onFavToggle}
           className={cn(
-            "absolute top-2 right-2 h-7 w-7 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
+            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
             isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
           )}
         >
@@ -391,13 +414,13 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
           <Tag className="w-2 h-2 text-primary/70" />
           <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
         </div>
-        <h3 className="text-xs font-black text-foreground leading-tight line-clamp-1">
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
           <div className="flex items-center gap-1 min-w-0">
             <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
-            <span className="text-[10px] font-black text-foreground truncate">
+            <span className="text-[9px] font-black text-foreground truncate">
               {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
             </span>
           </div>
