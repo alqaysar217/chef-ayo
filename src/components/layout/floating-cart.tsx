@@ -12,11 +12,11 @@ export function FloatingCart() {
   const pathname = usePathname()
 
   const updateCartData = () => {
-    const savedCart = localStorage.getItem('absher_cart')
+    const savedCart = localStorage.getItem('chefayo_cart')
     if (savedCart) {
       const cart = JSON.parse(savedCart)
       const count = cart.reduce((sum: number, item: any) => sum + item.quantity, 0)
-      const total = cart.reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0)
+      const total = cart.reduce((sum: number, item: any) => sum + ((item.price || 0) * item.quantity), 0)
       setCartCount(count)
       setCartTotal(total)
     } else {
@@ -29,35 +29,35 @@ export function FloatingCart() {
     setMounted(true)
     updateCartData()
 
-    window.addEventListener('cart-updated', updateCartData)
+    window.addEventListener('chefayo_cart_updated', updateCartData)
     window.addEventListener('storage', updateCartData)
 
     return () => {
-      window.removeEventListener('cart-updated', updateCartData)
+      window.removeEventListener('chefayo_cart_updated', updateCartData)
       window.removeEventListener('storage', updateCartData)
     }
   }, [])
 
-  // السلة تظهر فقط في البحث، المفضلة، وداخل المتجر
-  const isAllowedPath = pathname === '/search' || pathname === '/favorites' || pathname.startsWith('/store/')
+  // السلة تظهر فقط في القائمة، المفضلة، والبحث
+  const isAllowedPath = pathname === '/menu' || pathname === '/favorites' || pathname === '/search'
   
   if (!mounted || !isAllowedPath || cartCount === 0) return null
 
   return (
-    <div className="fixed bottom-24 left-5 right-5 z-[55] animate-in slide-in-from-bottom-10 fade-in duration-300">
+    <div className="fixed bottom-24 z-[55] w-full max-w-[450px] left-1/2 -translate-x-1/2 px-5 animate-in slide-in-from-bottom-10 fade-in duration-300">
       <Button 
         onClick={() => router.push('/cart')} 
-        className="w-full h-14 rounded-[10px] shadow-2xl text-lg font-black flex justify-between px-6 bg-primary hover:bg-primary/95 transition-all active:scale-[0.98] border-2 border-white/20"
+        className="w-full h-14 rounded-md shadow-2xl text-lg font-black flex justify-between px-6 bg-primary hover:bg-primary/95 transition-all active:scale-[0.98] border-2 border-white/20"
       >
         <div className="flex items-center gap-3">
           <div className="bg-white text-primary px-2.5 py-0.5 rounded-md text-xs font-black shadow-inner">
             {cartCount}
           </div>
-          <span className="text-base">عرض السلة</span>
+          <span className="text-sm uppercase tracking-tight">عرض السلة</span>
         </div>
         <div className="flex items-center gap-1 border-r border-white/20 pr-4">
-          <span className="text-xl">{cartTotal}</span>
-          <span className="text-[10px] opacity-80 font-bold">ريال</span>
+          <span className="text-xl">{cartTotal.toLocaleString()}</span>
+          <span className="text-[10px] opacity-80 font-bold">د.ع</span>
         </div>
       </Button>
     </div>

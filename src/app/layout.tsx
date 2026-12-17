@@ -5,6 +5,8 @@ import { AppProvider } from '@/context/AppContext';
 import Navbar from '@/components/layout/Navbar';
 import BottomNav from '@/components/layout/BottomNav';
 import { Toaster } from '@/components/ui/toaster';
+import { FloatingCart } from '@/components/layout/floating-cart';
+import { FloatingActions } from '@/components/layout/FloatingActions';
 
 export const metadata: Metadata = {
   title: 'CHEF AYO | Homemade Food & Desserts',
@@ -27,11 +29,13 @@ export default function RootLayout({
       <body className="antialiased selection:bg-primary/20 font-tajawal font-medium">
         <FirebaseClientProvider>
           <AppProvider>
-            <div className="mobile-container flex flex-col min-h-screen">
+            <div className="mobile-container flex flex-col min-h-screen relative overflow-x-hidden">
               <Navbar />
               <main className="flex-grow pb-safe-nav">
                 {children}
               </main>
+              <FloatingActions />
+              <FloatingCart />
               <BottomNav />
               <Toaster />
             </div>
