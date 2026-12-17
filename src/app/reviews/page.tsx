@@ -24,21 +24,21 @@ export default function ReviewsPage() {
       id: 1,
       name: 'فاطمة الزهراء',
       rating: 5,
-      comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية على هذا الإبداع! الدونات كانت هشة جداً.',
+      comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية على هذا الإبداع! ورق العنب كان يذوب في الفم.',
       date: 'منذ يومين'
     },
     {
       id: 2,
       name: 'زينب علي',
       rating: 5,
-      comment: 'أفضل دونات جربتها في بغداد، خفيفة جداً والسكر فيها موزون. التوصيل كان سريع جداً.',
+      comment: 'أفضل كيكة شوكولاتة جربتها، خفيفة جداً والسكر فيها موزون. التوصيل كان مرتب جداً.',
       date: 'منذ 5 أيام'
     },
     {
       id: 3,
       name: 'مريم جاسم',
       rating: 5,
-      comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط. التقديم كان راقي جداً ويبيض الوجه أمام الضيوف.',
+      comment: 'ورق عنب حامض حلو ونفس اللي أحبه بالضبط. التقديم كان راقي جداً ويبيض الوجه أمام الضيوف.',
       date: 'منذ أسبوع'
     },
     {
@@ -52,7 +52,7 @@ export default function ReviewsPage() {
       id: 5,
       name: 'نور الهدى',
       rating: 5,
-      comment: 'اللفائف المحشية طعمها لا يوصف، والحرارة وصلتني ممتازة. شكراً على النظافة والترتيب.',
+      comment: 'خلية النحل خفيفة قطنة، والحرارة وصلتني ممتازة. شكراً على النظافة والترتيب.',
       date: 'منذ شهر'
     }
   ];
@@ -80,9 +80,9 @@ export default function ReviewsPage() {
         </svg>
       </div>
 
-      {/* Header - Centered Title with Icon before Text */}
+      {/* Header */}
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border/30 h-16 flex items-center justify-center px-4">
-        <h1 className="text-lg md:text-xl font-black flex items-center gap-2 text-foreground">
+        <h1 className="text-lg font-black flex items-center gap-2 text-foreground">
           <ThumbsUp className="w-5 h-5 text-primary" />
           <span>ماذا قالوا عنا؟</span>
         </h1>
@@ -113,7 +113,7 @@ export default function ReviewsPage() {
         {/* Reviews List */}
         <div className="space-y-4">
           {reviews.map((review) => (
-            <div key={review.id} className="bg-white rounded-2xl p-6 shadow-xl shadow-primary/5 border border-primary/5 relative group transition-all hover:border-primary/20">
+            <div key={review.id} className="bg-white rounded-xl p-6 shadow-xl shadow-primary/5 border border-primary/5 relative group transition-all hover:border-primary/20">
               <div className="absolute top-4 left-6 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Quote className="w-12 h-12 text-primary" />
               </div>
@@ -142,7 +142,7 @@ export default function ReviewsPage() {
                   </div>
                 </div>
 
-                <p className="text-[13px] font-medium text-muted-foreground leading-relaxed italic relative z-10">
+                <p className="text-[13px] font-medium text-muted-foreground leading-relaxed italic relative z-10 leading-[1.8]">
                   "{review.comment}"
                 </p>
               </div>
@@ -151,7 +151,7 @@ export default function ReviewsPage() {
         </div>
 
         {/* Call to Action */}
-        <div className="bg-primary p-8 rounded-3xl text-center space-y-5 shadow-2xl shadow-primary/30 relative overflow-hidden">
+        <div className="bg-primary p-8 rounded-xl text-center space-y-5 shadow-2xl shadow-primary/30 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10 space-y-2">
             <h3 className="text-xl font-black text-white">شاركينا تجربتك!</h3>
@@ -159,7 +159,7 @@ export default function ReviewsPage() {
           </div>
           <Button 
             onClick={() => window.open('https://wa.me/9647767060752', '_blank')}
-            className="w-full h-14 rounded-xl bg-white text-primary hover:bg-secondary text-sm font-black gap-3 shadow-lg active:scale-95 transition-all relative z-10"
+            className="w-full h-14 rounded-md bg-white text-primary hover:bg-secondary text-sm font-black gap-3 shadow-lg active:scale-95 transition-all relative z-10"
           >
             <MessageCircle className="w-5 h-5" />
             ارسلِ رأيك عبر واتساب

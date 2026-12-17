@@ -1,250 +1,154 @@
-"use client"
+'use client';
 
-import { User, MapPin, Gift, Shield, HelpCircle, LogOut, ChevronLeft, Star, HandHeart, Crown, Trash2, ChevronDown, BadgeCheck, Phone, Wallet, FileText, LogIn, ArrowRight } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
-import { signOut } from "firebase/auth"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import { doc } from "firebase/firestore"
-import { useState, useEffect } from "react"
-import { cn } from "@/lib/utils"
+import React, { useState, useEffect } from 'react';
+import { 
+  User, Heart, ShoppingBag, MessageCircle, 
+  Instagram, LogOut, ChevronLeft, Shield, 
+  HelpCircle, Settings, Wallet, Star,
+  Bell, MapPin, Share2
+} from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useApp } from '@/context/AppContext';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser()
-  const auth = useAuth()
-  const db = useFirestore()
-  const router = useRouter()
-  const [mounted, setMounted] = useState(false)
-  const [selectedCity, setSelectedCity] = useState("")
-  const [showAdvanced, setShowAdvanced] = useState(false)
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const { t, language, favorites } = useApp();
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true)
-    const city = localStorage.getItem('selected_city')
-    if (city) setSelectedCity(city)
-  }, [])
-
-  const userRef = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return doc(db, "users", user.uid)
-  }, [db, user])
-
-  const walletRef = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return doc(db, "users", user.uid, "wallet", "wallet")
-  }, [db, user])
-
-  const { data: userData } = useDoc(userRef)
-  const { data: walletData } = useDoc(walletRef)
+    setMounted(true);
+  }, []);
 
   const handleLogout = async () => {
-    await signOut(auth)
-    router.push("/login")
-  }
+    await signOut(auth);
+    router.push("/");
+  };
 
   const sections = [
     {
-      title: "إعدادات الحساب",
+      title: language === 'ar' ? "حسابي" : "My Account",
       items: [
-        { icon: MapPin, label: "عناوين التوصيل", description: "إدارة مواقع استلام طلباتك", href: "/addresses" },
+        { icon: Heart, label: t('navFavorites'), description: language === 'ar' ? "قائمة أطباقك المفضلة" : "Your favorite dishes", href: "/favorites", badge: favorites.length },
+        { icon: ShoppingBag, label: t('navCart'), description: language === 'ar' ? "مراجعة مشترياتك الحالية" : "Review your current items", href: "/cart" },
       ]
     },
     {
-      title: "العضوية والمزايا",
+      title: language === 'ar' ? "التواصل والدعم" : "Contact & Support",
       items: [
-        { icon: Crown, label: "عضوية أبشر VIP", description: userData?.subscriptionId ? "عضويتك نشطة" : "مزايا وتوصيل مجاني", href: "/subscriptions" },
-      ]
-    },
-    {
-      title: "الدعم والمساهمة",
-      items: [
-        { icon: HandHeart, label: "بوابة التبرعات", description: "شارك في أعمال الخير", href: "/donations" },
-        { icon: Shield, label: "الخصوصية والأمان", description: "سياسة حماية بياناتك", href: "/privacy" },
-        { icon: FileText, label: "الشروط والأحكام", description: "حقوقك والتزاماتك القانونية", href: "/terms" },
-        { icon: HelpCircle, label: "مركز المساعدة", description: "الأسئلة الشائعة والدعم الفني", href: "/help" },
+        { icon: MessageCircle, label: "واتساب الشيف", description: "للطلبات والاستفسارات المباشرة", href: "https://wa.me/9647767060752", isExternal: true },
+        { icon: Instagram, label: "إنستقرام", description: "تابعي آخر الإبداعات والوصفات", href: "https://instagram.com/chef__ayo", isExternal: true },
       ]
     }
-  ]
+  ];
 
-  if (!mounted) return null
+  if (!mounted) return null;
 
   if (isUserLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-secondary/5">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <p className="font-bold text-primary animate-pulse">جاري التحميل...</p>
+          <div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <p className="font-black text-primary text-xs animate-pulse tracking-widest uppercase">جاري التحميل</p>
         </div>
       </div>
-    )
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFB] font-body" dir="rtl">
-        <div className="relative pt-20 pb-10 px-8 text-center space-y-8">
-          <div className="relative inline-block">
-            <div className="bg-primary/5 w-28 h-28 rounded-[35px] flex items-center justify-center mx-auto shadow-inner border border-white">
-              <User className="h-14 w-14 text-primary/20" />
-            </div>
-            <div className="absolute -bottom-2 -right-2 bg-primary p-2.5 rounded-xl shadow-lg border-2 border-white">
-              <LogIn className="h-5 w-5 text-white" />
-            </div>
-          </div>
-          
-          <div className="space-y-3">
-            <h1 className="text-3xl font-black text-gray-900 leading-tight">أهلاً بك في أبشر</h1>
-            <p className="text-gray-400 text-sm font-medium leading-relaxed max-w-[260px] mx-auto">
-              سجل دخولك الآن لتدير طلباتك، محفظتك، وتحصل على خصومات حصرية للأعضاء!
-            </p>
-          </div>
-
-          <div className="space-y-4 pt-4">
-            <Button onClick={() => router.push('/login')} className="w-full h-16 rounded-[15px] bg-primary text-white text-lg font-black shadow-xl shadow-primary/20 active:scale-[0.98] transition-all">
-              تسجيل الدخول / إنشاء حساب
-            </Button>
-            <Button onClick={() => router.push('/')} variant="ghost" className="text-primary font-bold gap-2">
-              تصفح التطبيق كضيف <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="px-8 space-y-6 opacity-40 grayscale pointer-events-none select-none">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white p-5 rounded-[15px] border border-gray-100 flex flex-col items-center gap-2">
-              <Wallet className="h-5 w-5 text-gray-400" />
-              <span className="text-[10px] font-black uppercase">المحفظة</span>
-            </div>
-            <div className="bg-white p-5 rounded-[15px] border border-gray-100 flex flex-col items-center gap-2">
-              <Star className="h-5 w-5 text-gray-400" />
-              <span className="text-[10px] font-black uppercase">النقاط</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+    );
   }
 
   return (
-    <div className="pb-32 bg-[#F8FAFB] min-h-screen font-body" dir="rtl">
-      <div className="relative pt-12 pb-10 px-6 bg-gradient-to-b from-primary/10 to-transparent rounded-b-[10px]">
-        <div className="flex flex-col items-center">
-          <div className="relative mb-6">
-            <Avatar className="h-28 w-28 border-[4px] border-white shadow-xl rounded-full relative z-10">
-              <AvatarImage src="/Super-App.jpeg" />
-              <AvatarFallback className="bg-primary text-white text-3xl font-black">
-                {user.phoneNumber?.substring(user.phoneNumber.length - 2)}
+    <div className="relative flex flex-col w-full bg-background pb-12 overflow-x-hidden min-h-screen">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.04] z-0 overflow-hidden">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="profile-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+              <circle cx="30" cy="30" r="20" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
+              <path d="M0 0 L60 60" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-accent" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#profile-pattern)" />
+        </svg>
+      </div>
+
+      <div className="relative z-10 px-5 pt-8 space-y-8">
+        {/* User Info Header */}
+        <div className="flex flex-col items-center text-center space-y-4">
+          <div className="relative group">
+            <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl scale-75 group-hover:scale-110 transition-transform duration-700" />
+            <Avatar className="h-24 w-24 border-[3px] border-white shadow-2xl relative z-10">
+              <AvatarImage src={user?.photoURL || "/logo.png"} />
+              <AvatarFallback className="bg-primary text-white text-2xl font-black">
+                {user?.displayName?.charAt(0) || 'A'}
               </AvatarFallback>
             </Avatar>
           </div>
           
-          <div className="text-center space-y-2">
-            <h1 className="text-2xl font-black text-primary">
-              {userData?.name || "مستـخدم أبـشر"}
+          <div className="space-y-1">
+            <h1 className="text-xl font-black text-foreground">
+              {user?.displayName || (language === 'ar' ? 'ضيف شيف آية ✨' : 'Chef Ayo Guest ✨')}
             </h1>
-            
-            <div className="flex items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary text-[10px] font-black rounded-full">
-                <BadgeCheck className="h-3 w-3" />
-                {userData?.type || "مستـخدم"}
-              </span>
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-black rounded-full">
-                <MapPin className="h-3 w-3" />
-                {selectedCity || "حضرموت"}
-              </span>
-            </div>
-            
-            <div className="flex items-center justify-center gap-1.5 text-gray-500 pt-1" dir="ltr">
-              <Phone className="h-3 w-3 text-primary/60" />
-              <span className="text-[11px] font-bold">{user.phoneNumber}</span>
-            </div>
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">
+              Boutique Customer
+            </p>
           </div>
         </div>
-      </div>
 
-      <div className="px-5 space-y-6">
-        <div className="grid grid-cols-2 gap-4">
-          <Link href="/wallet" className="bg-white p-5 rounded-[10px] shadow-sm border border-gray-100 flex flex-col items-center gap-2 active:scale-95 transition-all">
-            <div className="p-2.5 bg-primary/5 rounded-md">
-              <Wallet className="h-5 w-5 text-primary" />
-            </div>
-            <div className="text-center">
-              <p className="text-[9px] text-gray-400 font-black uppercase">المحفظة</p>
-              <p className="text-sm font-black text-primary">{walletData?.balance || 0} ريال</p>
-            </div>
-          </Link>
-          <Link href="/loyalty" className="bg-white p-5 rounded-[10px] shadow-sm border border-gray-100 flex flex-col items-center gap-2 active:scale-95 transition-all">
-            <div className="p-2.5 bg-primary/5 rounded-md">
-              <Star className="h-5 w-5 text-primary" />
-            </div>
-            <div className="text-center">
-              <p className="text-[9px] text-gray-400 font-black uppercase">النقاط</p>
-              <p className="text-sm font-black text-primary">{userData?.loyaltyPoints || 0} نقطة</p>
-            </div>
-          </Link>
-        </div>
-
-        {sections.map((section, idx) => (
-          <div key={idx} className="space-y-2">
-            <h3 className="text-[10px] font-black text-gray-400 uppercase px-3">{section.title}</h3>
-            <div className="bg-white rounded-[10px] shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-50">
-              {section.items.map((item, i) => (
-                <Link key={i} href={item.href}>
-                  <div className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors">
+        {/* Sections */}
+        <div className="space-y-6">
+          {sections.map((section, idx) => (
+            <div key={idx} className="space-y-3">
+              <h3 className="text-[10px] font-black text-primary uppercase tracking-[0.2em] px-2">{section.title}</h3>
+              <div className="bg-white/80 backdrop-blur-sm rounded-md border border-primary/5 shadow-sm divide-y divide-primary/5 overflow-hidden">
+                {section.items.map((item, i) => (
+                  <div key={i} onClick={() => item.isExternal ? window.open(item.href, '_blank') : router.push(item.href)} className="flex items-center justify-between p-4 active:bg-primary/5 transition-colors cursor-pointer group">
                     <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-md bg-primary/5 flex items-center justify-center">
-                        <item.icon className="h-5 w-5 text-primary" />
+                      <div className="h-10 w-10 rounded-md bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
+                        <item.icon className="w-5 h-5" />
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-[13px] text-gray-800">{item.label}</p>
-                        <p className="text-[10px] text-gray-400">{item.description}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-black text-xs text-foreground">{item.label}</p>
+                          {item.badge !== undefined && item.badge > 0 && (
+                            <span className="bg-primary text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">{item.badge}</span>
+                          )}
+                        </div>
+                        <p className="text-[9px] font-bold text-muted-foreground">{item.description}</p>
                       </div>
                     </div>
-                    <ChevronLeft className="h-4 w-4 text-gray-300" />
+                    <ChevronLeft className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
                   </div>
-                </Link>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
 
-        <button 
-          onClick={handleLogout}
-          className="w-full flex items-center justify-between p-4 bg-rose-50 text-rose-600 rounded-[10px] border border-rose-100 active:scale-[0.98] transition-all"
-        >
-          <div className="flex items-center gap-4">
-            <div className="h-10 w-10 bg-white rounded-md flex items-center justify-center shadow-sm">
-              <LogOut className="h-5 w-5" />
-            </div>
-            <span className="font-black text-[13px]">تسجيل الخروج</span>
-          </div>
-        </button>
+          {user && (
+            <Button 
+              onClick={handleLogout}
+              variant="outline"
+              className="w-full h-14 rounded-md border-destructive/20 text-destructive font-black text-xs gap-3 hover:bg-destructive/5 transition-all shadow-sm"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{language === 'ar' ? 'تسجيل الخروج' : 'Logout'}</span>
+            </Button>
+          )}
 
-        <div className="pt-2">
-          <button 
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            className="w-full flex items-center justify-center gap-2 text-[11px] font-black text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <span>إعدادات متقدمة</span>
-            <ChevronDown className={cn("h-3 w-3 transition-transform", showAdvanced && "rotate-180")} />
-          </button>
-          
-          {showAdvanced && (
-            <div className="mt-4 animate-in slide-in-from-top-2 duration-300">
-              <button className="w-full flex items-center justify-between p-5 bg-gray-100 text-rose-500 rounded-[10px] border border-gray-200 active:scale-[0.98] transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 bg-white rounded-md flex items-center justify-center shadow-sm">
-                    <Trash2 className="h-4 w-4 text-rose-500" />
-                  </div>
-                  <span className="font-bold text-[13px]">حذف الحساب نهائياً</span>
-                </div>
-              </button>
+          {!user && (
+            <div className="text-center py-6">
+               <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] opacity-40">
+                CHEF AYO Boutique
+               </p>
             </div>
           )}
         </div>
       </div>
     </div>
-  )
+  );
 }
