@@ -83,25 +83,25 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Quick Info Grid - Improved Version */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white/95 backdrop-blur-md rounded-md p-5 border border-primary/5 shadow-lg shadow-primary/5 flex flex-col items-center text-center space-y-3 active:scale-[0.98] transition-all">
-            <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/5">
-              <MapPin className="w-6 h-6" />
+        {/* Quick Info Grid - Minimal & Compact Version */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all">
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <MapPin className="w-5 h-5" />
             </div>
-            <div className="space-y-0.5">
-              <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">المقر الرئيسي</p>
-              <p className="text-[13px] font-black text-foreground">العراق - ديالى</p>
+            <div className="min-w-0">
+              <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest mb-0.5">المقر</p>
+              <p className="text-[11px] font-black text-foreground truncate">العراق - ديالى</p>
             </div>
           </div>
           
-          <div className="bg-white/95 backdrop-blur-md rounded-md p-5 border border-primary/5 shadow-lg shadow-primary/5 flex flex-col items-center text-center space-y-3 active:scale-[0.98] transition-all">
-            <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center text-primary shadow-inner border border-primary/5">
-              <Truck className="w-6 h-6" />
+          <div className="bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all">
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <Truck className="w-5 h-5" />
             </div>
-            <div className="space-y-0.5">
-              <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">نطاق التوصيل</p>
-              <p className="text-[13px] font-black text-foreground">داخل ديالى حصراً</p>
+            <div className="min-w-0">
+              <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest mb-0.5">التوصيل</p>
+              <p className="text-[11px] font-black text-foreground truncate">ديالى حصراً</p>
             </div>
           </div>
         </div>
