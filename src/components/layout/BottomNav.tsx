@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -17,23 +18,22 @@ export default function BottomNav() {
   }, []);
 
   useEffect(() => {
-    if (pathname === '/ai-assistant') {
+    // Control visibility based on route
+    if (pathname === '/ai-assistant' || pathname?.startsWith('/admin')) {
       setBottomNavVisible(false);
     } else {
       setBottomNavVisible(true);
     }
   }, [pathname, setBottomNavVisible]);
 
-  // Handle visibility safely during hydration
-  const isVisible = mounted ? isBottomNavVisible : true;
-
-  if (!isVisible) return null;
+  // Don't render if explicitly hidden by state
+  if (!isBottomNavVisible) return null;
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
     { href: '/ai-assistant', label: t('navAI'), icon: Bot },
-    { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: mounted ? favorites.length : 0 },
+    { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
     { href: '/about', label: t('navAbout'), icon: Info },
   ];
 
