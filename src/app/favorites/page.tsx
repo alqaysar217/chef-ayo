@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { 
@@ -36,6 +36,11 @@ export default function FavoritesPage() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalQty, setModalQty] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const categories = [
     { id: 'all', name: t('all') },
@@ -90,21 +95,15 @@ export default function FavoritesPage() {
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
-  // Reusable background component for consistent design
   const GeometricBackground = () => (
     <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
       <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="thin-line-pattern-fav" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
-            {/* Thin Triangles */}
             <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
             <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
-            
-            {/* Thin Circles */}
             <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
             <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
-            
-            {/* Intersecting Thin Lines */}
             <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
           </pattern>
         </defs>
@@ -113,30 +112,49 @@ export default function FavoritesPage() {
     </div>
   );
 
+  if (!mounted) return null;
+
   if (favorites.length === 0) {
     return (
-      <div className="relative flex flex-col items-center justify-center min-h-screen bg-background overflow-hidden">
+      <div className="relative flex flex-col items-center justify-center min-h-[calc(100vh-64px)] bg-background overflow-hidden p-6">
         <GeometricBackground />
-        <div className="relative z-10 px-6 py-20 text-center space-y-8 animate-in fade-in duration-700">
+        
+        <div className="relative z-10 w-full max-w-sm flex flex-col items-center text-center space-y-10 animate-in fade-in zoom-in duration-1000">
+          {/* Main Visual */}
           <div className="relative">
-            <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center text-primary/30">
-              <Heart className="w-12 h-12" />
+            <div className="w-32 h-32 bg-primary/5 rounded-[40px] flex items-center justify-center rotate-3 border border-primary/10 shadow-inner">
+              <Heart className="w-14 h-14 text-primary/40 animate-pulse" />
             </div>
-            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-white rounded-full shadow-sm flex items-center justify-center border border-border/40">
-              <div className="w-5 h-5 bg-secondary/30 rounded-full animate-pulse" />
+            <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-primary/20 rotate-[-10deg]">
+              <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+            </div>
+            <div className="absolute -bottom-3 -left-3 w-12 h-12 bg-accent/5 rounded-2xl flex items-center justify-center border border-accent/10">
+              <ShoppingBag className="w-6 h-6 text-accent/20" />
             </div>
           </div>
-          <div className="space-y-2">
-            <h1 className="text-xl font-black text-foreground">{t('navFavorites')}</h1>
-            <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest px-8 leading-relaxed opacity-60">
+
+          {/* Text Content */}
+          <div className="space-y-3">
+            <h1 className="text-2xl font-black text-primary tracking-tight">
+              {t('navFavorites')}
+            </h1>
+            <div className="h-1 w-10 bg-primary/20 mx-auto rounded-full" />
+            <p className="text-muted-foreground text-[11px] font-bold uppercase tracking-[0.2em] max-w-[240px] leading-relaxed">
               {t('favoritesEmpty')}
             </p>
           </div>
-          <Link href="/menu">
-            <Button size="lg" className="rounded-md bg-primary h-12 font-black px-10 shadow-lg active:scale-95 transition-all">
-              {language === 'ar' ? 'اكتشاف المنيو' : 'Explore Menu'}
+
+          {/* Action Button */}
+          <Link href="/menu" className="w-full">
+            <Button size="lg" className="w-full rounded-xl bg-primary hover:bg-accent text-white h-14 font-black px-10 shadow-xl shadow-primary/20 active:scale-95 transition-all group gap-3">
+              <span>{language === 'ar' ? 'اكتشاف أطباقنا الشهية' : 'Explore Our Menu'}</span>
+              <ArrowLeft className={cn("w-4 h-4 transition-transform group-hover:-translate-x-1", language === 'en' && "rotate-180")} />
             </Button>
           </Link>
+          
+          <p className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.3em]">
+            Chef Ayo Boutique
+          </p>
         </div>
       </div>
     );
