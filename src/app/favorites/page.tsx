@@ -161,14 +161,8 @@ export default function FavoritesPage() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4">
         {/* Header - Attractive Centered Phrase */}
         <div className="py-6 text-center border-b border-border/30 relative">
-          <button 
-            onClick={() => router.back()} 
-            className="absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-          >
-            {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-          </button>
           <h1 className="text-lg md:text-xl font-black text-foreground tracking-tight px-10">
-            {language === 'ar' ? 'أطباقكِ المفضلة.. منتقاة بكل حب 😋✨' : 'Your favorite dishes.. selected with love 😋✨'}
+            {language === 'ar' ? 'أطباقكِ المفضلة.. منتقاة بكل حب' : 'Your favorite dishes.. selected with love'}
           </h1>
         </div>
 
@@ -308,7 +302,7 @@ export default function FavoritesPage() {
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
                       <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all">
-                        <Minus className="w-3 h-3" />
+                        <minus className="w-3 h-3" />
                       </button>
                       <span className="text-xs font-black min-w-[28px] text-center">{modalQty}</span>
                       <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
