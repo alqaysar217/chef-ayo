@@ -70,7 +70,8 @@ export default function Navbar() {
   return (
     <nav className={cn(
       "sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full transition-transform duration-300",
-      !isVisible && !isMenuOpen ? "-translate-y-full" : "translate-y-0"
+      // نستخدم mounted لضمان عدم حدوث تعارض Hydration عند أول رندرة
+      mounted && !isVisible && !isMenuOpen ? "-translate-y-full" : "translate-y-0"
     )}>
       <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
