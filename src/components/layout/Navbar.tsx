@@ -190,9 +190,14 @@ export default function Navbar() {
                   </div>
                   
                   <div className="text-center pt-2 opacity-30">
-                    <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">
-                      Handmade with Love
-                    </p>
+                    <a 
+                      href="https://www.instagram.com/mahmoud_codes/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] hover:text-primary transition-colors block"
+                    >
+                      تطوير م. محمود حساني
+                    </a>
                   </div>
                 </div>
               </div>

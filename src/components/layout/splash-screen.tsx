@@ -40,8 +40,15 @@ export function SplashScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-12 text-[9px] font-black text-gray-300 uppercase tracking-[0.3em] font-body">
-        Handmade with Love
+      <div className="absolute bottom-12 text-center w-full">
+        <a 
+          href="https://www.instagram.com/mahmoud_codes/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-[9px] font-black text-gray-300 uppercase tracking-[0.3em] font-body hover:text-primary transition-colors"
+        >
+          تطوير م. محمود حساني
+        </a>
       </div>
     </div>
   )
