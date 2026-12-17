@@ -39,7 +39,7 @@ export function FloatingActions() {
           <img 
             src="/ai-chat.gif" 
             alt="AI Assistant" 
-            className="w-full h-full object-cover"
+            className="w-[80%] h-[80%] object-contain"
           />
         </Button>
 
