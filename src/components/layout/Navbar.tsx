@@ -146,28 +146,28 @@ export default function Navbar() {
                 </div>
 
                 {/* Sidebar Footer with Social Links and Dev Credit */}
-                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-4">
-                  <div className="space-y-3">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest px-1 text-center">
+                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
+                  <div className="space-y-4">
+                    <p className="text-[11px] font-black text-primary uppercase tracking-widest px-1 text-center">
                       التواصل مع الشيف
                     </p>
                     <div className="flex gap-2">
                       <Button 
                         variant="outline" 
-                        className="flex-1 h-10 rounded-md border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
+                        className="flex-1 h-12 rounded-md border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
-                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
+                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-xs">
                           <MessageCircle className="w-4 h-4" />
                           <span>واتساب</span>
                         </a>
                       </Button>
                       <Button 
                         variant="outline" 
-                        className="flex-1 h-10 rounded-md border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
+                        className="flex-1 h-12 rounded-md border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
-                        <a href={`https://www.instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
+                        <a href={`https://www.instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-xs">
                           <Instagram className="w-4 h-4" />
                           <span>إنستقرام</span>
                         </a>
