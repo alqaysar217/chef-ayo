@@ -37,9 +37,10 @@ export default function RootLayout({
               <main className="flex-grow pb-safe-nav pt-16">
                 {children}
               </main>
+              {/* Note: Order matters for hydration. Fixed/Absolute items placed last avoid indexing issues */}
               <FloatingActions />
-              <FloatingCart />
               <BottomNav />
+              <FloatingCart />
               <Toaster />
             </div>
           </AppProvider>

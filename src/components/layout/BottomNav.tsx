@@ -14,16 +14,15 @@ export default function BottomNav() {
 
   useEffect(() => {
     setMounted(true);
-    // Visibility logic is kept in context to avoid flicker
-    if (pathname === '/ai-assistant' || pathname?.startsWith('/admin')) {
+    if (pathname === '/ai-assistant' || pathname?.startsWith('/admin') || pathname === '/admin/login') {
       if (isBottomNavVisible) setBottomNavVisible(false);
     } else {
       if (!isBottomNavVisible) setBottomNavVisible(true);
     }
   }, [pathname, isBottomNavVisible, setBottomNavVisible]);
 
-  // Static check for initial render consistency
-  const isHiddenRoute = pathname === '/ai-assistant' || pathname?.startsWith('/admin');
+  // Static check for route hiding - can be done on server
+  const isHiddenRoute = pathname === '/ai-assistant' || pathname?.startsWith('/admin') || pathname === '/admin/login';
   if (isHiddenRoute || !isBottomNavVisible) return null;
 
   const navItems = [
@@ -55,7 +54,7 @@ export default function BottomNav() {
                   "w-[20px] h-[20px]", 
                   isActive && "stroke-[2.5px]"
                 )} />
-                {/* Badge renders only after mount to avoid hydration mismatch */}
+                {/* Badge renders only after mount to avoid hydration mismatch while keeping the rest fast */}
                 {mounted && item.badge !== undefined && item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-background">
                     {item.badge}

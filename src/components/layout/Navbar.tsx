@@ -46,7 +46,7 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
-        {/* Logo Section */}
+        {/* Logo Section - Separated Links to avoid nested <a> tag errors */}
         <div className="flex items-center gap-2.5">
           <Link href="/" className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
             <Image

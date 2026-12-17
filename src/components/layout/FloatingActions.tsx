@@ -15,12 +15,11 @@ export function FloatingActions() {
     setMounted(true);
   }, []);
 
-  // Determine visibility
+  // Determine visibility - can be checked on server too
   const isChatPage = pathname === '/ai-assistant';
-  const isAdminPage = pathname?.startsWith('/admin');
+  const isAdminPage = pathname?.startsWith('/admin') || pathname === '/admin/login';
   
-  // Return null during SSR and on specific pages to ensure order stability
-  if (!mounted || isChatPage || isAdminPage) return null;
+  if (isChatPage || isAdminPage) return null;
 
   const handleWhatsApp = () => {
     window.open(`https://wa.me/${whatsappNumber}`, '_blank');
