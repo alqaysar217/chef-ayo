@@ -125,12 +125,6 @@ export default function FavoritesPage() {
             <div className="w-32 h-32 bg-primary/5 rounded-[40px] flex items-center justify-center rotate-3 border border-primary/10 shadow-inner">
               <Heart className="w-14 h-14 text-primary/40 animate-pulse" />
             </div>
-            <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-primary/20 rotate-[-10deg]">
-              <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-            </div>
-            <div className="absolute -bottom-3 -left-3 w-12 h-12 bg-accent/5 rounded-2xl flex items-center justify-center border border-accent/10">
-              <ShoppingBag className="w-6 h-6 text-accent/20" />
-            </div>
           </div>
 
           {/* Text Content */}
