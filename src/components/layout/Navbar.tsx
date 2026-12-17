@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   ShoppingBag, Search, Menu, Grid, Bot, Heart, 
-  Info, Star, X, Instagram, MessageCircle, Sparkles
+  Info, Star, X, Instagram, MessageCircle
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -132,11 +132,11 @@ export default function Navbar() {
                         href={link.href}
                         onClick={() => setIsMenuOpen(false)}
                         className={cn(
-                          "flex items-center gap-4 p-4 rounded-xl transition-all group active:scale-[0.98]",
+                          "flex items-center gap-4 p-4 rounded-md transition-all group active:scale-[0.98]",
                           isActive ? "bg-primary text-white shadow-lg shadow-primary/20 scale-[1.02]" : "hover:bg-primary/5 text-foreground/80"
                         )}
                       >
-                        <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center transition-colors", isActive ? "bg-white/20 text-white" : "bg-secondary/30 text-primary group-hover:bg-primary group-hover:text-white")}>
+                        <div className={cn("w-9 h-9 rounded-md flex items-center justify-center transition-colors", isActive ? "bg-white/20 text-white" : "bg-secondary/30 text-primary group-hover:bg-primary group-hover:text-white")}>
                           <link.icon className="w-4.5 h-4.5" />
                         </div>
                         <span className={cn("text-sm font-black transition-colors", isActive ? "text-white" : "group-hover:text-primary")}>{link.label}</span>
@@ -148,15 +148,14 @@ export default function Navbar() {
                 {/* Sidebar Footer with Social Links and Dev Credit */}
                 <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-4">
                   <div className="space-y-3">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest px-1 flex items-center gap-2">
-                      <Sparkles className="w-3 h-3" />
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest px-1 text-center">
                       التواصل مع الشيف
                     </p>
                     <div className="flex gap-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="flex-1 h-11 rounded-xl border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
+                        className="flex-1 h-10 rounded-md border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
                         <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
@@ -167,7 +166,7 @@ export default function Navbar() {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="flex-1 h-11 rounded-xl border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
+                        className="flex-1 h-10 rounded-md border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
                         <a href={`https://www.instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer" className="w-full h-full flex items-center justify-center gap-2 text-[11px]">
