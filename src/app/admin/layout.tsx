@@ -53,15 +53,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </SheetTrigger>
             <SheetContent side="right" className="w-72 p-0 border-none">
               <div className="flex flex-col h-full bg-white">
-                <div className="p-6 border-b border-slate-100 flex items-center gap-3 bg-primary/5">
+                <SheetHeader className="p-6 border-b border-slate-100 flex flex-row items-center gap-3 bg-primary/5 text-right space-y-0">
                   <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary shadow-sm">
                     <ChefHat className="w-6 h-6" />
                   </div>
-                  <div>
-                    <h1 className="text-sm font-black text-slate-800 uppercase">إدارة شيف آية</h1>
+                  <div className="text-right">
+                    <SheetTitle className="text-sm font-black text-slate-800 uppercase">إدارة شيف آية</SheetTitle>
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
                   </div>
-                </div>
+                </SheetHeader>
 
                 <nav className="flex-grow p-4 space-y-1">
                   {navItems.map((item) => {
