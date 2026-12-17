@@ -1,5 +1,17 @@
-# Firebase Studio
 
-This is a NextJS starter in Firebase Studio.
+# CHEF AYO Boutique
 
-To get started, take a look at src/app/page.tsx.
+تطبيق متخصص للأكلات والحلويات المنزلية المحضرة بكل حب وشغف.
+
+## المميزات الحالية:
+- استعراض المنيو الكامل مع تفاصيل الأطباق.
+- نظام سلة مشتريات متكامل للطلب عبر واتساب.
+- مساعد ذكي مدعوم بالذكاء الاصطناعي لاقتراح الوجبات.
+- واجهة عصرية وسهلة الاستخدام باللغتين العربية والإنجليزية.
+- صفحة خاصة بآراء وتقييمات العملاء.
+
+## التقنيات المستخدمة:
+- Next.js 15 (App Router)
+- Firebase (Firestore & Auth)
+- Genkit (AI Flows)
+- Tailwind CSS & Shadcn UI
