@@ -30,11 +30,12 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
-  // الحماية من تعارض Hydration: لا نعرض البار العلوي في صفحات الإدارة
+  // الحماية من تعارض Hydration
+  if (!mounted) return null;
+  
+  // إذا كنا في صفحة إدارة، لا نعرض البار العلوي الخاص بالعميل أبداً
   const isAdminPage = pathname?.startsWith('/admin');
-
-  // إذا لم يكتمل تحميل المكون على المتصفح أو كنا في صفحة إدارة، نعرض حاوية فارغة مستقرة
-  if (!mounted || isAdminPage) return null;
+  if (isAdminPage) return null;
 
   const safeLanguage = language || 'ar';
   const safeCartCount = cartCount || 0;
@@ -192,7 +193,7 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
-      {/* سبيسر لمنع المحتوى من الاختفاء تحت البار الثابت، لا يظهر في صفحات الإدارة */}
+      {/* سبيسر لمنع المحتوى من الاختفاء تحت البار الثابت */}
       <div className="h-16" />
     </>
   );
