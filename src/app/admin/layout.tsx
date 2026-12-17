@@ -1,8 +1,9 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
@@ -13,7 +14,6 @@ import {
   Menu,
   ChevronLeft,
   LogOut,
-  ChefHat,
   X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -24,11 +24,19 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   const navItems = [
     { href: '/admin', label: 'الرئيسية', icon: LayoutDashboard },
@@ -38,30 +46,57 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/ai', label: 'ذكاء الشيف', icon: BrainCircuit },
   ];
 
-  const currentLabel = navItems.find(i => i.href === pathname)?.label || 'لوحة التحكم';
-
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 font-tajawal" dir="rtl">
-      {/* Mobile-Friendly Header */}
+    <div className="flex flex-col min-h-screen bg-slate-50 font-cairo" dir="rtl">
+      {/* Mobile-Friendly Header - Optimized for Chef Ayo Admin */}
       <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-50">
-        <div className="flex items-center gap-3">
+        {/* Right side: Logo and Name (Start in RTL) */}
+        <div className="flex items-center gap-2.5">
+          <div className="relative w-9 h-9 overflow-hidden rounded-md bg-white border border-slate-100 shadow-sm">
+            <Link href="/admin">
+              <Image
+                src="/logo.png?v=2"
+                alt="Chef Ayo"
+                fill
+                className="object-contain p-1.5"
+                unoptimized
+              />
+            </Link>
+          </div>
+          <div className="flex flex-col -space-y-1 text-right">
+            <h1 className="text-sm font-black text-slate-800 uppercase tracking-tighter">شيف آية</h1>
+            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">إدارة البوتيك</span>
+          </div>
+        </div>
+        
+        {/* Left side: Preview and Menu Trigger (End in RTL) */}
+        <div className="flex items-center gap-1">
+          <Link href="/" className="text-[9px] font-black text-primary border border-primary/20 px-3 py-1.5 rounded-md hover:bg-primary/5 transition-colors ml-2">
+            معاينة
+          </Link>
+
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-slate-600">
+              <Button variant="ghost" size="icon" className="text-slate-600 w-10 h-10">
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 p-0 border-none">
-              <div className="flex flex-col h-full bg-white">
-                <SheetHeader className="p-6 border-b border-slate-100 flex flex-row items-center gap-3 bg-primary/5 text-right space-y-0">
-                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary shadow-sm">
-                    <ChefHat className="w-6 h-6" />
+            <SheetContent side="right" className="w-72 p-0 border-none bg-white font-tajawal">
+              <div className="flex flex-col h-full">
+                <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-primary/5">
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary shadow-sm border border-primary/10 overflow-hidden">
+                      <Image src="/logo.png?v=2" alt="Chef Ayo" width={32} height={32} className="object-contain p-1" unoptimized />
+                    </div>
+                    <div className="text-right">
+                      <SheetTitle className="text-sm font-black text-slate-800 uppercase">لوحة التحكم</SheetTitle>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <SheetTitle className="text-sm font-black text-slate-800 uppercase">إدارة شيف آية</SheetTitle>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
-                  </div>
-                </SheetHeader>
+                  <SheetClose className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm border border-border/20 text-muted-foreground active:scale-90 transition-all outline-none">
+                    <X className="w-4 h-4" />
+                  </SheetClose>
+                </div>
 
                 <nav className="flex-grow p-4 space-y-1">
                   {navItems.map((item) => {
@@ -97,12 +132,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
             </SheetContent>
           </Sheet>
-          <h2 className="text-sm font-black text-slate-700">{currentLabel}</h2>
         </div>
-        
-        <Link href="/" className="text-[10px] font-black text-primary border border-primary/20 px-3 py-1.5 rounded-md hover:bg-primary/5 transition-colors">
-          معاينة
-        </Link>
       </header>
 
       {/* Main Content */}
