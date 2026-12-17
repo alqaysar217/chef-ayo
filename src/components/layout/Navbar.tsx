@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -30,7 +31,6 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
-  // Use defaults for SSR to match the initial client render
   const safeLanguage = language || 'ar';
   const safeCartCount = mounted ? cartCount : 0;
 
@@ -49,7 +49,7 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
-        {/* Logo Section */}
+        {/* Logo Section - Removed Admin Link */}
         <div className="flex items-center gap-2.5">
           <div className="relative w-10 h-10 overflow-hidden rounded-md shadow-sm active:scale-95 transition-transform bg-white shrink-0">
             <Link href="/">
@@ -67,9 +67,9 @@ export default function Navbar() {
             <Link href="/" className="text-sm font-black text-foreground tracking-tighter uppercase hover:text-primary transition-colors">
               {safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
             </Link>
-            <Link href="/admin/login" className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase hover:text-primary transition-colors">
+            <span className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase">
               Boutique
-            </Link>
+            </span>
           </div>
         </div>
 
@@ -145,7 +145,6 @@ export default function Navbar() {
                   })}
                 </div>
 
-                {/* Sidebar Footer with Social Links and Dev Credit */}
                 <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
                   <div className="space-y-4">
                     <p className="text-[11px] font-black text-primary uppercase tracking-widest px-1 text-center">
