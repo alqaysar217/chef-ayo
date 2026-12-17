@@ -42,6 +42,9 @@ interface AppContextType {
   favorites: Product[];
   toggleFavorite: (product: Product) => void;
   isFavorite: (productId: string) => boolean;
+  isBottomNavVisible: boolean;
+  setBottomNavVisible: (visible: boolean) => void;
+  toggleBottomNav: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -50,6 +53,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>('ar');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [favorites, setFavorites] = useState<Product[]>([]);
+  const [isBottomNavVisible, setBottomNavVisible] = useState(true);
 
   useEffect(() => {
     const savedLang = localStorage.getItem('chefayo_lang') as Language;
@@ -119,6 +123,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
+  const toggleBottomNav = () => setBottomNavVisible(!isBottomNavVisible);
+
   return (
     <AppContext.Provider value={{ 
       language, 
@@ -133,7 +139,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       cartCount,
       favorites,
       toggleFavorite,
-      isFavorite
+      isFavorite,
+      isBottomNavVisible,
+      setBottomNavVisible,
+      toggleBottomNav
     }}>
       {children}
     </AppContext.Provider>

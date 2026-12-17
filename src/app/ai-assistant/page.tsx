@@ -3,8 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Send, ArrowRight, ArrowLeft, Bot, User, Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Send, Bot, User, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 
@@ -16,8 +15,7 @@ interface Message {
 }
 
 export default function AIAssistantPage() {
-  const { t, language } = useApp();
-  const router = useRouter();
+  const { language, isBottomNavVisible } = useApp();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -77,17 +75,20 @@ export default function AIAssistantPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-136px)] bg-background">
+    <div className={cn(
+      "flex flex-col bg-background transition-all duration-300",
+      isBottomNavVisible ? "h-[calc(100vh-136px)]" : "h-[calc(100vh-64px)]"
+    )}>
       {/* Chat Area */}
       <div 
         ref={scrollRef}
-        className="flex-grow overflow-y-auto p-4 space-y-4 no-scrollbar"
+        className="flex-grow overflow-y-auto p-4 space-y-6 no-scrollbar bg-[#f0f2f5]/30"
       >
         {messages.map((msg) => (
           <div 
             key={msg.id} 
             className={cn(
-              "flex items-end gap-2 max-w-[85%]",
+              "flex items-end gap-2 max-w-[88%] animate-in fade-in slide-in-from-bottom-2 duration-300",
               msg.sender === 'user' ? "mr-0 ml-auto flex-row-reverse" : "mr-auto ml-0"
             )}
           >
@@ -95,20 +96,26 @@ export default function AIAssistantPage() {
               "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-border/20 shadow-sm",
               msg.sender === 'user' ? "bg-accent text-white" : "bg-white text-primary"
             )}>
-              {msg.sender === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+              {msg.sender === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className={cn("w-3.5 h-3.5", !isLoading && "animate-pulse")} />}
             </div>
             <div className={cn(
-              "p-3 rounded-2xl text-xs font-bold leading-relaxed shadow-sm",
+              "p-3 rounded-2xl text-xs font-bold leading-relaxed shadow-sm relative",
               msg.sender === 'user' 
                 ? "bg-accent text-white rounded-br-none" 
                 : "bg-white text-foreground border border-border/20 rounded-bl-none"
             )}>
               {msg.text}
+              <span className={cn(
+                "text-[8px] opacity-60 mt-1 block",
+                msg.sender === 'user' ? "text-right" : "text-left"
+              )}>
+                {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
             </div>
           </div>
         ))}
         {isLoading && (
-          <div className="flex items-end gap-2 max-w-[85%] mr-auto ml-0">
+          <div className="flex items-end gap-2 max-w-[85%] mr-auto ml-0 animate-in fade-in duration-300">
             <div className="w-7 h-7 rounded-full bg-white text-primary flex items-center justify-center shrink-0 border border-border/20">
               <Bot className="w-3.5 h-3.5 animate-pulse" />
             </div>

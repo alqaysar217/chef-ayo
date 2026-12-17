@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Grid, Bot, Heart, Info } from 'lucide-react';
@@ -8,8 +8,17 @@ import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 export default function BottomNav() {
-  const { t, favorites } = useApp();
+  const { t, favorites, isBottomNavVisible, setBottomNavVisible } = useApp();
   const pathname = usePathname();
+
+  useEffect(() => {
+    // Automatically hide bottom nav on AI Assistant page
+    if (pathname === '/ai-assistant') {
+      setBottomNavVisible(false);
+    } else {
+      setBottomNavVisible(true);
+    }
+  }, [pathname, setBottomNavVisible]);
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
@@ -19,8 +28,10 @@ export default function BottomNav() {
     { href: '/about', label: t('navAbout'), icon: Info },
   ];
 
+  if (!isBottomNavVisible) return null;
+
   return (
-    <div className="fixed bottom-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px] w-full max-w-[450px] left-1/2 -translate-x-1/2 md:max-w-[450px]">
+    <div className="fixed bottom-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px] w-full max-w-[450px] left-1/2 -translate-x-1/2 md:max-w-[450px] transition-all duration-300 animate-in slide-in-from-bottom-full">
       <div className="flex justify-between items-center h-full">
         {navItems.map((item) => {
           const isActive = pathname === item.href;

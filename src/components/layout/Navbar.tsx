@@ -1,15 +1,14 @@
-
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingBag, Globe, Search } from 'lucide-react';
+import { ShoppingBag, Globe, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 
 export default function Navbar() {
-  const { t, language, setLanguage, cartCount } = useApp();
+  const { t, language, setLanguage, cartCount, isBottomNavVisible, toggleBottomNav } = useApp();
 
   const toggleLanguage = () => {
     setLanguage(language === 'ar' ? 'en' : 'ar');
@@ -40,6 +39,16 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleBottomNav}
+            title={isBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
+            className="w-9 h-9 rounded-full text-primary active:scale-90 transition-all"
+          >
+            {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+          </Button>
+
           <Button
             variant="ghost"
             size="icon"
