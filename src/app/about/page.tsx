@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { 
   Instagram, MessageCircle, MapPin, 
   Heart, Truck, 
-  ShoppingBag, Utensils, CheckCircle2
+  ShoppingBag, Utensils, CheckCircle2,
+  BookOpen
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -72,18 +73,25 @@ export default function AboutPage() {
       </section>
 
       <div className="px-5 -mt-8 relative z-10 space-y-6">
-        {/* Intro Card */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-md shadow-xl shadow-primary/5 border border-primary/10 p-6 space-y-4">
-          <div className="flex items-center gap-3 border-b border-border/20 pb-4">
-            <div className="h-2 w-10 bg-primary rounded-full" />
+        {/* Intro Card - Updated with Stripes and Icon */}
+        <div className="relative bg-white/95 backdrop-blur-sm rounded-md shadow-xl shadow-primary/5 border border-primary/10 p-6 space-y-4 overflow-hidden">
+          {/* Striped Background Pattern */}
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+               style={{ backgroundImage: 'linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 50%, currentColor 50%, currentColor 75%, transparent 75%, transparent)' , backgroundSize: '12px 12px'}} 
+          />
+          
+          <div className="relative z-10 flex items-center gap-3 border-b border-border/20 pb-4">
+            <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center text-primary">
+              <BookOpen className="w-4 h-4" />
+            </div>
             <h2 className="text-sm font-black text-foreground uppercase tracking-tight">قصتنا وشغفنا</h2>
           </div>
-          <p className="text-[13px] font-medium text-muted-foreground leading-[1.8] text-justify">
+          <p className="relative z-10 text-[13px] font-medium text-muted-foreground leading-[1.8] text-justify">
             {t('aboutContent')}
           </p>
         </div>
 
-        {/* Quick Info Grid - Updated with Stripes and Icons */}
+        {/* Quick Info Grid */}
         <div className="grid grid-cols-2 gap-3">
           <div className="relative bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all overflow-hidden group">
             {/* Striped Background Pattern */}
