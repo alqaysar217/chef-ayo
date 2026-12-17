@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   ShoppingBag, Search, Menu, Grid, Bot, Heart, 
-  Info, Star, X, Instagram, MessageCircle
+  Info, Star, X, Instagram, MessageCircle, Home
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export default function Navbar() {
   const safeCartCount = mounted ? cartCount : 0;
 
   const navLinks = [
-    { href: '/', label: t('navHome'), icon: Grid },
+    { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
     { href: '/ai-assistant', label: t('navAI'), icon: Bot },
     { href: '/favorites', label: t('navFavorites'), icon: Heart },
@@ -154,7 +154,6 @@ export default function Navbar() {
                     <div className="flex gap-2">
                       <Button 
                         variant="outline" 
-                        size="sm" 
                         className="flex-1 h-10 rounded-md border-primary/20 text-primary font-black p-0 bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
@@ -165,7 +164,6 @@ export default function Navbar() {
                       </Button>
                       <Button 
                         variant="outline" 
-                        size="sm" 
                         className="flex-1 h-10 rounded-md border-accent/20 text-accent font-black p-0 bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all overflow-hidden"
                         asChild
                       >
