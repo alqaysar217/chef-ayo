@@ -15,6 +15,15 @@ let auth: Auth | null = null;
  * Ensures that Firestore is initialized with the correct settings only once.
  */
 export function initializeFirebase() {
+  // Ensure this only runs on the client
+  if (typeof window === 'undefined') {
+    return {
+      firebaseApp: null as any,
+      auth: null as any,
+      firestore: null as any,
+    };
+  }
+
   if (!getApps().length) {
     firebaseApp = initializeApp(firebaseConfig);
   } else {
@@ -24,12 +33,19 @@ export function initializeFirebase() {
   // Only initialize Firestore if it hasn't been initialized yet
   if (!firestore) {
     try {
-      firestore = initializeFirestore(firebaseApp, {
-        experimentalForceLongPolling: true,
-      });
-    } catch (e) {
-      // If already initialized, get the existing instance
+      // First, try to get the existing Firestore instance to avoid re-initialization errors
+      // getFirestore() will return the default instance if it's already been initialized
       firestore = getFirestore(firebaseApp);
+    } catch (e) {
+      // If it hasn't been initialized at all, initialize it with required settings
+      try {
+        firestore = initializeFirestore(firebaseApp, {
+          experimentalForceLongPolling: true,
+        });
+      } catch (innerError) {
+        // Ultimate fallback to prevent application crash
+        firestore = getFirestore(firebaseApp);
+      }
     }
   }
 
