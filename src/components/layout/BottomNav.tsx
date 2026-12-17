@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Grid, Bot, Heart, Info } from 'lucide-react';
@@ -10,6 +10,11 @@ import { cn } from '@/lib/utils';
 export default function BottomNav() {
   const { t, favorites, isBottomNavVisible, setBottomNavVisible } = useApp();
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     // Automatically hide bottom nav on AI Assistant page
@@ -20,6 +25,9 @@ export default function BottomNav() {
     }
   }, [pathname, setBottomNavVisible]);
 
+  // ننتظر التحميل على المتصفح لمنع أخطاء الـ Hydration الناتجة عن اختلاف البيانات بين السيرفر والعميل
+  if (!mounted || !isBottomNavVisible) return null;
+
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
@@ -27,8 +35,6 @@ export default function BottomNav() {
     { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
     { href: '/about', label: t('navAbout'), icon: Info },
   ];
-
-  if (!isBottomNavVisible) return null;
 
   return (
     <div className="fixed bottom-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 px-4 py-3 pb-safe shadow-[0_-1px_4px_rgba(0,0,0,0.02)] h-[72px] w-full max-w-[450px] left-1/2 -translate-x-1/2 md:max-w-[450px] transition-all duration-300 animate-in slide-in-from-bottom-full">
