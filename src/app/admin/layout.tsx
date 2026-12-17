@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   LayoutDashboard, 
   Grid, 
@@ -15,7 +15,8 @@ import {
   ChevronLeft,
   LogOut,
   X,
-  Eye
+  Eye,
+  Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -27,9 +28,14 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -37,7 +43,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  useEffect(() => {
+    if (mounted && !isUserLoading && !user && pathname !== '/admin/login') {
+      router.push('/admin/login');
+    }
+  }, [user, isUserLoading, mounted, pathname, router]);
+
+  if (!mounted || isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background" dir="rtl">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Checking Access</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If on login page, don't show the admin UI wrapper
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/admin/login');
+  };
 
   const navItems = [
     { href: '/admin', label: 'الرئيسية', icon: LayoutDashboard },
@@ -49,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-tajawal relative overflow-hidden" dir="rtl">
-      {/* Thin Line Geometric Background Pattern - Same as Client App */}
+      {/* Thin Line Geometric Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -78,8 +109,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </div>
           <div className="flex flex-col -space-y-1 text-right">
-            <h1 className="text-sm font-black text-foreground uppercase tracking-tighter">شيف آية</h1>
-            <span className="text-[8px] font-bold text-primary uppercase tracking-widest">إدارة البوتيك</span>
+            <h1 className="text-sm font-black text-foreground uppercase tracking-tighter">Chef Ayo</h1>
+            <span className="text-[8px] font-bold text-primary uppercase tracking-widest">Admin Control</span>
           </div>
         </div>
         
@@ -102,8 +133,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <Image src="/logo.png?v=2" alt="Chef Ayo" width={32} height={32} className="object-contain p-1" unoptimized />
                     </div>
                     <div className="text-right">
-                      <SheetTitle className="text-sm font-black text-foreground uppercase">لوحة التحكم</SheetTitle>
-                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Admin Panel</p>
+                      <SheetTitle className="text-sm font-black text-foreground uppercase">Control Panel</SheetTitle>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Administrator</p>
                     </div>
                   </div>
                   <SheetClose className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm border border-border/20 text-muted-foreground active:scale-90 transition-all outline-none">
@@ -137,7 +168,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </nav>
 
                 <div className="p-4 border-t border-border/20 mt-auto bg-secondary/10">
-                  <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/5 font-black">
+                  <Button 
+                    variant="ghost" 
+                    onClick={handleLogout}
+                    className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/5 font-black"
+                  >
                     <LogOut className="w-5 h-5" />
                     <span className="text-sm">تسجيل الخروج</span>
                   </Button>
