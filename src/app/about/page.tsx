@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { 
   Instagram, MessageCircle, MapPin, 
-  Heart, Sparkles, ChefHat, Truck, ArrowRight,
+  Heart, Truck, 
   ShoppingBag, Utensils, CheckCircle2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -32,14 +32,20 @@ export default function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/20" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-          <div className="w-16 h-16 rounded-xl bg-primary/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white mb-4 animate-in zoom-in duration-700">
-            <ChefHat className="w-9 h-9" />
+          <div className="w-20 h-20 rounded-xl bg-white border border-white/30 flex items-center justify-center mb-4 animate-in zoom-in duration-700 shadow-xl overflow-hidden">
+            <Image 
+              src="/logo.png?v=2" 
+              alt="Chef Ayo Logo" 
+              width={70} 
+              height={70} 
+              className="object-contain p-2"
+              unoptimized
+            />
           </div>
           <h1 className="text-3xl font-black text-white tracking-tighter mb-1 drop-shadow-lg">
             {t('brandName')}
           </h1>
           <p className="text-[10px] font-black text-primary-foreground/90 uppercase tracking-[0.2em] flex items-center gap-2">
-            <Sparkles className="w-3 h-3 text-amber-400" />
             {t('slogan')}
           </p>
         </div>
@@ -125,8 +131,7 @@ export default function AboutPage() {
         <div className="text-center py-10 opacity-30">
           <div className="flex justify-center gap-2 mb-3">
             <Heart className="w-3 h-3 fill-primary text-primary" />
-            <Utensils className="w-3 h-3 text-primary" />
-            <Sparkles className="w-3 h-3 fill-primary text-primary" />
+            <Utensils className="h-3 w-3 text-primary" />
           </div>
           <p className="text-[10px] font-black uppercase tracking-[0.4em]">{t('brandName')} Boutique</p>
         </div>
