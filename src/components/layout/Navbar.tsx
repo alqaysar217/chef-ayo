@@ -42,16 +42,6 @@ export default function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={toggleBottomNav}
-            title={isBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
-            className="w-9 h-9 rounded-full text-primary active:scale-90 transition-all"
-          >
-            {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon"
             onClick={toggleLanguage}
             className="w-9 h-9 rounded-full text-foreground/70"
           >
@@ -72,6 +62,17 @@ export default function Navbar() {
               )}
             </Button>
           </Link>
+
+          {/* Toggle Bottom Nav Button - Placed before Search */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleBottomNav}
+            title={isBottomNavVisible ? "إخفاء الشريط السفلي" : "إظهار الشريط السفلي"}
+            className="w-9 h-9 rounded-full text-primary active:scale-90 transition-all"
+          >
+            {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+          </Button>
           
           <Link href="/menu?focus=true">
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full text-foreground/70">
