@@ -83,24 +83,40 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Quick Info Grid - Animated Icons Version */}
+        {/* Quick Info Grid - Updated with Stripes and Icons */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all">
-            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 overflow-hidden">
+          <div className="relative bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all overflow-hidden group">
+            {/* Striped Background Pattern */}
+            <div className="absolute inset-0 opacity-[0.04] pointer-events-none" 
+                 style={{ backgroundImage: 'linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 50%, currentColor 50%, currentColor 75%, transparent 75%, transparent)' , backgroundSize: '8px 8px'}} 
+            />
+            
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 overflow-hidden relative z-10">
               <img src="/Location.gif" alt="Location" className="w-8 h-8 object-contain" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest mb-0.5">المقر</p>
+            <div className="min-w-0 relative z-10">
+              <div className="flex items-center gap-1 mb-0.5">
+                <MapPin className="w-2.5 h-2.5 text-primary/70" />
+                <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest">المقر</p>
+              </div>
               <p className="text-[11px] font-black text-foreground truncate">العراق - ديالى</p>
             </div>
           </div>
           
-          <div className="bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all">
-            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 overflow-hidden">
+          <div className="relative bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all overflow-hidden group">
+            {/* Striped Background Pattern */}
+            <div className="absolute inset-0 opacity-[0.04] pointer-events-none" 
+                 style={{ backgroundImage: 'linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 50%, currentColor 50%, currentColor 75%, transparent 75%, transparent)' , backgroundSize: '8px 8px'}} 
+            />
+            
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 overflow-hidden relative z-10">
               <img src="/Delivery.gif" alt="Delivery" className="w-8 h-8 object-contain" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest mb-0.5">التوصيل</p>
+            <div className="min-w-0 relative z-10">
+              <div className="flex items-center gap-1 mb-0.5">
+                <Truck className="w-2.5 h-2.5 text-primary/70" />
+                <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest">التوصيل</p>
+              </div>
               <p className="text-[11px] font-black text-foreground truncate">ديالى حصراً</p>
             </div>
           </div>
