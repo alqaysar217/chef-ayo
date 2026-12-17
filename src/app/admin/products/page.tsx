@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { 
   Plus, 
   Trash2, 
@@ -112,32 +112,32 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-xl font-black text-slate-800">إدارة المنتجات</h1>
-          <p className="text-slate-500 text-[11px] font-bold">إدارة المنيو وتحديث الأسعار والصور.</p>
+          <h1 className="text-xl font-black text-foreground">إدارة المنتجات</h1>
+          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest">تحديث المنيو والأسعار</p>
         </div>
         <Button 
           onClick={() => { setIsAdding(true); setEditingId(null); resetForm(); }}
-          className="bg-primary hover:bg-accent text-white gap-2 h-10 px-6 rounded-lg text-xs font-black shadow-lg shadow-primary/10"
+          className="bg-primary hover:bg-accent text-white gap-2 h-11 rounded-md text-[11px] font-black shadow-lg shadow-primary/20"
         >
           <Plus className="w-4 h-4" />
           إضافة منتج جديد
         </Button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="relative flex-grow">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
-            placeholder="ابحث عن منتج بالاسم..." 
-            className="pr-10 h-11 bg-white border-slate-200 text-xs font-bold focus:ring-primary/10"
+            placeholder="ابحث عن منتج..." 
+            className="pr-10 h-11 bg-white/80 border-border/40 text-[11px] font-bold"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
-          <SelectTrigger className="w-full md:w-48 h-11 bg-white border-slate-200 text-xs font-bold">
+          <SelectTrigger className="w-full h-11 bg-white/80 border-border/40 text-[11px] font-black">
             <div className="flex items-center gap-2">
               <Filter className="w-3 h-3 text-primary" />
               <SelectValue placeholder="تصفية حسب القسم" />
@@ -153,31 +153,29 @@ export default function AdminProducts() {
       </div>
 
       {isAdding && (
-        <Card className="border-primary/20 bg-primary/5 shadow-inner overflow-hidden">
+        <Card className="border-none bg-white/95 shadow-xl ring-1 ring-primary/10 overflow-hidden">
           <CardContent className="p-6 space-y-6">
-            <h3 className="text-sm font-black text-primary flex items-center gap-2">
+            <h3 className="text-xs font-black text-primary flex items-center gap-2 uppercase tracking-widest border-b border-border/20 pb-4">
               <ShoppingBag className="w-4 h-4" />
               {editingId ? 'تعديل المنتج' : 'إضافة منتج جديد'}
             </h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Basic Info */}
-              <div className="space-y-4">
+            <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase px-1">الاسم بالعربي</label>
-                    <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="bg-white border-slate-200 text-xs font-bold" />
+                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">الاسم بالعربي</label>
+                    <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase px-1">Name (English)</label>
-                    <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="bg-white border-slate-200 text-xs font-bold" />
+                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">Name (English)</label>
+                    <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-500 uppercase px-1">القسم</label>
+                  <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">القسم</label>
                   <Select value={formData.categoryId} onValueChange={val => setFormData({...formData, categoryId: val})}>
-                    <SelectTrigger className="bg-white border-slate-200 text-xs font-bold">
+                    <SelectTrigger className="bg-background border-border/40 text-[11px] font-bold h-11">
                       <SelectValue placeholder="اختر القسم" />
                     </SelectTrigger>
                     <SelectContent>
@@ -190,77 +188,62 @@ export default function AdminProducts() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase px-1">السعر (د.ع)</label>
-                    <Input type="number" value={formData.price} onChange={e => setFormData({...formData, price: Number(e.target.value)})} className="bg-white border-slate-200 text-xs font-bold" />
+                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">السعر (د.ع)</label>
+                    <Input type="number" value={formData.price} onChange={e => setFormData({...formData, price: Number(e.target.value)})} className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase px-1">رابط الصورة</label>
-                    <Input value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} placeholder="https://..." className="bg-white border-slate-200 text-xs font-bold" />
+                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">رابط الصورة</label>
+                    <Input value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} placeholder="https://..." className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                 </div>
-              </div>
 
-              {/* Description */}
-              <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-500 uppercase px-1">الوصف بالعربي</label>
-                  <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="bg-white border-slate-200 text-xs font-bold h-24" />
+                  <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">الوصف بالعربي</label>
+                  <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="bg-background border-border/40 text-[11px] font-bold h-24" />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-500 uppercase px-1">Description (English)</label>
-                  <Textarea value={formData.description_en} onChange={e => setFormData({...formData, description_en: e.target.value})} className="bg-white border-slate-200 text-xs font-bold h-24" />
-                </div>
-              </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-primary/10">
-              <Button variant="ghost" onClick={() => setIsAdding(false)} className="text-xs font-black h-10 px-6">إلغاء</Button>
-              <Button onClick={handleSave} className="bg-primary hover:bg-accent text-white text-xs font-black h-10 px-8 shadow-md">حفظ المنتج</Button>
+            <div className="flex justify-end gap-2 pt-6">
+              <Button variant="outline" onClick={() => setIsAdding(false)} className="text-[11px] font-black h-11 px-6 border-border/40">إلغاء</Button>
+              <Button onClick={handleSave} className="bg-primary hover:bg-accent text-white text-[11px] font-black h-11 px-8 shadow-md">حفظ المنتج</Button>
             </div>
           </CardContent>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
-          [1,2,3,4].map(i => <div key={i} className="h-64 bg-slate-100 animate-pulse rounded-xl" />)
+          [1,2,3].map(i => <div key={i} className="h-28 bg-white/50 animate-pulse rounded-md" />)
         ) : filteredProducts?.map((product) => (
-          <Card key={product.id} className="border-none shadow-sm hover:shadow-md transition-all group flex flex-col h-full bg-white overflow-hidden">
-            <div className="relative aspect-video bg-slate-50 overflow-hidden">
-              {product.image ? (
-                <img src={product.image} alt={product.name_en} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-slate-200">
-                  <ImageIcon className="w-12 h-12" />
-                </div>
-              )}
-              <div className="absolute top-2 left-2 flex gap-1">
-                <button onClick={() => handleEdit(product)} className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm text-blue-600 hover:bg-white"><Edit className="w-3.5 h-3.5" /></button>
-                <button onClick={() => handleDelete(product.id)} className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm text-destructive hover:bg-white"><Trash2 className="w-3.5 h-3.5" /></button>
-              </div>
-            </div>
-            <CardContent className="p-4 flex-grow flex flex-col gap-3">
-              <div className="flex items-center gap-1">
-                <Tag className="w-3 h-3 text-primary" />
-                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">
-                  {categories?.find(c => c.id === product.categoryId)?.name_ar || 'بدون قسم'}
-                </span>
-              </div>
-              <h3 className="text-sm font-black text-slate-800 line-clamp-1">{product.name_ar}</h3>
-              <div className="mt-auto flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Wallet className="w-3.5 h-3.5 text-primary" />
-                  <span className="text-xs font-black text-slate-700">{product.price.toLocaleString()} د.ع</span>
-                </div>
-                {product.available ? (
-                   <span className="text-[8px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
-                     <CheckCircle2 className="w-2.5 h-2.5" /> متاح
-                   </span>
+          <Card key={product.id} className="border-none shadow-sm hover:shadow-md transition-all group bg-white/90 backdrop-blur-sm overflow-hidden ring-1 ring-border/20">
+            <CardContent className="p-3 flex items-center gap-4">
+              <div className="relative w-20 h-20 rounded-md bg-secondary/20 overflow-hidden shrink-0">
+                {product.image ? (
+                  <img src={product.image} alt={product.name_en} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[8px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <XCircle className="w-2.5 h-2.5" /> غير متاح
-                  </span>
+                  <div className="w-full h-full flex items-center justify-center text-primary/20">
+                    <ImageIcon className="w-8 h-8" />
+                  </div>
                 )}
+              </div>
+              <div className="flex-grow min-w-0 space-y-1">
+                <div className="flex items-center gap-1">
+                  <Tag className="w-2.5 h-2.5 text-primary/60" />
+                  <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest truncate">
+                    {categories?.find(c => c.id === product.categoryId)?.name_ar || 'بدون قسم'}
+                  </span>
+                </div>
+                <h3 className="text-xs font-black text-foreground truncate">{product.name_ar}</h3>
+                <div className="flex items-center justify-between mt-auto">
+                  <div className="flex items-center gap-1 text-primary">
+                    <Wallet className="w-3 h-3" />
+                    <span className="text-[10px] font-black">{product.price.toLocaleString('en-US')} د.ع</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button onClick={() => handleEdit(product)} className="p-2 text-muted-foreground hover:text-primary transition-colors"><Edit className="w-4 h-4" /></button>
+                    <button onClick={() => handleDelete(product.id)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

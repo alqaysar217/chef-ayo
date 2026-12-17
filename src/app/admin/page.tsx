@@ -7,7 +7,6 @@ import {
   ShoppingBag, 
   Star, 
   TrendingUp, 
-  ArrowUpRight, 
   Clock,
   ChevronLeft
 } from 'lucide-react';
@@ -19,7 +18,8 @@ export default function AdminDashboard() {
   const [currentDate, setCurrentDate] = useState<string>("");
 
   useEffect(() => {
-    setCurrentDate(new Date().toLocaleDateString('ar-EG', { 
+    // Force English numerals for dates
+    setCurrentDate(new Date().toLocaleDateString('en-US', { 
       weekday: 'long', 
       year: 'numeric', 
       month: 'long', 
@@ -28,36 +28,36 @@ export default function AdminDashboard() {
   }, []);
 
   const stats = [
-    { label: 'إجمالي المنتجات', value: '7', icon: ShoppingBag, color: 'text-blue-600 bg-blue-50' },
-    { label: 'آراء العملاء', value: '124', icon: Star, color: 'text-amber-600 bg-amber-50' },
+    { label: 'إجمالي المنتجات', value: '7', icon: ShoppingBag, color: 'text-primary bg-primary/5' },
+    { label: 'آراء العملاء', value: '124', icon: Star, color: 'text-accent bg-accent/5' },
     { label: 'الطلبات الجديدة', value: '18', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
-    { label: 'النمو', value: '12%', icon: TrendingUp, color: 'text-rose-600 bg-rose-50' },
+    { label: 'النمو', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
   ];
 
   return (
     <div className="space-y-6">
       {/* Welcome Header */}
-      <div className="space-y-1">
-        <h1 className="text-xl font-black text-slate-800">مرحباً شيف آية</h1>
-        <div className="flex items-center gap-2 text-slate-500">
-          <Clock className="w-3.5 h-3.5" />
-          <span className="text-[10px] font-bold uppercase tracking-wider">
-            {currentDate || "جاري التحميل"}
+      <div className="space-y-1.5 text-right">
+        <h1 className="text-xl font-black text-foreground">مرحباً شيف آية</h1>
+        <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20">
+          <Clock className="w-3.5 h-3.5 text-primary" />
+          <span className="text-[10px] font-black uppercase tracking-wider">
+            {currentDate || "Loading..."}
           </span>
         </div>
       </div>
 
-      {/* Stats Grid - Fixed for mobile */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-4">
         {stats.map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm overflow-hidden">
+          <Card key={i} className="border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden ring-1 ring-border/30">
             <CardContent className="p-4 space-y-3">
-              <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", stat.color)}>
+              <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", stat.color)}>
                 <stat.icon className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
-                <p className="text-slate-500 text-[10px] font-black uppercase">{stat.label}</p>
-                <h3 className="text-lg font-black text-slate-800">{stat.value}</h3>
+                <p className="text-muted-foreground text-[9px] font-black uppercase tracking-widest">{stat.label}</p>
+                <h3 className="text-lg font-black text-foreground">{stat.value}</h3>
               </div>
             </CardContent>
           </Card>
@@ -65,20 +65,20 @@ export default function AdminDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <Card className="border-none shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-xs font-black uppercase text-slate-400 tracking-widest">إجراءات سريعة</CardTitle>
+      <Card className="border-none shadow-md bg-white/90 backdrop-blur-sm ring-1 ring-border/30">
+        <CardHeader className="pb-2 border-b border-border/20">
+          <CardTitle className="text-[10px] font-black uppercase text-primary tracking-widest">إجراءات سريعة</CardTitle>
         </CardHeader>
         <CardContent className="p-3 space-y-2">
           {[
-            { label: 'إضافة منتج جديد', href: '/admin/products', color: 'text-blue-600 bg-blue-50' },
-            { label: 'تحديث المنيو', href: '/admin/categories', color: 'text-purple-600 bg-purple-50' },
-            { label: 'مراجعة التقييمات', href: '/admin/reviews', color: 'text-amber-600 bg-amber-50' },
-            { label: 'تعديل ردود الذكاء', href: '/admin/ai', color: 'text-rose-600 bg-rose-50' },
+            { label: 'إضافة منتج جديد', href: '/admin/products', color: 'text-primary bg-primary/5' },
+            { label: 'تحديث المنيو', href: '/admin/categories', color: 'text-accent bg-accent/5' },
+            { label: 'مراجعة التقييمات', href: '/admin/reviews', color: 'text-primary bg-primary/5' },
+            { label: 'تعديل ردود الذكاء', href: '/admin/ai', color: 'text-accent bg-accent/5' },
           ].map((action, i) => (
             <Link key={i} href={action.href}>
-              <div className={cn("flex items-center justify-between p-3.5 rounded-lg active:scale-[0.98] transition-all", action.color)}>
-                <span className="text-xs font-black">{action.label}</span>
+              <div className={cn("flex items-center justify-between p-4 rounded-md active:scale-[0.98] transition-all border border-transparent hover:border-primary/20", action.color)}>
+                <span className="text-[11px] font-black">{action.label}</span>
                 <ChevronLeft className="w-4 h-4 opacity-40" />
               </div>
             </Link>
@@ -87,10 +87,10 @@ export default function AdminDashboard() {
       </Card>
 
       {/* Recent Activity Placeholder */}
-      <Card className="border-none shadow-sm bg-slate-100/50 border-dashed border-2 border-slate-200">
-        <CardContent className="p-10 flex flex-col items-center justify-center opacity-40">
-          <ShoppingBag className="w-10 h-10 text-slate-300 mb-2" />
-          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">لا يوجد نشاط جديد حالياً</p>
+      <Card className="border-none shadow-sm bg-white/40 border-dashed border-2 border-border/50">
+        <CardContent className="p-12 flex flex-col items-center justify-center opacity-30">
+          <ShoppingBag className="w-10 h-10 text-primary mb-3" />
+          <p className="text-[9px] font-black text-foreground uppercase tracking-[0.3em]">لا يوجد نشاط جديد حالياً</p>
         </CardContent>
       </Card>
     </div>

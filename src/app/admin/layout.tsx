@@ -14,7 +14,8 @@ import {
   Menu,
   ChevronLeft,
   LogOut,
-  X
+  X,
+  Eye
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -47,12 +48,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 font-cairo" dir="rtl">
-      {/* Mobile-Friendly Header - Optimized for Chef Ayo Admin */}
-      <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-50">
-        {/* Right side: Logo and Name (Start in RTL) */}
+    <div className="flex flex-col min-h-screen bg-background font-tajawal relative overflow-hidden" dir="rtl">
+      {/* Thin Line Geometric Background Pattern - Same as Client App */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="admin-pattern" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
+              <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
+              <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#admin-pattern)" />
+        </svg>
+      </div>
+
+      {/* Mobile-Friendly Header */}
+      <header className="h-16 bg-white/90 backdrop-blur-md border-b border-border/40 flex items-center justify-between px-4 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="relative w-9 h-9 overflow-hidden rounded-md bg-white border border-slate-100 shadow-sm">
+          <div className="relative w-9 h-9 overflow-hidden rounded-md bg-white border border-border shadow-sm">
             <Link href="/admin">
               <Image
                 src="/logo.png?v=2"
@@ -64,33 +78,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </div>
           <div className="flex flex-col -space-y-1 text-right">
-            <h1 className="text-sm font-black text-slate-800 uppercase tracking-tighter">شيف آية</h1>
-            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">إدارة البوتيك</span>
+            <h1 className="text-sm font-black text-foreground uppercase tracking-tighter">شيف آية</h1>
+            <span className="text-[8px] font-bold text-primary uppercase tracking-widest">إدارة البوتيك</span>
           </div>
         </div>
         
-        {/* Left side: Preview and Menu Trigger (End in RTL) */}
         <div className="flex items-center gap-1">
-          <Link href="/" className="text-[9px] font-black text-primary border border-primary/20 px-3 py-1.5 rounded-md hover:bg-primary/5 transition-colors ml-2">
-            معاينة
+          <Link href="/" className="w-9 h-9 flex items-center justify-center rounded-md text-primary border border-primary/20 hover:bg-primary/5 transition-all ml-1">
+            <Eye className="w-4 h-4" />
           </Link>
 
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-slate-600 w-10 h-10">
+              <Button variant="ghost" size="icon" className="text-foreground/70 w-10 h-10">
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 p-0 border-none bg-white font-tajawal">
+            <SheetContent side="right" className="w-72 p-0 border-none bg-background font-tajawal">
               <div className="flex flex-col h-full">
-                <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-primary/5">
+                <div className="p-6 border-b border-border/20 flex items-center justify-between bg-primary/5">
                   <div className="flex items-center gap-3">
                     <div className="relative w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary shadow-sm border border-primary/10 overflow-hidden">
                       <Image src="/logo.png?v=2" alt="Chef Ayo" width={32} height={32} className="object-contain p-1" unoptimized />
                     </div>
                     <div className="text-right">
-                      <SheetTitle className="text-sm font-black text-slate-800 uppercase">لوحة التحكم</SheetTitle>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
+                      <SheetTitle className="text-sm font-black text-foreground uppercase">لوحة التحكم</SheetTitle>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Admin Panel</p>
                     </div>
                   </div>
                   <SheetClose className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm border border-border/20 text-muted-foreground active:scale-90 transition-all outline-none">
@@ -107,14 +120,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         href={item.href}
                         onClick={() => setIsOpen(false)}
                         className={cn(
-                          "flex items-center justify-between p-3.5 rounded-lg transition-all group",
+                          "flex items-center justify-between p-3.5 rounded-md transition-all group",
                           isActive 
-                            ? "bg-primary text-white shadow-md shadow-primary/20" 
-                            : "text-slate-600 hover:bg-slate-50"
+                            ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                            : "text-foreground/70 hover:bg-primary/5"
                         )}
                       >
                         <div className="flex items-center gap-3">
-                          <item.icon className={cn("w-5 h-5", isActive ? "text-white" : "text-slate-400")} />
+                          <item.icon className={cn("w-5 h-5", isActive ? "text-white" : "text-primary/60")} />
                           <span className="text-sm font-black">{item.label}</span>
                         </div>
                         <ChevronLeft className={cn("w-4 h-4 opacity-50", !isActive && "hidden")} />
@@ -123,8 +136,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   })}
                 </nav>
 
-                <div className="p-4 border-t border-slate-100 mt-auto">
-                  <Button variant="ghost" className="w-full justify-start gap-3 text-slate-500 hover:text-destructive hover:bg-destructive/5 font-black">
+                <div className="p-4 border-t border-border/20 mt-auto bg-secondary/10">
+                  <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/5 font-black">
                     <LogOut className="w-5 h-5" />
                     <span className="text-sm">تسجيل الخروج</span>
                   </Button>
@@ -136,8 +149,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow p-4 pb-20">
-        <div className="max-w-md mx-auto">
+      <main className="flex-grow p-5 pb-20 relative z-10">
+        <div className="max-w-[450px] mx-auto">
           {children}
         </div>
       </main>
