@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
@@ -155,7 +154,7 @@ export default function NotificationsPage() {
                 <div className="flex items-center gap-1 text-[9px] text-gray-300 font-bold pt-1">
                   <Clock className="h-2.5 w-2.5" />
                   <span>
-                    {notif.createdAt?.toDate ? formatDistanceToNow(notif.createdAt.toDate(), { addSuffix: true, locale: ar }) : 'الآن'}
+                    {mounted && notif.createdAt?.toDate ? formatDistanceToNow(notif.createdAt.toDate(), { addSuffix: true, locale: ar }) : (mounted ? 'الآن' : '')}
                   </span>
                 </div>
               </div>

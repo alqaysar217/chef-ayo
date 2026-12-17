@@ -16,6 +16,7 @@ interface Message {
 
 export default function AIAssistantPage() {
   const { language, isBottomNavVisible } = useApp();
+  const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -29,6 +30,10 @@ export default function AIAssistantPage() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -109,7 +114,7 @@ export default function AIAssistantPage() {
                 "text-[8px] opacity-60 mt-1 block",
                 msg.sender === 'user' ? "text-right" : "text-left"
               )}>
-                {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
               </span>
             </div>
           </div>
