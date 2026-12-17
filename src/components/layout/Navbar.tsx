@@ -26,29 +26,9 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
-  // منطق إخفاء البار العلوي عند السكرول
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-
   useEffect(() => {
     setMounted(true);
-
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      // إذا كان التمرير لأسفل وأكثر من 100 بكسل، نخفي البار
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        setIsVisible(false);
-      } else {
-        // إذا كان التمرير لأعلى، نظهر البار
-        setIsVisible(true);
-      }
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   const safeLanguage = mounted ? language : 'ar';
   const safeCartCount = mounted ? cartCount : 0;
@@ -69,9 +49,7 @@ export default function Navbar() {
 
   return (
     <nav className={cn(
-      "sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full transition-transform duration-300",
-      // نستخدم mounted لضمان عدم حدوث تعارض Hydration عند أول رندرة
-      mounted && !isVisible && !isMenuOpen ? "-translate-y-full" : "translate-y-0"
+      "sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full transition-all duration-300 shadow-sm"
     )}>
       <div className="w-full px-4 flex justify-between items-center">
         {/* Logo */}
