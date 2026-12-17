@@ -83,11 +83,11 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Quick Info Grid - Minimal & Compact Version */}
+        {/* Quick Info Grid - Horizontal & Animated Icon Version */}
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-white/95 backdrop-blur-sm rounded-md p-3 border border-primary/10 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-all">
-            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <MapPin className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 overflow-hidden">
+              <img src="/Location.gif" alt="Location" className="w-8 h-8 object-contain" />
             </div>
             <div className="min-w-0">
               <p className="text-[8px] font-black text-primary/60 uppercase tracking-widest mb-0.5">المقر</p>
