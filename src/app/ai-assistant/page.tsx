@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -93,26 +94,20 @@ export default function AIAssistantPage() {
           <div 
             key={msg.id} 
             className={cn(
-              "flex items-end gap-2 max-w-[88%] animate-in fade-in slide-in-from-bottom-2 duration-300",
-              msg.sender === 'user' ? "mr-0 ml-auto flex-row-reverse" : "mr-auto ml-0"
+              "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300",
+              msg.sender === 'user' ? "mr-auto ml-0 items-start" : "ml-auto mr-0 items-end"
             )}
           >
             <div className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-border/10 shadow-sm",
-              msg.sender === 'user' ? "bg-accent text-white" : "bg-white text-primary"
-            )}>
-              {msg.sender === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className={cn("w-3.5 h-3.5", !isLoading && "animate-pulse")} />}
-            </div>
-            <div className={cn(
               "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
               msg.sender === 'user' 
-                ? "bg-accent text-white rounded-br-none" 
-                : "bg-white text-foreground border border-border/10 rounded-bl-none"
+                ? "bg-accent text-white rounded-bl-none" 
+                : "bg-white text-foreground border border-border/10 rounded-br-none"
             )}>
               {msg.text}
               <span className={cn(
                 "text-[8px] opacity-60 mt-1 block",
-                msg.sender === 'user' ? "text-right" : "text-left"
+                msg.sender === 'user' ? "text-left" : "text-right"
               )}>
                 {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
               </span>
@@ -120,11 +115,8 @@ export default function AIAssistantPage() {
           </div>
         ))}
         {isLoading && (
-          <div className="flex items-end gap-2 max-w-[85%] mr-auto ml-0 animate-in fade-in duration-300">
-            <div className="w-7 h-7 rounded-full bg-white text-primary flex items-center justify-center shrink-0 border border-border/10">
-              <Bot className="w-3.5 h-3.5 animate-pulse" />
-            </div>
-            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-bl-none shadow-sm flex items-center gap-2">
+          <div className="flex flex-col max-w-[85%] ml-auto mr-0 items-end animate-in fade-in duration-300">
+            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
               <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase">يفكر...</span>
             </div>
