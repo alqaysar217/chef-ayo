@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -42,11 +43,6 @@ export default function Navbar() {
     { href: '/reviews', label: 'آراء العملاء', icon: Star },
   ];
 
-  const socialLinks = [
-    { href: 'https://wa.me/9647767060752', label: 'واتساب', icon: MessageCircle, color: 'text-green-500' },
-    { href: 'https://instagram.com/chef_ayo_boutique', label: 'إنستقرام', icon: MessageCircle, color: 'text-pink-500' },
-  ];
-
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">
       <div className="w-full px-4 flex justify-between items-center">
@@ -66,7 +62,9 @@ export default function Navbar() {
             <span className="text-sm font-black text-foreground tracking-tighter uppercase">
               {safeLanguage === 'ar' ? 'شيف آية' : 'Chef Ayo'}
             </span>
-            <span className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase">Boutique</span>
+            <Link href="/admin/login" className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase hover:text-primary transition-colors">
+              Boutique
+            </Link>
           </div>
         </Link>
 

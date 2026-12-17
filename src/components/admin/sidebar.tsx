@@ -1,11 +1,12 @@
+
 "use client"
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { 
-  LayoutDashboard, Users, Truck, Store, MapPin, 
-  Wallet, ShoppingBag, Settings, LogOut, ChartBar
+  LayoutDashboard, Users, Grid, Utensils, 
+  Star, Wallet, ShoppingBag, Settings, LogOut
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/firebase"
@@ -21,11 +22,11 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   { icon: LayoutDashboard, label: "لوحة القيادة", href: "/admin" },
-  { icon: Users, label: "المستخدمين", href: "/admin/users" },
-  { icon: Truck, label: "المناديب", href: "/admin/drivers" },
-  { icon: Store, label: "المتاجر", href: "/admin/stores" },
+  { icon: Grid, label: "الأقسام", href: "/admin/categories" },
+  { icon: Utensils, label: "المنتجات", href: "/admin/products" },
   { icon: ShoppingBag, label: "الطلبات", href: "/admin/orders" },
-  { icon: Wallet, label: "المالية", href: "/admin/finance" },
+  { icon: Star, label: "آراء العملاء", href: "/admin/reviews" },
+  { icon: Users, label: "المستخدمين", href: "/admin/users" },
   { icon: Settings, label: "الإعدادات", href: "/admin/settings" },
 ]
 
@@ -58,7 +59,7 @@ export function AdminSidebar({ isCollapsed, isMobileOpen, setIsMobileOpen }: Sid
           </div>
           {!isCollapsed && (
             <div className="flex flex-col animate-in fade-in duration-500">
-              <span className="font-black text-xl text-primary leading-none">أبشر</span>
+              <span className="font-black text-xl text-primary leading-none">شيف آية</span>
               <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Admin</span>
             </div>
           )}

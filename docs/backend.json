@@ -36,6 +36,19 @@
       },
       "required": ["name_ar", "name_en", "categoryId", "available"]
     },
+    "Review": {
+      "title": "Review",
+      "description": "Customer feedback and ratings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Order": {
       "title": "Order",
       "description": "Customer orders submitted via checkout",
@@ -52,17 +65,6 @@
         "notes": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
-    },
-    "GalleryItem": {
-      "title": "Gallery Item",
-      "description": "Photos and videos for the gallery page",
-      "type": "object",
-      "properties": {
-        "imageUrl": { "type": "string" },
-        "type": { "type": "string", "enum": ["image", "video"] },
-        "category": { "type": "string" },
-        "active": { "type": "boolean" }
-      }
     }
   },
   "firestore": {
@@ -74,13 +76,13 @@
       "schema": "Product",
       "description": "Collection of menu items"
     },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Customer reviews collection"
+    },
     "/orders/{orderId}": {
       "schema": "Order",
       "description": "Collection of customer orders"
-    },
-    "/gallery/{itemId}": {
-      "schema": "GalleryItem",
-      "description": "Collection of gallery media"
     }
   },
   "auth": {
