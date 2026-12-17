@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { 
   Star, Quote, MessageCircle, Heart, 
-  ArrowRight, ArrowLeft, ThumbsUp, Users, Award
+  ThumbsUp, Users, Award
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -80,20 +80,12 @@ export default function ReviewsPage() {
         </svg>
       </div>
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border/30 h-16 flex items-center px-4">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => router.back()} 
-            className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-secondary/30 transition-all active:scale-90 text-foreground/70"
-          >
-            {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
-          </button>
-          <h1 className="text-xl font-black flex items-center gap-2">
-            ماذا قالوا عنا؟
-            <ThumbsUp className="w-4 h-4 text-primary" />
-          </h1>
-        </div>
+      {/* Header - Centered Title with Icon before Text */}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border/30 h-16 flex items-center justify-center px-4">
+        <h1 className="text-lg md:text-xl font-black flex items-center gap-2 text-foreground">
+          <ThumbsUp className="w-5 h-5 text-primary" />
+          <span>ماذا قالوا عنا؟</span>
+        </h1>
       </header>
 
       <div className="px-5 py-6 space-y-8 relative z-10">
