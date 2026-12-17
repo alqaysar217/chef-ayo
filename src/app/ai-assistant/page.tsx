@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { SendHorizontal, Bot, User, Loader2 } from 'lucide-react';
+import { SendHorizontal, Bot, User, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 
@@ -15,7 +15,7 @@ interface Message {
 }
 
 export default function AIAssistantPage() {
-  const { language, isBottomNavVisible } = useApp();
+  const { language, isBottomNavVisible, toggleBottomNav } = useApp();
   const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -81,8 +81,8 @@ export default function AIAssistantPage() {
 
   return (
     <div className={cn(
-      "flex flex-col bg-background transition-all duration-300",
-      isBottomNavVisible ? "h-[calc(100vh-136px)]" : "h-[calc(100vh-64px)]"
+      "fixed inset-x-0 top-16 z-30 flex flex-col bg-background transition-all duration-300 max-w-[450px] mx-auto",
+      isBottomNavVisible ? "bottom-[72px]" : "bottom-0"
     )}>
       {/* Chat Area */}
       <div 
@@ -133,12 +133,22 @@ export default function AIAssistantPage() {
       </div>
 
       {/* Input Area */}
-      <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)]">
+      <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)] shrink-0">
         <div className="relative flex items-center gap-2">
+          {/* Toggle Bottom Nav Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleBottomNav}
+            className="w-9 h-9 rounded-md text-primary shrink-0 active:scale-90 transition-all bg-secondary/10 hover:bg-secondary/20"
+          >
+            {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+          </Button>
+
           <input 
             type="text"
             placeholder={language === 'ar' ? 'اكتبي ما تشعرين به...' : 'How are you feeling?'}
-            className="flex-grow h-11 pl-4 pr-11 rounded-lg bg-secondary/10 border border-border/20 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/20 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}

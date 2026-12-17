@@ -3,12 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingBag, Globe, Search, ChevronDown, ChevronUp } from 'lucide-react';
+import { ShoppingBag, Globe, Search } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 
 export default function Navbar() {
-  const { t, language, setLanguage, cartCount, isBottomNavVisible, toggleBottomNav } = useApp();
+  const { t, language, setLanguage, cartCount } = useApp();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,6 @@ export default function Navbar() {
   // حماية العناصر التي تعتمد على الحالة من أخطاء الـ Hydration
   const safeLanguage = mounted ? language : 'ar';
   const safeCartCount = mounted ? cartCount : 0;
-  const safeIsBottomNavVisible = mounted ? isBottomNavVisible : true;
 
   return (
     <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full">
@@ -72,16 +71,6 @@ export default function Navbar() {
               )}
             </Button>
           </Link>
-
-          {/* Toggle Bottom Nav Button - Placed BEFORE Search */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleBottomNav}
-            className="w-9 h-9 rounded-md text-primary active:scale-90 transition-all"
-          >
-            {safeIsBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-          </Button>
           
           <Link href="/menu?focus=true">
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-md text-foreground/70">
