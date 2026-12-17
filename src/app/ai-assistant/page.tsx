@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Send, ArrowRight, ArrowLeft, Bot, User, Loader2, MessageCircle } from 'lucide-react';
+import { Send, ArrowRight, ArrowLeft, Bot, User, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
@@ -87,8 +87,8 @@ export default function AIAssistantPage() {
           {language === 'ar' ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
         </button>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-            <Sparkles className="w-4 h-4 fill-current" />
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary animate-pulse">
+            <Bot className="w-4 h-4" />
           </div>
           <h1 className="text-sm font-black text-foreground uppercase tracking-tight">
             {t('navAI')}
@@ -128,7 +128,7 @@ export default function AIAssistantPage() {
         {isLoading && (
           <div className="flex items-end gap-2 max-w-[85%] mr-auto ml-0">
             <div className="w-7 h-7 rounded-full bg-white text-primary flex items-center justify-center shrink-0 border border-border/20">
-              <Bot className="w-3.5 h-3.5" />
+              <Bot className="w-3.5 h-3.5 animate-pulse" />
             </div>
             <div className="bg-white p-3 rounded-2xl border border-border/20 rounded-bl-none shadow-sm flex items-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-primary/60" />

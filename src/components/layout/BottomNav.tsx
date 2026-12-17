@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Sparkles, Heart, Info } from 'lucide-react';
+import { Home, Grid, Bot, Heart, Info } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,7 @@ export default function BottomNav() {
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/menu', label: t('navMenu'), icon: Grid },
-    { href: '/ai-assistant', label: t('navAI'), icon: Sparkles },
+    { href: '/ai-assistant', label: t('navAI'), icon: Bot },
     { href: '/favorites', label: t('navFavorites'), icon: Heart, badge: favorites.length },
     { href: '/about', label: t('navAbout'), icon: Info },
   ];
@@ -36,7 +36,11 @@ export default function BottomNav() {
               )}
             >
               <div className="relative">
-                <Icon className={cn("w-[20px] h-[20px]", isActive && "stroke-[2.5px]")} />
+                <Icon className={cn(
+                  "w-[20px] h-[20px]", 
+                  isActive && "stroke-[2.5px]",
+                  item.href === '/ai-assistant' && "animate-pulse"
+                )} />
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-primary text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full ring-2 ring-background">
                     {item.badge}
