@@ -17,7 +17,7 @@ export default function AboutPage() {
   const router = useRouter();
 
   const whatsappNumber = '9647767060752';
-  const instagramUser = 'chef_ayo_boutique';
+  const instagramUser = 'chef__ayo';
 
   return (
     <div className="relative flex flex-col w-full bg-background pb-12 overflow-x-hidden min-h-screen">

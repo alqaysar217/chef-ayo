@@ -23,7 +23,7 @@
     --border: 34 25% 85%; /* #E9DED7 - Light Beige Border */
     --input: 34 25% 85%;
     --ring: 341 51% 66%;
-    --radius: 15px;
+    --radius: 4px; /* Reduced smoothness as requested */
   }
 }
 
@@ -45,7 +45,8 @@
 
 @media (max-width: 450px) {
   .mobile-container {
-    @apply shadow-none max-w-full;
+    box-shadow: none;
+    max-width: 100%;
   }
 }
 

@@ -44,7 +44,7 @@ export default function Navbar() {
   ];
 
   const whatsappNumber = '9647767060752';
-  const instagramUser = 'chef_ayo_boutique';
+  const instagramUser = 'chef__ayo';
 
   return (
     <nav className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-background/95 backdrop-blur-md border-b border-border/40 h-16 flex items-center w-full max-w-[450px] shadow-sm">

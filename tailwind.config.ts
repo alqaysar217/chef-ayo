@@ -13,10 +13,10 @@ export default {
         body: ['Cairo', 'Poppins', 'sans-serif'],
       },
       borderRadius: {
-        xl: '15px',
-        lg: '12px',
-        md: '10px',
-        sm: '8px',
+        xl: '8px',
+        lg: '6px',
+        md: '4px',
+        sm: '2px',
       },
       colors: {
         background: 'hsl(var(--background))',
