@@ -146,26 +146,33 @@ export default function Navbar() {
                 </div>
 
                 {/* Sidebar Footer with Social Links and Dev Credit */}
-                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-5">
-                  <div className="flex flex-col gap-2.5">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="w-full h-11 rounded-xl border-primary/20 text-primary font-black gap-3 text-xs bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all"
-                      onClick={() => window.open(`https://wa.me/${whatsappNumber}`, '_blank')}
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>واتساب</span>
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="w-full h-11 rounded-xl border-accent/20 text-accent font-black gap-3 text-xs bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all"
-                      onClick={() => window.open(`https://instagram.com/${instagramUser}`, '_blank')}
-                    >
-                      <Instagram className="w-4 h-4" />
-                      <span>إنستقرام</span>
-                    </Button>
+                <div className="mt-auto border-t border-border/20 p-6 bg-secondary/5 space-y-4">
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">تواصلوا معنا</p>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 h-11 rounded-xl border-primary/20 text-primary font-black gap-2 text-[11px] bg-white shadow-sm hover:bg-primary/5 active:scale-95 transition-all"
+                        asChild
+                      >
+                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+                          <MessageCircle className="w-4 h-4" />
+                          <span>واتساب</span>
+                        </a>
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 h-11 rounded-xl border-accent/20 text-accent font-black gap-2 text-[11px] bg-white shadow-sm hover:bg-accent/5 active:scale-95 transition-all"
+                        asChild
+                      >
+                        <a href={`https://instagram.com/${instagramUser}`} target="_blank" rel="noopener noreferrer">
+                          <Instagram className="w-4 h-4" />
+                          <span>إنستقرام</span>
+                        </a>
+                      </Button>
+                    </div>
                   </div>
                   <div className="text-center pt-2 border-t border-border/10">
                     <a 
