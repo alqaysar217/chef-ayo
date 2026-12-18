@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // Load lockout state from local storage
+  // Load lockout state from local storage to persist through refresh
   useEffect(() => {
     const savedLockout = localStorage.getItem('admin_lockout_until');
     const savedDuration = localStorage.getItem('admin_lockout_duration');
@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
     }
   }, []);
 
-  // Timer for lockout
+  // Timer for lockout countdown
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (lockoutTime) {
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // Reset security on success
+      // Reset security stats on successful login
       setAttempts(MAX_ATTEMPTS);
       setLockoutDuration(INITIAL_LOCKOUT_MS);
       localStorage.removeItem('admin_lockout_until');
@@ -97,7 +97,7 @@ export default function AdminLoginPage() {
       
       if (nextAttempts <= 0) {
         const newUntil = Date.now() + lockoutDuration;
-        const nextDuration = lockoutDuration * 2; // Exponential backoff
+        const nextDuration = lockoutDuration * 2; // Exponential backoff (1m, 2m, 4m...)
         setLockoutTime(newUntil);
         setLockoutDuration(nextDuration);
         localStorage.setItem('admin_lockout_until', newUntil.toString());
@@ -132,7 +132,7 @@ export default function AdminLoginPage() {
         description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة تعليمات تغيير كلمة المرور.",
       });
     } catch (error: any) {
-      // Generic message to avoid email enumeration
+      // Always show success to prevent email enumeration for security
       toast({
         title: "طلب استعادة كلمة المرور",
         description: "تم استلام طلبكِ بنجاح. يرجى مراجعة بريدكِ الإلكتروني.",
@@ -159,7 +159,7 @@ export default function AdminLoginPage() {
       <div className="relative z-10 w-full max-w-[420px]">
         <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-md ring-1 ring-border/30 overflow-hidden rounded-xl">
           <CardContent className="p-0">
-            {/* Header Section INSIDE the Card */}
+            {/* Integrated Header Section inside the Card */}
             <div className="flex flex-col items-center py-10 space-y-4 bg-primary/5 border-b border-border/20">
               <div className="relative w-20 h-20 bg-white rounded-xl shadow-xl border border-primary/10 overflow-hidden flex items-center justify-center p-2">
                 <Image src="/logo.png?v=2" alt="Chef Ayo" width={64} height={64} className="object-contain" unoptimized />

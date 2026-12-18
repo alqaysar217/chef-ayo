@@ -62,10 +62,10 @@ export default function AdminSettings() {
     try {
       // 1. Re-authenticate user for security
       const credential = EmailAuthProvider.credential(user.email, passwords.current);
-      await reauthenticateWithCredential(user, credential);
+      await reauthenticateWithCredential(user as User, credential);
 
       // 2. Update password
-      await updatePassword(user, passwords.new);
+      await updatePassword(user as User, passwords.new);
 
       toast({
         title: 'تم تغيير كلمة المرور',
