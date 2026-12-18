@@ -83,7 +83,7 @@ export default function AdminProducts() {
     categoryId: '',
     image: '',
     gallery: [] as string[],
-    reviews: [] as { userName: string, comment: string, userImage?: string }[],
+    reviews: [] as { userName: string, comment: string }[],
     available: true
   });
 
