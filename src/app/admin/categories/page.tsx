@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import {
@@ -51,21 +51,28 @@ import { compressImageFile } from '@/lib/image-compression';
 type SortField = 'order' | 'name_ar' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
 
+function forceUnlockBody() {
+  if (typeof document === 'undefined') return;
+  document.body.style.pointerEvents = '';
+  document.body.style.overflow = '';
+  document.body.removeAttribute('data-pointer-events');
+  document.body.removeAttribute('data-scroll-locked');
+}
+
 export default function AdminCategories() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sorting State
   const [sortField, setSortField] = useState<SortField>('order');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
-  // Dialog States for Actions
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
@@ -86,27 +93,15 @@ export default function AdminCategories() {
 
   const categories = useMemo(() => allCategories?.filter(cat => !cat.isDeleted) || [], [allCategories]);
 
-  // وظيفة قوية لفك قفل التفاعل عن الصفحة نهائياً لضمان عدم التجمد
-  const releaseSystemLock = () => {
-    if (typeof document !== 'undefined') {
-      document.body.style.pointerEvents = '';
-      document.body.style.overflow = '';
-      // فحص إضافي للتأكد من حذف السمة من DOM مباشرة
-      document.body.removeAttribute('data-pointer-events');
-    }
-  };
-
-  // مراقب الحالة: يضمن تحرير النظام فور إغلاق كافة النوافذ
   useEffect(() => {
-    if (!isDialogOpen && !showConfirmModal && !showActivateModal) {
-      releaseSystemLock();
-      // محاولة ثانية بعد انتهاء أنيميشن التلاشي الخاص بـ Radix
-      const timer = setTimeout(releaseSystemLock, 150);
-      return () => clearTimeout(timer);
+    if (!isDialogOpen && !showConfirmModal && !showActivateModal && !openMenuId) {
+      forceUnlockBody();
+      const t = setTimeout(forceUnlockBody, 120);
+      return () => clearTimeout(t);
     }
-  }, [isDialogOpen, showConfirmModal, showActivateModal]);
+  }, [isDialogOpen, showConfirmModal, showActivateModal, openMenuId]);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData({
       name_ar: '',
       name_en: '',
@@ -115,7 +110,17 @@ export default function AdminCategories() {
       active: true
     });
     setEditingId(null);
-  };
+  }, [categories?.length]);
+
+  const runAfterMenuClose = useCallback((fn: () => void) => {
+    setOpenMenuId(null);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        forceUnlockBody();
+        fn();
+      }, 60);
+    });
+  }, []);
 
   const processedCategories = useMemo(() => {
     const filtered = categories.filter(c =>
@@ -173,8 +178,8 @@ export default function AdminCategories() {
     }
 
     setIsDialogOpen(false);
-    releaseSystemLock();
-    setTimeout(resetForm, 100);
+    forceUnlockBody();
+    setTimeout(resetForm, 120);
     toast({ title: 'تم الحفظ', description: 'تم تحديث بيانات الأقسام بنجاح.' });
   };
 
@@ -212,9 +217,8 @@ export default function AdminCategories() {
       title: nextActive ? 'تم التنشيط' : 'تم إيقاف التنشيط',
       description: nextActive ? 'سيظهر القسم الآن للعملاء.' : 'تم إخفاء القسم من المنيو.'
     });
-    setShowConfirmActivateModal(false);
-    releaseSystemLock();
-    setTimeout(() => setItemToConfirm(null), 100);
+    setItemToConfirm(null);
+    forceUnlockBody();
   };
 
   const openDeleteModal = (cat: any) => {
@@ -230,9 +234,8 @@ export default function AdminCategories() {
     if (!itemToConfirm) return;
     const docRef = doc(firestore, 'categories', itemToConfirm.id);
     updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
-    setShowConfirmModal(false);
-    releaseSystemLock();
-    setTimeout(() => setItemToConfirm(null), 100);
+    setItemToConfirm(null);
+    forceUnlockBody();
     toast({ title: 'تم النقل للمحذوفات', description: 'يمكنكِ استعادة القسم من صفحة المحذوفات.' });
   };
 
@@ -297,12 +300,19 @@ export default function AdminCategories() {
         onOpenChange={(open) => {
           setIsDialogOpen(open);
           if (!open) {
-            releaseSystemLock();
-            setTimeout(resetForm, 100);
+            forceUnlockBody();
+            setTimeout(resetForm, 120);
           }
         }}
       >
-        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] outline-none" dir="rtl">
+        <DialogContent
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            forceUnlockBody();
+          }}
+          className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] outline-none"
+          dir="rtl"
+        >
           <div className="p-6 space-y-6">
             <DialogHeader className="border-b border-border/10 pb-4 mb-2">
               <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
@@ -350,7 +360,15 @@ export default function AdminCategories() {
                 {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                 <span>حفظ البيانات</span>
               </Button>
-              <Button type="button" variant="outline" onClick={() => { setIsDialogOpen(false); releaseSystemLock(); }} className="h-14 text-[12px] font-black border-border/40 px-8">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setIsDialogOpen(false);
+                  forceUnlockBody();
+                }}
+                className="h-14 text-[12px] font-black border-border/40 px-8"
+              >
                 إلغاء
               </Button>
             </div>
@@ -363,10 +381,7 @@ export default function AdminCategories() {
         open={showConfirmModal}
         onOpenChange={(open) => {
           setShowConfirmModal(open);
-          if (!open) {
-            releaseSystemLock();
-            setTimeout(() => setItemToConfirm(null), 100);
-          }
+          if (!open) setTimeout(() => setItemToConfirm(null), 120);
         }}
         title="تأكيد النقل للمحذوفات؟"
         description={`هل أنتِ متأكدة من نقل القسم "${itemToConfirm?.name_ar || ''}" للمحذوفات؟`}
@@ -379,10 +394,7 @@ export default function AdminCategories() {
         open={showActivateModal}
         onOpenChange={(open) => {
           setShowConfirmActivateModal(open);
-          if (!open) {
-            releaseSystemLock();
-            setTimeout(() => setItemToConfirm(null), 100);
-          }
+          if (!open) setTimeout(() => setItemToConfirm(null), 120);
         }}
         title={itemToConfirm?.active ? 'إيقاف تنشيط القسم؟' : 'تنشيط القسم؟'}
         description={`هل تودين ${itemToConfirm?.active ? 'إخفاء' : 'إظهار'} قسم "${itemToConfirm?.name_ar || ''}" للعملاء في المنيو؟`}
@@ -432,7 +444,10 @@ export default function AdminCategories() {
                   </div>
                 </div>
 
-                <DropdownMenu>
+                <DropdownMenu
+                  open={openMenuId === cat.id}
+                  onOpenChange={(isOpen) => setOpenMenuId(isOpen ? cat.id : null)}
+                >
                   <DropdownMenuTrigger asChild>
                     <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-10 w-10 shrink-0">
                       <MoreVertical className="w-5 h-5" />
@@ -442,7 +457,7 @@ export default function AdminCategories() {
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => handleEdit(cat), 30);
+                        runAfterMenuClose(() => handleEdit(cat));
                       }}
                       className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                     >
@@ -451,7 +466,7 @@ export default function AdminCategories() {
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => openActivateConfirm(cat), 30);
+                        runAfterMenuClose(() => openActivateConfirm(cat));
                       }}
                       className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                     >
@@ -469,7 +484,7 @@ export default function AdminCategories() {
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => openDeleteModal(cat), 30);
+                        runAfterMenuClose(() => openDeleteModal(cat));
                       }}
                       className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5"
                     >

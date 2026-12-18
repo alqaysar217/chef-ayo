@@ -24,10 +24,19 @@ interface ConfirmActionDialogProps {
   isLoading?: boolean;
 }
 
-/**
- * مكوّن تأكيد العمليات المشترك بتصميم دائري وأنيق.
- * يعالج مشكلة تجمد النظام عبر فك قفل التفاعل قسرياً عند الإغلاق.
- */
+function forceUnlockBody() {
+  if (typeof document === 'undefined') return;
+  document.body.style.pointerEvents = '';
+  document.body.style.overflow = '';
+  document.body.removeAttribute('data-pointer-events');
+  document.body.removeAttribute('data-scroll-locked');
+
+  // إزالة أي inert عالق على الحاويات الخلفية
+  document.querySelectorAll('[data-radix-focus-guard]').forEach((el) => {
+    if (el instanceof HTMLElement) el.style.pointerEvents = 'none';
+  });
+}
+
 export function ConfirmActionDialog({
   open,
   onOpenChange,
@@ -41,30 +50,33 @@ export function ConfirmActionDialog({
   onConfirm,
   isLoading = false,
 }: ConfirmActionDialogProps) {
-  
-  // وظيفة لفك قفل التفاعل عن الصفحة لضمان عدم التجمد
-  const releaseLock = () => {
-    if (typeof document !== 'undefined') {
-      document.body.style.pointerEvents = '';
-      document.body.style.overflow = '';
-    }
-  };
-
   useEffect(() => {
     if (!open) {
-      // فك القفل فور إغلاق النافذة وبعد تأخير بسيط لضمان انتهاء أنيميشن الإغلاق
-      releaseLock();
-      const timer = setTimeout(releaseLock, 150);
-      return () => clearTimeout(timer);
+      forceUnlockBody();
+      const t1 = setTimeout(forceUnlockBody, 50);
+      const t2 = setTimeout(forceUnlockBody, 250);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
     }
   }, [open]);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen);
+    if (!nextOpen) {
+      requestAnimationFrame(() => forceUnlockBody());
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(val) => {
-      onOpenChange(val);
-      if (!val) releaseLock();
-    }}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          forceUnlockBody();
+        }}
+        onEscapeKeyDown={() => forceUnlockBody()}
         className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[420px] outline-none"
         dir="rtl"
       >
@@ -96,7 +108,7 @@ export function ConfirmActionDialog({
               disabled={isLoading}
               onClick={() => {
                 onConfirm();
-                releaseLock();
+                handleOpenChange(false);
               }}
               className={cn(
                 'w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all',
@@ -109,7 +121,7 @@ export function ConfirmActionDialog({
               type="button"
               variant="ghost"
               disabled={isLoading}
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className="w-full h-12 text-muted-foreground font-bold text-xs"
             >
               {cancelText}
