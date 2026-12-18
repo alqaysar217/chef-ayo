@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { 
@@ -15,7 +15,9 @@ import {
   ImageIcon,
   ListOrdered,
   CheckCircle2,
-  X
+  X,
+  Upload,
+  Loader2
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +33,10 @@ import { cn } from '@/lib/utils';
 export default function AdminCategories() {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [isAdding, setIsAdding] = useState(false);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -53,6 +58,55 @@ export default function AdminCategories() {
   const filteredCategories = sortedCategories?.filter(c => 
     c.name_ar.includes(searchQuery) || c.name_en.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Smart Image Compression and Base64 Conversion
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى اختيار ملف صورة صالح.' });
+      return;
+    }
+
+    setIsProcessingImage(true);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        // Create canvas for resizing and compression
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        // Limit maximum size to 400px while maintaining aspect ratio
+        const MAX_SIZE = 400;
+        if (width > height) {
+          if (width > MAX_SIZE) {
+            height *= MAX_SIZE / width;
+            width = MAX_SIZE;
+          }
+        } else {
+          if (height > MAX_SIZE) {
+            width *= MAX_SIZE / height;
+            height = MAX_SIZE;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+
+        // Convert to highly compressed WebP/JPEG
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+        setFormData(prev => ({ ...prev, image: compressedBase64 }));
+        setIsProcessingImage(false);
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSave = () => {
     if (!formData.name_ar || !formData.name_en || !formData.slug) {
@@ -170,17 +224,57 @@ export default function AdminCategories() {
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="flex items-center gap-2 px-1">
                   <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
-                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رابط صورة القسم</label>
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">صورة القسم</label>
                 </div>
-                <Input value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} className="h-12 text-[12px] font-bold bg-background border-border/40" placeholder="https://picsum.photos/seed/1/400/400" />
+                
+                <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-secondary/5 group hover:border-primary/40 transition-colors relative">
+                  {formData.image ? (
+                    <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20">
+                      <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                      <button 
+                        onClick={() => setFormData({...formData, image: ''})}
+                        className="absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full hover:bg-destructive transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground py-4">
+                      {isProcessingImage ? (
+                        <Loader2 className="w-8 h-8 animate-spin text-primary/60" />
+                      ) : (
+                        <Upload className="w-8 h-8 opacity-20" />
+                      )}
+                      <p className="text-[10px] font-bold uppercase tracking-tight">
+                        {isProcessingImage ? 'جاري ضغط الصورة...' : 'انقري لرفع صورة القسم'}
+                      </p>
+                    </div>
+                  )}
+                  
+                  <input 
+                    type="file" 
+                    ref={fileInputRef}
+                    className="absolute inset-0 opacity-0 cursor-pointer" 
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={isProcessingImage}
+                  />
+                </div>
+                <p className="text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest text-center">
+                  يتم ضغط الصورة تلقائياً لتناسب قواعد البيانات
+                </p>
               </div>
             </div>
 
             <div className="flex gap-3 pt-4">
-              <Button onClick={handleSave} className="flex-grow bg-primary hover:bg-accent text-white text-[11px] font-black h-12 shadow-md gap-2">
+              <Button 
+                onClick={handleSave} 
+                disabled={isProcessingImage}
+                className="flex-grow bg-primary hover:bg-accent text-white text-[11px] font-black h-12 shadow-md gap-2"
+              >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>حفظ بيانات القسم</span>
               </Button>
@@ -203,7 +297,7 @@ export default function AdminCategories() {
             <Card key={cat.id} className="border-none shadow-sm overflow-hidden bg-white/90 backdrop-blur-sm ring-1 ring-border/20 hover:shadow-md transition-all active:scale-[0.99] group rounded-md">
               <CardContent className="p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-md bg-secondary/20 overflow-hidden shrink-0 border border-border/30 flex items-center justify-center relative">
+                  <div className="w-14 h-14 rounded-md bg-secondary/20 overflow-hidden shrink-0 border border-border/30 flex items-center justify-center relative shadow-inner">
                     {cat.image ? (
                       <img src={cat.image} alt={cat.name_en} className="w-full h-full object-cover" />
                     ) : (
@@ -243,4 +337,3 @@ export default function AdminCategories() {
     </div>
   );
 }
-
