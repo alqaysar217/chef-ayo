@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Loader2, Share2 } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Loader2, Share2, Quote, User } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -25,7 +25,6 @@ import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { useDoc } from '@/firebase';
 
 export default function HomePage() {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
@@ -66,6 +65,12 @@ export default function HomePage() {
     return collection(firestore, 'products');
   }, [firestore]);
   const { data: productsData, isLoading: productsLoading } = useCollection(productsQuery);
+
+  const reviewsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'reviews');
+  }, [firestore]);
+  const { data: allReviews } = useCollection(reviewsQuery);
 
   const banners = useMemo(() => {
     const validBanners = dbBanners?.filter(b => b.active !== false && !b.isDeleted && b.image) || [];
@@ -108,7 +113,7 @@ export default function HomePage() {
       api.off('reInit', handleReInit);
       api.off('pointerUp', handlePointerUp);
     };
-  }, [api, banners]);
+  }, [api, banners.length]);
 
   const displayProducts = useMemo(() => {
     if (!productsData) return [];
@@ -118,6 +123,11 @@ export default function HomePage() {
       return p.categoryId === activeCategory;
     });
   }, [productsData, activeCategory]);
+
+  const productReviews = useMemo(() => {
+    if (!selectedProduct || !allReviews) return [];
+    return allReviews.filter(r => r.productId === selectedProduct.id && r.approved && !r.isDeleted);
+  }, [selectedProduct, allReviews]);
 
   const handleBannerClick = (banner: any) => {
     if (banner.linkType === 'category' && banner.linkId) {
@@ -185,7 +195,7 @@ export default function HomePage() {
           ) : banners.length > 0 ? (
             <div className="space-y-3">
               <Carousel 
-                key={`banner-carousel-v5-${banners.map(b => b.id).join('-')}-${language}`}
+                key={`banner-carousel-v7-${banners.map(b => b.id).join('-')}-${language}`}
                 setApi={setApi}
                 plugins={[autoplayPlugin.current]}
                 opts={{ 
@@ -331,11 +341,11 @@ export default function HomePage() {
 
       {/* Product Detail Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col outline-none">
           {selectedProduct && (
-            <div className="flex flex-col overflow-y-auto">
+            <div className="flex flex-col overflow-y-auto no-scrollbar">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full bg-secondary/10">
+                <div className="relative aspect-square w-full bg-secondary/5 flex items-center justify-center">
                   <img 
                     src={selectedProduct.images[activeImageIdx]} 
                     alt={selectedProduct.name_en} 
@@ -373,12 +383,13 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
+              
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1.5">
-                    <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit px-2 py-0.5 rounded-md">
-                      <Tag className="w-2.5 h-2.5" />
+                  <div className="space-y-1.5 text-right">
+                    <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center justify-end gap-1 bg-primary/5 w-fit ml-auto px-2 py-0.5 rounded-md">
                       {selectedProduct.category_name}
+                      <Tag className="w-2.5 h-2.5" />
                     </span>
                     <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
@@ -390,18 +401,20 @@ export default function HomePage() {
                     </p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
-                        <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
                         <span className="text-[9px] font-black text-amber-700">{selectedProduct.rating}</span>
+                        <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2">
+
+                <div className="space-y-2 text-right">
                   <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">وصف الوجبة</h4>
-                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">
+                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed text-right">
                     {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
                   </DialogDescription>
                 </div>
+
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm shrink-0">
@@ -413,16 +426,46 @@ export default function HomePage() {
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
-                    <Button onClick={handleAddToCartModal} variant="outline" className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1.5 px-2 text-[10px] min-w-0">
-                      <ShoppingBag className="w-3.5 h-3.5" />
+                    <Button onClick={handleAddToCartModal} variant="outline" className="flex-1 h-11 rounded-md border-primary border-2 text-primary font-black gap-2 px-2 text-xs min-w-0 flex-row-reverse">
+                      <ShoppingBag className="w-4 h-4" />
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
                   </div>
-                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md">
-                    <MessageCircle className="w-4 h-4" />
+                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-12 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-sm shadow-md flex-row-reverse">
+                    <MessageCircle className="w-5 h-5" />
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
                 </div>
+
+                {/* Reviews Section inside Modal */}
+                {productReviews.length > 0 && (
+                  <div className="pt-4 border-t border-border/20 space-y-4 text-right">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center justify-end gap-2">
+                      آراء العميلات عن هذا المنتج
+                      <Quote className="w-3 h-3" />
+                    </h4>
+                    <div className="space-y-3">
+                      {productReviews.map((review: any) => (
+                        <div key={review.id} className="bg-secondary/5 p-3 rounded-lg border border-border/10 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="flex gap-0.5">
+                              {[...Array(5)].map((_, i) => (
+                                <Star key={i} className={cn("w-2 h-2", i < (review.rating || 5) ? "fill-amber-400 text-amber-400" : "text-border")} />
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-black text-foreground">{review.userName}</span>
+                              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary">
+                                {review.userName.charAt(0)}
+                              </div>
+                            </div>
+                          </div>
+                          <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">"{review.comment}"</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -447,7 +490,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
       onClick={onClick} 
       className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center bg-secondary/10">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center bg-transparent">
         {product.image ? (
           <img 
             src={product.image} 
@@ -462,35 +505,35 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
         <button 
           onClick={onFavToggle} 
           className={cn(
-            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all", 
+            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/10", 
             isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
           )}
         >
           <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
-      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
-        <div className="flex items-center gap-1 mb-0.5">
-          <Tag className="w-2 h-2 text-primary/70" />
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
+        <div className="flex items-center justify-end gap-1 mb-0.5">
           <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
+          <Tag className="w-2 h-2 text-primary/70" />
         </div>
-        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1 mb-1">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 min-w-0">
-            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
-            <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-            </span>
-          </div>
           <Button 
             onClick={handleAddToCart} 
-            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
+            className="h-8 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-3 flex gap-1.5 flex-row-reverse"
           >
-            <ShoppingBag className="h-3 w-3" />
+            <ShoppingBag className="h-3.5 w-3.5" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="text-[10px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+            <Wallet className="w-3 h-3 text-primary shrink-0" />
+          </div>
         </div>
       </div>
     </div>
