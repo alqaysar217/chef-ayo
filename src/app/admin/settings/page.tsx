@@ -99,15 +99,14 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {/* Profile Info Card */}
       <Card className="border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 rounded-xl">
         <CardContent className="p-6 flex items-center gap-5">
            <div className="w-14 h-14 rounded-full bg-secondary/30 flex items-center justify-center text-primary border border-border/40">
              <UserIcon className="w-7 h-7" />
            </div>
-           <div className="space-y-1">
+           <div className="space-y-1 text-right">
              <h3 className="text-sm font-black text-foreground">{user?.displayName || 'مدير البوتيك'}</h3>
-             <div className="flex items-center gap-1.5 text-muted-foreground">
+             <div className="flex items-center justify-start gap-1.5 text-muted-foreground">
                <Mail className="w-3 h-3" />
                <span className="text-[10px] font-bold">{user?.email}</span>
              </div>
@@ -115,17 +114,16 @@ export default function AdminSettings() {
         </CardContent>
       </Card>
 
-      {/* Change Password Card */}
       <Card className="border-none shadow-md bg-white/90 backdrop-blur-md ring-1 ring-border/30 overflow-hidden rounded-xl">
         <CardHeader className="pb-2 border-b border-border/20 bg-primary/5">
-          <CardTitle className="text-[11px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
+          <CardTitle className="text-[11px] font-black uppercase tracking-[0.2em] text-primary flex items-center justify-start gap-2">
             <ShieldCheck className="w-4 h-4" />
             تغيير كلمة المرور
           </CardTitle>
         </CardHeader>
         <CardContent className="p-8">
           <form onSubmit={handleChangePassword} className="space-y-6">
-            <div className="space-y-2">
+            <div className="space-y-2 text-right">
               <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">كلمة المرور الحالية</label>
               <div className="relative">
                 <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -141,7 +139,7 @@ export default function AdminSettings() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-2 text-right">
                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">كلمة المرور الجديدة</label>
                 <div className="relative">
                   <KeyRound className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -155,7 +153,7 @@ export default function AdminSettings() {
                   />
                 </div>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 text-right">
                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">تأكيد كلمة المرور</label>
                 <div className="relative">
                   <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -171,10 +169,10 @@ export default function AdminSettings() {
               </div>
             </div>
 
-            <div className="bg-amber-50/50 border border-amber-200/50 p-4 rounded-md flex gap-4">
+            <div className="bg-amber-50/50 border border-amber-200/50 p-4 rounded-md flex gap-4 text-right">
                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                <p className="text-[10px] font-bold text-amber-800 leading-relaxed">
-                 عند تغيير كلمة المرور، سيُطلب منكِ تسجيل الدخول مرة أخرى في المرة القادمة لضمان أمان حسابكِ.
+                 عند تغيير كلمة المرور، سيتم التحقق من هويتكِ لضمان أمان حسابكِ.
                </p>
             </div>
 

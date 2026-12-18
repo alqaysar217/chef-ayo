@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const MAX_ATTEMPTS = 5;
-const INITIAL_LOCKOUT_MS = 60000; // 1 minute
+const INITIAL_LOCKOUT_MS = 60000; // دقيقة واحدة
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -32,7 +31,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // Load lockout state from local storage to persist through refresh
+  // Load lockout state
   useEffect(() => {
     const savedLockout = localStorage.getItem('admin_lockout_until');
     const savedDuration = localStorage.getItem('admin_lockout_duration');
@@ -48,7 +47,7 @@ export default function AdminLoginPage() {
     }
   }, []);
 
-  // Timer for lockout countdown
+  // Timer for lockout
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (lockoutTime) {
@@ -79,7 +78,7 @@ export default function AdminLoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // Reset security stats on successful login
+      // Reset on success
       setAttempts(MAX_ATTEMPTS);
       setLockoutDuration(INITIAL_LOCKOUT_MS);
       localStorage.removeItem('admin_lockout_until');
@@ -98,12 +97,12 @@ export default function AdminLoginPage() {
       
       if (nextAttempts <= 0) {
         const newUntil = Date.now() + lockoutDuration;
-        const nextDuration = lockoutDuration * 2; // Exponential backoff (1m, 2m, 4m...)
+        const nextDuration = lockoutDuration * 2; // مضاعفة وقت الحظر
         setLockoutTime(newUntil);
         setLockoutDuration(nextDuration);
         localStorage.setItem('admin_lockout_until', newUntil.toString());
         localStorage.setItem('admin_lockout_duration', nextDuration.toString());
-        errorMessage = `تم حظر الدخول مؤقتاً بسبب محاولات خاطئة متكررة.`;
+        errorMessage = `تم حظر الدخول مؤقتاً لحماية الحساب.`;
       }
 
       toast({
@@ -127,15 +126,13 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // فرض اللغة العربية لبريد الاستعادة
-      auth.languageCode = 'ar';
+      auth.languageCode = 'ar'; // فرض اللغة العربية
       await sendPasswordResetEmail(auth, email);
       toast({
         title: "طلب استعادة كلمة المرور",
-        description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة تعليمات تغيير كلمة المرور باللغة العربية.",
+        description: "إذا كان البريد مسجلاً، ستصلكِ رسالة تعليمات باللغة العربية الآن.",
       });
     } catch (error: any) {
-      // نُظهر رسالة نجاح دائماً لأسباب أمنية لمنع اكتشاف البريد
       toast({
         title: "طلب استعادة كلمة المرور",
         description: "تم استلام طلبكِ بنجاح. يرجى مراجعة بريدكِ الإلكتروني.",
@@ -145,6 +142,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background relative overflow-hidden font-tajawal px-6" dir="rtl">
+      {/* Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -258,10 +256,6 @@ export default function AdminLoginPage() {
             </div>
           </CardContent>
         </Card>
-
-        <p className="mt-8 text-center text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em]">
-          CHEF AYO Boutique System v1.0
-        </p>
       </div>
     </div>
   );
