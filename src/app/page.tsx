@@ -3,10 +3,11 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
-import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Loader2 } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -58,7 +59,6 @@ export default function HomePage() {
   }, [firestore]);
   const { data: productsData } = useCollection(productsQuery);
 
-  // منطق معالجة البنرات: عرض البيانات الحقيقية إذا وجدت، أو العودة للافتراضي عند الضرورة القصوى
   const banners = useMemo(() => {
     if (dbBanners && dbBanners.length > 0) {
       const realBanners = dbBanners
@@ -68,16 +68,14 @@ export default function HomePage() {
       if (realBanners.length > 0) return realBanners;
     }
     
-    // صور افتراضية فقط إذا كانت قاعدة البيانات فارغة تماماً ولم تعد في حالة تحميل
-    if (!bannersLoading) {
+    if (!bannersLoading && mounted) {
       return [
-        { id: 'p1', image: '/paner-1.png', linkType: 'none' },
-        { id: 'p2', image: '/paner-2.png', linkType: 'none' },
-        { id: 'p3', image: '/paner-3.png', linkType: 'none' },
+        { id: 'p1', image: 'https://picsum.photos/seed/1/800/400', linkType: 'none' },
+        { id: 'p2', image: 'https://picsum.photos/seed/2/800/400', linkType: 'none' },
       ];
     }
     return [];
-  }, [dbBanners, bannersLoading]);
+  }, [dbBanners, bannersLoading, mounted]);
 
   const categories = useMemo(() => {
     if (!dbCategories || dbCategories.length === 0) return [];
@@ -166,36 +164,36 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 w-full">
-        {/* Banner Section - Optimized with Fixed Height Basis */}
-        <section className="px-4 pt-6 space-y-4 relative group min-h-[160px]">
+        {/* Banner Section */}
+        <section className="px-4 pt-6 min-h-[180px] relative">
           {!mounted || bannersLoading ? (
             <div className="w-full aspect-[16/8] rounded-md bg-white/40 animate-pulse flex items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
           ) : banners.length > 0 ? (
-            <>
+            <div className="space-y-3">
               <Carousel 
-                key={`banner-carousel-${banners.length}`}
+                key={`banners-main-${banners.map(b => b.id).join('-')}`}
                 setApi={setApi}
                 plugins={[Autoplay({ delay: 4000, stopOnInteraction: false })]}
                 opts={{ align: "start", loop: true }}
-                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-white/10"
+                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-primary/5"
               >
                 <CarouselContent className="-ml-0">
                   {banners.map((banner: any, index) => (
-                    <CarouselItem key={banner.id || `banner-${index}`} className="pl-0 basis-full">
+                    <CarouselItem key={banner.id} className="pl-0 basis-full">
                       <div 
                         onClick={() => handleBannerClick(banner)} 
                         className={cn(
-                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden rounded-md", 
+                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden", 
                           banner.linkType === 'none' && "cursor-default active:opacity-100"
                         )}
                       >
                         <img 
                           src={banner.image} 
                           alt="" 
-                          className="w-full h-full object-cover" 
-                          loading={index === 0 ? "eager" : "lazy"} 
+                          className="w-full h-full object-cover block"
+                          style={{ minHeight: '100%' }}
                         />
                       </div>
                     </CarouselItem>
@@ -203,17 +201,17 @@ export default function HomePage() {
                 </CarouselContent>
               </Carousel>
               {banners.length > 1 && (
-                <div className="flex justify-center items-center gap-1.5 pb-2">
+                <div className="flex justify-center items-center gap-1.5 pb-1">
                   {banners.map((_, i) => (
                     <button 
                       key={`dot-${i}`} 
                       onClick={() => api?.scrollTo(i)} 
-                      className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} 
+                      className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20")} 
                     />
                   ))}
                 </div>
               )}
-            </>
+            </div>
           ) : null}
         </section>
 
@@ -229,7 +227,7 @@ export default function HomePage() {
             {categoriesLoading ? (
               [1, 2, 3, 4].map(i => (
                 <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2">
-                  <div className="w-16 h-16 rounded-full bg-transparent animate-pulse border border-primary/5" />
+                  <div className="w-16 h-16 rounded-full bg-white/20 animate-pulse border border-primary/5" />
                   <div className="w-10 h-2 bg-secondary/20 rounded animate-pulse" />
                 </div>
               ))
@@ -287,22 +285,14 @@ export default function HomePage() {
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full">
+                <div className="relative aspect-square w-full flex items-center justify-center bg-primary/5">
                   <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
-                    <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                {selectedProduct.images?.length > 1 && (
-                  <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
-                    {selectedProduct.images.map((img: string, i: number) => (
-                      <button key={i} onClick={() => setActiveImageIdx(i)} className={cn("relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100")}><img src={img} alt="" className="w-full h-full object-cover" /></button>
-                    ))}
-                  </div>
-                )}
               </div>
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
@@ -369,7 +359,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
 
   return (
     <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent">
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center bg-primary/5">
         {product.image ? (
           <img src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
         ) : product.images && product.images.length > 0 ? (

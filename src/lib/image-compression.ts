@@ -1,10 +1,11 @@
+
 /**
  * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات مع الحفاظ الكامل على الشفافية (Transparency).
  */
 
 export function compressImageFile(
   file: File,
-  maxSize: number = 600,
+  maxSize: number = 800,
   quality: number = 0.9
 ): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -37,18 +38,16 @@ export function compressImageFile(
         const ctx = canvas.getContext('2d', { alpha: true });
         
         if (ctx) {
-          // التأكد من أن الكانفاس شفاف تماماً قبل البدء
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           
-          // الكشف عن الشفافية: إذا كانت الصورة PNG أو WebP نحافظ على الشفافية المطلقة
           const isTransparentSource = file.type === 'image/png' || file.type === 'image/webp' || file.name.toLowerCase().endsWith('.png');
           
           if (isTransparentSource) {
-            // استخدام PNG دائماً للمحافظة على الشفافية بنسبة 100%
+            // استخدام PNG دائماً للمحافظة على الشفافية المطلقة ومنع الخلفية السوداء
             resolve(canvas.toDataURL('image/png'));
           } else {
-            // استخدام WebP للصور الأخرى لتقليل الحجم
+            // استخدام WebP للصور الأخرى لتقليل الحجم مع جودة عالية
             resolve(canvas.toDataURL('image/webp', quality));
           }
         } else {
