@@ -209,11 +209,26 @@ export default function AdminProducts() {
       return;
     }
 
+    // منع تكرار الترتيب
+    const targetOrder = parseInt(formData.order as any) || 1;
+    const isOrderDuplicate = products.some(p => 
+      Number(p.order) === targetOrder && p.id !== editingId
+    );
+
+    if (isOrderDuplicate) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'خطأ في الترتيب', 
+        description: 'رقم الترتيب هذا مستخدم بالفعل في منتج آخر. يرجى اختيار رقم فريد.' 
+      });
+      return;
+    }
+
     const dataToSave = {
       ...formData,
       price: parseFloat(formData.price) || 0,
       rating: parseFloat(formData.rating) || 0,
-      order: parseInt(formData.order as any) || 1,
+      order: targetOrder,
       reviews: formData.reviews.map(r => ({
         ...r,
         userName: r.userName || 'أحد عملائنا ✨',
@@ -702,6 +717,7 @@ export default function AdminProducts() {
                     <div className="flex items-center gap-1 text-primary">
                       <Wallet className="w-3 h-3" />
                       <span className="text-[10px] font-black">{product.price?.toLocaleString()} د.ع</span>
+                      <span className="text-[8px] font-bold text-muted-foreground mr-2">#{product.order}</span>
                     </div>
 
                     <DropdownMenu
