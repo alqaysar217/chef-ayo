@@ -19,7 +19,10 @@ import {
   MoreVertical,
   Eye,
   EyeOff,
-  ArrowUpDown
+  Type,
+  Link2,
+  ShoppingBag,
+  Grid
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +40,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   addDocumentNonBlocking,
   updateDocumentNonBlocking,
@@ -69,16 +79,33 @@ export default function AdminBanners() {
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
   const [formData, setFormData] = useState({
+    title: '',
     image: '',
     order: 1,
-    active: true
+    active: true,
+    linkType: 'none',
+    linkId: ''
   });
 
+  // Fetch Banners
   const bannersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'banners');
   }, [firestore]);
   const { data: banners, isLoading } = useCollection(bannersQuery);
+
+  // Fetch Categories & Products for linking
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+  const { data: categories } = useCollection(categoriesQuery);
+
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
+  const { data: products } = useCollection(productsQuery);
 
   useEffect(() => {
     if (!isDialogOpen && !showConfirmModal && !showActivateModal && !openMenuId) {
@@ -90,9 +117,12 @@ export default function AdminBanners() {
 
   const resetForm = useCallback(() => {
     setFormData({
+      title: '',
       image: '',
       order: (banners?.length || 0) + 1,
-      active: true
+      active: true,
+      linkType: 'none',
+      linkId: ''
     });
     setEditingId(null);
   }, [banners?.length]);
@@ -134,6 +164,16 @@ export default function AdminBanners() {
       return;
     }
 
+    // التحقق من تكرار رقم الترتيب
+    const isOrderDuplicate = banners?.some(b => 
+      b.order === formData.order && b.id !== editingId
+    );
+
+    if (isOrderDuplicate) {
+      toast({ variant: 'destructive', title: 'خطأ في الترتيب', description: 'رقم الترتيب هذا مستخدم بالفعل في بنر آخر. يرجى اختيار رقم مختلف.' });
+      return;
+    }
+
     if (editingId) {
       const docRef = doc(firestore, 'banners', editingId);
       updateDocumentNonBlocking(docRef, formData);
@@ -151,9 +191,12 @@ export default function AdminBanners() {
   const handleEdit = (banner: any) => {
     setEditingId(banner.id);
     setFormData({
+      title: banner.title || '',
       image: banner.image || '',
       order: banner.order || 1,
-      active: banner.active ?? true
+      active: banner.active ?? true,
+      linkType: banner.linkType || 'none',
+      linkId: banner.linkId || ''
     });
     setIsDialogOpen(true);
   };
@@ -186,7 +229,7 @@ export default function AdminBanners() {
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div>
           <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة البنرات</h1>
-          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">الصور المتحركة في الصفحة الرئيسية</p>
+          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">الصور المتحركة والروابط في الرئيسية</p>
         </div>
         <Button
           type="button"
@@ -225,12 +268,68 @@ export default function AdminBanners() {
               </DialogTitle>
             </DialogHeader>
 
-            <div className="space-y-4">
+            <div className="space-y-4 max-h-[60vh] overflow-y-auto px-1 no-scrollbar">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
-                <Input type="number" value={formData.order} onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })} className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" />
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">عنوان توضيحي (إعلان / عرض ..إلخ)</label>
+                <div className="relative">
+                   <Type className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+                   <Input 
+                    value={formData.title} 
+                    onChange={e => setFormData({ ...formData, title: e.target.value })} 
+                    className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    placeholder="مثال: عرض نهاية الأسبوع"
+                  />
+                </div>
               </div>
-              <div className="space-y-3">
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب (يجب أن يكون فريداً)</label>
+                <div className="relative">
+                  <ListOrdered className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+                  <Input 
+                    type="number" 
+                    value={formData.order} 
+                    onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })} 
+                    className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">نوع الارتباط عند الضغط</label>
+                <Select value={formData.linkType} onValueChange={(val) => setFormData({ ...formData, linkType: val, linkId: '' })}>
+                  <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
+                    <SelectValue placeholder="اختر نوع الرابط" />
+                  </SelectTrigger>
+                  <SelectContent className="font-tajawal" dir="rtl">
+                    <SelectItem value="none">بدون رابط (صورة فقط)</SelectItem>
+                    <SelectItem value="category">رابط لفتح قسم معين</SelectItem>
+                    <SelectItem value="product">رابط لفتح منتج معين</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.linkType !== 'none' && (
+                <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">
+                    {formData.linkType === 'category' ? 'اختر القسم' : 'اختر المنتج'}
+                  </label>
+                  <Select value={formData.linkId} onValueChange={(val) => setFormData({ ...formData, linkId: val })}>
+                    <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
+                      <SelectValue placeholder={`اختر ${formData.linkType === 'category' ? 'القسم' : 'المنتج'}`} />
+                    </SelectTrigger>
+                    <SelectContent className="font-tajawal max-h-60" dir="rtl">
+                      {formData.linkType === 'category' ? (
+                        categories?.map(c => <SelectItem key={c.id} value={c.id}>{c.name_ar}</SelectItem>)
+                      ) : (
+                        products?.map(p => <SelectItem key={p.id} value={p.id}>{p.name_ar}</SelectItem>)
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className="space-y-3 pt-2">
                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة البنر (يفضل أن تكون عريضة)</label>
                 <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
                   {formData.image ? (
@@ -313,23 +412,44 @@ export default function AdminBanners() {
             <Card
               key={banner.id}
               className={cn(
-                'border-none shadow-sm overflow-hidden bg-white/90 backdrop-blur-sm ring-1 ring-border/20 group rounded-md',
+                'border-none shadow-sm overflow-hidden bg-white/90 backdrop-blur-sm ring-1 ring-border/20 group rounded-md transition-all',
                 !banner.active && 'opacity-60 grayscale'
               )}
             >
               <CardContent className="p-3 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-grow min-w-0">
-                  <div className="w-32 aspect-[16/9] rounded-md bg-white overflow-hidden shrink-0 border border-border/30 relative shadow-sm">
+                  <div className="w-28 aspect-[16/9] rounded-md bg-white overflow-hidden shrink-0 border border-border/30 relative shadow-sm">
                     <img src={banner.image} alt="Banner" className="w-full h-full object-cover" />
-                    <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[10px] font-black w-6 h-6 flex items-center justify-center rounded-full shadow-md border-2 border-white">
+                    <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[9px] font-black w-5 h-5 flex items-center justify-center rounded-full shadow-md border-2 border-white">
                       {banner.order || 1}
                     </span>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-[12px] font-black text-foreground truncate">البنر رقم {banner.order}</h3>
-                    {!banner.active && (
-                      <span className="text-[8px] font-black bg-muted text-muted-foreground px-1.5 py-0.5 rounded uppercase tracking-widest">غير نشط</span>
-                    )}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                       <h3 className="text-[12px] font-black text-foreground truncate">{banner.title || `البنر رقم ${banner.order}`}</h3>
+                       {!banner.active && (
+                        <span className="text-[7px] font-black bg-muted text-muted-foreground px-1.5 py-0.5 rounded uppercase tracking-widest">غير نشط</span>
+                       )}
+                    </div>
+                    
+                    <div className="flex flex-col gap-1">
+                      {banner.linkType !== 'none' ? (
+                        <div className="flex items-center gap-1.5 text-primary">
+                          {banner.linkType === 'category' ? <Grid className="w-3 h-3 opacity-60" /> : <ShoppingBag className="w-3 h-3 opacity-60" />}
+                          <span className="text-[9px] font-bold">
+                            مرتبط {banner.linkType === 'category' ? 'بقسم' : 'بمنتج'}: 
+                            {banner.linkType === 'category' 
+                              ? categories?.find(c => c.id === banner.linkId)?.name_ar 
+                              : products?.find(p => p.id === banner.linkId)?.name_ar}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 text-muted-foreground/40">
+                          <Link2 className="w-3 h-3" />
+                          <span className="text-[9px] font-bold">بدون رابط مباشر</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -350,7 +470,7 @@ export default function AdminBanners() {
                       }}
                       className="gap-3 py-3 text-[11px] font-black cursor-pointer text-right"
                     >
-                      <Edit className="w-4 h-4 text-primary" /> تعديل البنر
+                      <Edit className="w-4 h-4 text-primary" /> تعديل البيانات
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={(e) => {

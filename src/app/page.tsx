@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Heart, ShoppingBag, ArrowLeft, ArrowRight, Star, MessageCircle, Tag, Wallet, Plus, Minus, Users, Share2, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
@@ -22,13 +23,14 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function HomePage() {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
   const { toast } = useToast();
   const firestore = useFirestore();
+  const router = useRouter();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
@@ -37,32 +39,38 @@ export default function HomePage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
 
-  // Fetch Banners from Firestore with safety check
+  // Fetch Banners from Firestore
   const bannersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'banners');
   }, [firestore]);
   const { data: dbBanners, isLoading: bannersLoading } = useCollection(bannersQuery);
 
+  // Fetch Products to match linked banners
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
+  const { data: productsData } = useCollection(productsQuery);
+
   const banners = useMemo(() => {
     if (!dbBanners || dbBanners.length === 0) {
-      // Fallback to hardcoded banners if DB is empty or loading
+      // Fallback to local banners if DB is empty
       return [
-        '/paner-1.png',
-        '/paner-2.png',
-        '/paner-3.png',
-        '/paner-4.png',
-        '/paner-5.png',
-        '/paner-6.png',
-        '/paner-7.png',
-        '/paner-8.png',
-        '/paner-9.png',
+        { image: '/paner-1.png', linkType: 'none' },
+        { image: '/paner-2.png', linkType: 'none' },
+        { image: '/paner-3.png', linkType: 'none' },
+        { image: '/paner-4.png', linkType: 'none' },
+        { image: '/paner-5.png', linkType: 'none' },
+        { image: '/paner-6.png', linkType: 'none' },
+        { image: '/paner-7.png', linkType: 'none' },
+        { image: '/paner-8.png', linkType: 'none' },
+        { image: '/paner-9.png', linkType: 'none' },
       ];
     }
     return dbBanners
       .filter(b => b.active)
-      .sort((a, b) => (a.order || 0) - (b.order || 0))
-      .map(b => b.image);
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [dbBanners]);
 
   useEffect(() => {
@@ -93,40 +101,53 @@ export default function HomePage() {
     { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
   ];
 
-  const featuredProducts = [
-    {
-      id: 'p1',
-      name_ar: 'كيك الشوكولاته',
-      name_en: 'Chocolate Cake',
-      description_ar: 'كيكة الشوكولاتة الغنية والمحضرة منزلياً بكل حب، مغطاة بطبقة كريمية فاخرة.',
-      description_en: 'Rich homemade chocolate cake made with love, covered in a premium creamy layer.',
-      price: 15000,
-      priceOnRequest: false,
-      images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
-      rating: 4.8,
-      reviews: [
-        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }
-      ],
-      categoryId: 'cakes',
-      category_name: t('cakes')
-    },
-    {
-      id: 'p2',
-      name_ar: 'ورق عنب',
-      name_en: 'Stuffed Grape Leaves',
-      description_ar: 'ورق عنب حامض حلو بخلطة مميزة وتقديم منزلي راقي، يذوب في الفم.',
-      description_en: 'Sweet and sour stuffed grape leaves with a special mix and elegant home presentation.',
-      price: 10000,
-      priceOnRequest: false,
-      images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
-      rating: 4.9,
-      reviews: [
-        { name: 'مريم جاسم', comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط.' }
-      ],
-      categoryId: 'main',
-      category_name: t('mainDishes')
+  const featuredProducts = useMemo(() => {
+    if (productsData && productsData.length > 0) {
+      return productsData.filter(p => p.featured && !p.isDeleted && p.available).slice(0, 4);
     }
-  ];
+    // Fallback if no products in DB
+    return [
+      {
+        id: 'p1',
+        name_ar: 'كيك الشوكولاته',
+        name_en: 'Chocolate Cake',
+        description_ar: 'كيكة الشوكولاتة الغنية والمحضرة منزلياً بكل حب، مغطاة بطبقة كريمية فاخرة.',
+        description_en: 'Rich homemade chocolate cake made with love, covered in a premium creamy layer.',
+        price: 15000,
+        priceOnRequest: false,
+        images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
+        rating: 4.8,
+        reviews: [{ name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }],
+        categoryId: 'cakes',
+        category_name: t('cakes')
+      },
+      {
+        id: 'p2',
+        name_ar: 'ورق عنب',
+        name_en: 'Stuffed Grape Leaves',
+        description_ar: 'ورق عنب حامض حلو بخلطة مميزة وتقديم منزلي راقي، يذوب في الفم.',
+        description_en: 'Sweet and sour stuffed grape leaves with a special mix and elegant home presentation.',
+        price: 10000,
+        priceOnRequest: false,
+        images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
+        rating: 4.9,
+        reviews: [{ name: 'مريم جاسم', comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط.' }],
+        categoryId: 'main',
+        category_name: t('mainDishes')
+      }
+    ];
+  }, [productsData, t]);
+
+  const handleBannerClick = (banner: any) => {
+    if (banner.linkType === 'category' && banner.linkId) {
+      router.push(`/menu?category=${banner.linkId}`);
+    } else if (banner.linkType === 'product' && banner.linkId) {
+      const prod = productsData?.find(p => p.id === banner.linkId);
+      if (prod) {
+        openProduct(prod);
+      }
+    }
+  };
 
   const handleOrderWhatsApp = (product: any, qty: number) => {
     const whatsappNumber = '9647767060752';
@@ -155,7 +176,7 @@ export default function HomePage() {
   };
 
   const handleAddToCartModal = () => {
-    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.image || selectedProduct.images?.[0] || '' });
     toast({
       title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
       description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
@@ -164,15 +185,12 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col w-full pb-10 bg-background overflow-x-hidden min-h-screen">
-      {/* Thin Line Geometric Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="thin-line-pattern-home" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
               <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
-              <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
               <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
-              <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
               <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
             </pattern>
           </defs>
@@ -204,12 +222,18 @@ export default function HomePage() {
                 className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-secondary/5"
               >
                 <CarouselContent className="-ml-0">
-                  {banners.map((src, index) => (
+                  {banners.map((banner: any, index) => (
                     <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
-                      <div className="relative aspect-[16/8] w-full bg-white">
+                      <div 
+                        onClick={() => handleBannerClick(banner)}
+                        className={cn(
+                          "relative aspect-[16/8] w-full bg-white transition-opacity active:opacity-80 cursor-pointer",
+                          banner.linkType === 'none' && "cursor-default active:opacity-100"
+                        )}
+                      >
                         <img
-                          src={src}
-                          alt={`Chef Ayo Banner ${index + 1}`}
+                          src={banner.image}
+                          alt={banner.title || `Chef Ayo Banner ${index + 1}`}
                           className="absolute inset-0 w-full h-full object-cover"
                           loading={index === 0 ? "eager" : "lazy"}
                         />
@@ -217,12 +241,6 @@ export default function HomePage() {
                     </CarouselItem>
                   ))}
                 </CarouselContent>
-                {banners.length > 1 && (
-                  <div className="hidden md:block">
-                    <button onClick={() => api?.scrollPrev()} className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronLeft className="h-6 w-6" /></button>
-                    <button onClick={() => api?.scrollNext()} className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronRight className="h-6 w-6" /></button>
-                  </div>
-                )}
               </Carousel>
               {banners.length > 1 && (
                 <div className="flex justify-center items-center gap-1.5 pb-2">
@@ -279,12 +297,12 @@ export default function HomePage() {
       </div>
 
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col" dir="rtl">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
                 <div className="relative aspect-square w-full bg-secondary/10">
-                  <img src={selectedProduct.images[activeImageIdx]} alt={selectedProduct.name_en} className="w-full h-full object-cover transition-opacity duration-300" />
+                  <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-cover transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button 
                       onClick={() => handleToggleFavorite(selectedProduct)}
@@ -298,7 +316,7 @@ export default function HomePage() {
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                {selectedProduct.images.length > 1 && (
+                {selectedProduct.images?.length > 1 && (
                   <div className="flex items-center gap-3 p-4 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
                       <button key={i} onClick={() => setActiveImageIdx(i)} className={cn("relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", activeImageIdx === i ? "border-primary scale-110 shadow-lg" : "border-transparent opacity-60 hover:opacity-100")}><img src={img} alt="" className="w-full h-full object-cover" /></button>
@@ -308,20 +326,20 @@ export default function HomePage() {
               </div>
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-2">
+                  <div className="space-y-2 text-right">
                     <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-md"><Tag className="w-3 h-3" />{selectedProduct.category_name}</span>
                     <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
                   </div>
-                  <div className="text-right">
+                  <div className="text-left">
                     <p className="text-lg md:text-xl font-black text-primary mb-1">{selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}</p>
-                    <div className="flex items-center justify-end gap-2 text-muted-foreground">
+                    <div className="flex items-center justify-start gap-2 text-muted-foreground">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md"><Star className="w-3 h-3 fill-amber-400 text-amber-400" /><span className="text-[10px] font-black text-amber-700">{selectedProduct.rating}</span></div>
                     </div>
                   </div>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-3 text-right">
                   <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/40 pb-2">وصف الوجبة</h4>
-                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
+                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed text-right">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
                 </div>
                 <div className="bg-secondary/5 p-3 rounded-md border border-border/20 shadow-sm space-y-3">
                   <div className="flex items-center gap-2">
@@ -359,7 +377,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
+    addToCart({ ...product, quantity: 1, image: product.image || product.images?.[0] || '' });
     toast({
       title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
       description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
@@ -378,6 +396,12 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
             alt={language === 'ar' ? product.name_ar : product.name_en}
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
           />
+        ) : product.image ? (
+          <img
+            src={product.image}
+            alt={language === 'ar' ? product.name_ar : product.name_en}
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
@@ -395,21 +419,15 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
         </button>
       </div>
       
-      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
-        <div className="flex items-center gap-1 mb-0.5">
-          <Tag className="w-2 h-2 text-primary/70" />
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
+        <div className="flex items-center justify-end gap-1 mb-0.5">
           <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
+          <Tag className="w-2 h-2 text-primary/70" />
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 min-w-0">
-            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
-            <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-            </span>
-          </div>
           <Button 
             onClick={handleAddToCart}
             className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
@@ -417,6 +435,12 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="text-[9px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
+          </div>
         </div>
       </div>
     </div>

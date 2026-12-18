@@ -80,16 +80,19 @@
     },
     "Banner": {
       "title": "Banner",
-      "description": "Hero section slide banners",
+      "description": "Hero section slide banners with optional links to categories or products",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
+        "title": { "type": "string", "description": "Short label for admin reference (e.g. Offer, Ad)" },
         "image": { "type": "string" },
         "order": { "type": "number" },
         "active": { "type": "boolean" },
+        "linkType": { "type": "string", "enum": ["none", "category", "product"] },
+        "linkId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["image", "active"]
+      "required": ["image", "active", "order"]
     }
   },
   "firestore": {
