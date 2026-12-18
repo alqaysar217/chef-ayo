@@ -86,7 +86,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-background font-tajawal relative overflow-hidden" dir="rtl">
+    <div className="flex flex-col min-h-screen bg-background font-tajawal relative" dir="rtl">
       {/* Geometric Background Pattern for the whole layout */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -101,7 +101,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </svg>
       </div>
 
-      <header className="h-16 bg-white/90 backdrop-blur-md border-b border-border/40 flex items-center justify-between px-4 sticky top-0 z-50 shadow-sm">
+      <header className="h-16 bg-white/90 backdrop-blur-md border-b border-border/40 flex items-center justify-between px-4 fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[450px] z-50 shadow-sm">
         <div className="flex items-center gap-2.5">
           <div className="relative w-9 h-9 overflow-hidden rounded-md bg-white border border-border shadow-sm">
             <Link href="/admin">
@@ -189,8 +189,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      {/* Content Spacer */}
-      <div className="h-4" />
+      {/* Content Spacer to compensate for fixed header */}
+      <div className="h-16" />
 
       <main className="flex-grow p-5 pb-20 relative z-10">
         <div className="max-w-[600px] mx-auto">
