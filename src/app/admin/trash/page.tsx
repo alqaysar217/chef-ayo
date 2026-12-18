@@ -313,7 +313,7 @@ export default function AdminTrash() {
         icon={<AlertCircle className="w-10 h-10" />}
         confirmText="نعم، حذف نهائي"
         iconContainerClassName="bg-rose-50 text-primary"
-        confirmButtonClassName="bg-destructive hover:bg-red-700"
+        confirmButtonClassName="bg-primary hover:bg-accent"
         onConfirm={handleHardDelete}
       />
 
