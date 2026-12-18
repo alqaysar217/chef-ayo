@@ -24,6 +24,10 @@ interface ConfirmActionDialogProps {
   isLoading?: boolean;
 }
 
+/**
+ * مكوّن تأكيد العمليات المشترك بتصميم دائري وأنيق.
+ * يعالج مشكلة تجمد النظام عبر فك قفل التفاعل قسرياً عند الإغلاق.
+ */
 export function ConfirmActionDialog({
   open,
   onOpenChange,
@@ -37,24 +41,31 @@ export function ConfirmActionDialog({
   onConfirm,
   isLoading = false,
 }: ConfirmActionDialogProps) {
-  // فك أي قفل pointer-events عالق على body بعد إغلاق الـ Dialog
+  
+  // وظيفة لفك قفل التفاعل عن الصفحة لضمان عدم التجمد
+  const releaseLock = () => {
+    if (typeof document !== 'undefined') {
+      document.body.style.pointerEvents = '';
+      document.body.style.overflow = '';
+    }
+  };
+
   useEffect(() => {
     if (!open) {
-      const clearLock = () => {
-        if (typeof document !== 'undefined' && document.body.style.pointerEvents === 'none') {
-          document.body.style.pointerEvents = '';
-        }
-      };
-      clearLock();
-      const timer = setTimeout(clearLock, 120);
+      // فك القفل فور إغلاق النافذة وبعد تأخير بسيط لضمان انتهاء أنيميشن الإغلاق
+      releaseLock();
+      const timer = setTimeout(releaseLock, 150);
       return () => clearTimeout(timer);
     }
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(val) => {
+      onOpenChange(val);
+      if (!val) releaseLock();
+    }}>
       <DialogContent
-        className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[420px]"
+        className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[420px] outline-none"
         dir="rtl"
       >
         <DialogHeader className="sr-only">
@@ -83,7 +94,10 @@ export function ConfirmActionDialog({
             <Button
               type="button"
               disabled={isLoading}
-              onClick={onConfirm}
+              onClick={() => {
+                onConfirm();
+                releaseLock();
+              }}
               className={cn(
                 'w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all',
                 confirmButtonClassName

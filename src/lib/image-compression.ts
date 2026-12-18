@@ -1,3 +1,7 @@
+/**
+ * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات قبل رفعها إلى Firestore.
+ */
+
 export function compressImageFile(
   file: File,
   maxSize: number = 400,

@@ -86,6 +86,26 @@ export default function AdminCategories() {
 
   const categories = useMemo(() => allCategories?.filter(cat => !cat.isDeleted) || [], [allCategories]);
 
+  // وظيفة قوية لفك قفل التفاعل عن الصفحة نهائياً لضمان عدم التجمد
+  const releaseSystemLock = () => {
+    if (typeof document !== 'undefined') {
+      document.body.style.pointerEvents = '';
+      document.body.style.overflow = '';
+      // فحص إضافي للتأكد من حذف السمة من DOM مباشرة
+      document.body.removeAttribute('data-pointer-events');
+    }
+  };
+
+  // مراقب الحالة: يضمن تحرير النظام فور إغلاق كافة النوافذ
+  useEffect(() => {
+    if (!isDialogOpen && !showConfirmModal && !showActivateModal) {
+      releaseSystemLock();
+      // محاولة ثانية بعد انتهاء أنيميشن التلاشي الخاص بـ Radix
+      const timer = setTimeout(releaseSystemLock, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isDialogOpen, showConfirmModal, showActivateModal]);
+
   const resetForm = () => {
     setFormData({
       name_ar: '',
@@ -96,18 +116,6 @@ export default function AdminCategories() {
     });
     setEditingId(null);
   };
-
-  // تنظيف آمن بعد إغلاق النوافذ لتجنب تعليق التفاعل
-  useEffect(() => {
-    if (!isDialogOpen && !showConfirmModal && !showActivateModal) {
-      const timer = setTimeout(() => {
-        if (typeof document !== 'undefined' && document.body.style.pointerEvents === 'none') {
-          document.body.style.pointerEvents = '';
-        }
-      }, 120);
-      return () => clearTimeout(timer);
-    }
-  }, [isDialogOpen, showConfirmModal, showActivateModal]);
 
   const processedCategories = useMemo(() => {
     const filtered = categories.filter(c =>
@@ -165,7 +173,8 @@ export default function AdminCategories() {
     }
 
     setIsDialogOpen(false);
-    setTimeout(resetForm, 80);
+    releaseSystemLock();
+    setTimeout(resetForm, 100);
     toast({ title: 'تم الحفظ', description: 'تم تحديث بيانات الأقسام بنجاح.' });
   };
 
@@ -204,7 +213,8 @@ export default function AdminCategories() {
       description: nextActive ? 'سيظهر القسم الآن للعملاء.' : 'تم إخفاء القسم من المنيو.'
     });
     setShowConfirmActivateModal(false);
-    setTimeout(() => setItemToConfirm(null), 80);
+    releaseSystemLock();
+    setTimeout(() => setItemToConfirm(null), 100);
   };
 
   const openDeleteModal = (cat: any) => {
@@ -221,7 +231,8 @@ export default function AdminCategories() {
     const docRef = doc(firestore, 'categories', itemToConfirm.id);
     updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
     setShowConfirmModal(false);
-    setTimeout(() => setItemToConfirm(null), 80);
+    releaseSystemLock();
+    setTimeout(() => setItemToConfirm(null), 100);
     toast({ title: 'تم النقل للمحذوفات', description: 'يمكنكِ استعادة القسم من صفحة المحذوفات.' });
   };
 
@@ -262,7 +273,7 @@ export default function AdminCategories() {
               <ArrowUpDown className="w-3 h-3 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl">
+          <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl z-[120]">
             <DropdownMenuItem onClick={() => setSortField('order')} className={cn('gap-2 text-[11px] font-black cursor-pointer py-3', sortField === 'order' && 'text-primary bg-primary/5')}>
               <ListOrdered className="w-4 h-4" /> الترتيب {sortField === 'order' && (sortDirection === 'asc' ? '↑' : '↓')}
             </DropdownMenuItem>
@@ -285,10 +296,13 @@ export default function AdminCategories() {
         open={isDialogOpen}
         onOpenChange={(open) => {
           setIsDialogOpen(open);
-          if (!open) setTimeout(resetForm, 80);
+          if (!open) {
+            releaseSystemLock();
+            setTimeout(resetForm, 100);
+          }
         }}
       >
-        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] outline-none" dir="rtl">
           <div className="p-6 space-y-6">
             <DialogHeader className="border-b border-border/10 pb-4 mb-2">
               <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
@@ -336,7 +350,7 @@ export default function AdminCategories() {
                 {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                 <span>حفظ البيانات</span>
               </Button>
-              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="h-14 text-[12px] font-black border-border/40 px-8">
+              <Button type="button" variant="outline" onClick={() => { setIsDialogOpen(false); releaseSystemLock(); }} className="h-14 text-[12px] font-black border-border/40 px-8">
                 إلغاء
               </Button>
             </div>
@@ -344,12 +358,15 @@ export default function AdminCategories() {
         </DialogContent>
       </Dialog>
 
-      {/* Shared Confirmation Dialogs (Same circular design as Categories) */}
+      {/* Shared Confirmation Dialogs */}
       <ConfirmActionDialog
         open={showConfirmModal}
         onOpenChange={(open) => {
           setShowConfirmModal(open);
-          if (!open) setTimeout(() => setItemToConfirm(null), 80);
+          if (!open) {
+            releaseSystemLock();
+            setTimeout(() => setItemToConfirm(null), 100);
+          }
         }}
         title="تأكيد النقل للمحذوفات؟"
         description={`هل أنتِ متأكدة من نقل القسم "${itemToConfirm?.name_ar || ''}" للمحذوفات؟`}
@@ -362,7 +379,10 @@ export default function AdminCategories() {
         open={showActivateModal}
         onOpenChange={(open) => {
           setShowConfirmActivateModal(open);
-          if (!open) setTimeout(() => setItemToConfirm(null), 80);
+          if (!open) {
+            releaseSystemLock();
+            setTimeout(() => setItemToConfirm(null), 100);
+          }
         }}
         title={itemToConfirm?.active ? 'إيقاف تنشيط القسم؟' : 'تنشيط القسم؟'}
         description={`هل تودين ${itemToConfirm?.active ? 'إخفاء' : 'إظهار'} قسم "${itemToConfirm?.name_ar || ''}" للعملاء في المنيو؟`}
@@ -418,11 +438,11 @@ export default function AdminCategories() {
                       <MoreVertical className="w-5 h-5" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl">
+                  <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl z-[110]">
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => handleEdit(cat), 20);
+                        setTimeout(() => handleEdit(cat), 30);
                       }}
                       className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                     >
@@ -431,7 +451,7 @@ export default function AdminCategories() {
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => openActivateConfirm(cat), 20);
+                        setTimeout(() => openActivateConfirm(cat), 30);
                       }}
                       className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                     >
@@ -449,7 +469,7 @@ export default function AdminCategories() {
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        setTimeout(() => openDeleteModal(cat), 20);
+                        setTimeout(() => openDeleteModal(cat), 30);
                       }}
                       className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5"
                     >
