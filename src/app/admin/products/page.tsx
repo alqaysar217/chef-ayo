@@ -77,9 +77,9 @@ export default function AdminProducts() {
   const [formData, setFormData] = useState({
     name_ar: '',
     description_ar: '',
-    price: 0,
+    price: '' as any,
     order: 1,
-    rating: 5.0,
+    rating: '5.0' as any,
     categoryId: '',
     image: '',
     gallery: [] as string[],
@@ -96,15 +96,16 @@ export default function AdminProducts() {
   const products = useMemo(() => allProducts?.filter(p => !p.isDeleted) || [], [allProducts]);
 
   const filteredProducts = products.filter(p => {
-    const matchesSearch = p.name_ar.toLowerCase().includes(searchQuery.toLowerCase());
+    const productName = (p.name_ar || '').toLowerCase();
+    const matchesSearch = productName.includes(searchQuery.toLowerCase());
     const matchesCat = selectedCatFilter === 'all' || p.categoryId === selectedCatFilter;
     return matchesSearch && matchesCat;
   });
 
   const filteredCatsForSelect = useMemo(() => {
     return categories.filter(c => 
-      c.name_ar.toLowerCase().includes(catSearch.toLowerCase()) || 
-      c.name_en.toLowerCase().includes(catSearch.toLowerCase())
+      (c.name_ar || '').toLowerCase().includes(catSearch.toLowerCase()) || 
+      (c.name_en || '').toLowerCase().includes(catSearch.toLowerCase())
     );
   }, [categories, catSearch]);
 
@@ -157,12 +158,19 @@ export default function AdminProducts() {
       return;
     }
 
+    const dataToSave = {
+      ...formData,
+      price: parseFloat(formData.price) || 0,
+      rating: parseFloat(formData.rating) || 0,
+      order: parseInt(formData.order as any) || 1
+    };
+
     if (editingId) {
       const docRef = doc(firestore, 'products', editingId);
-      updateDocumentNonBlocking(docRef, formData);
+      updateDocumentNonBlocking(docRef, dataToSave);
     } else {
       const colRef = collection(firestore, 'products');
-      addDocumentNonBlocking(colRef, { ...formData, isDeleted: false, createdAt: new Date().toISOString() });
+      addDocumentNonBlocking(colRef, { ...dataToSave, isDeleted: false, createdAt: new Date().toISOString() });
     }
     
     setIsDialogOpen(false);
@@ -172,8 +180,8 @@ export default function AdminProducts() {
 
   const resetForm = () => {
     setFormData({
-      name_ar: '', description_ar: '', price: 0, order: products.length + 1,
-      rating: 5.0, categoryId: '', image: '', gallery: [], reviews: [], available: true
+      name_ar: '', description_ar: '', price: '', order: products.length + 1,
+      rating: '5.0', categoryId: '', image: '', gallery: [], reviews: [], available: true
     });
     setEditingId(null);
     setCatSearch('');
@@ -185,9 +193,9 @@ export default function AdminProducts() {
     setFormData({ 
       name_ar: product.name_ar || '',
       description_ar: product.description_ar || '',
-      price: product.price || 0,
+      price: product.price?.toString() || '',
       order: product.order || 1,
-      rating: product.rating || 5.0,
+      rating: product.rating?.toString() || '5.0',
       categoryId: product.categoryId || '',
       image: product.image || '',
       gallery: product.gallery || [],
@@ -201,7 +209,7 @@ export default function AdminProducts() {
     if (confirm(`هل أنتِ متأكدة من حذف "${product.name_ar}"؟`)) {
       const docRef = doc(firestore, 'products', product.id);
       updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
-      toast({ title: 'تم الحذف', description: 'نقل المنتج إلى سلة المحذوفات.' });
+      toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
     }
   };
 
@@ -328,7 +336,7 @@ export default function AdminProducts() {
                     {isCatPickerOpen && (
                       <div className="absolute top-full right-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="p-2 border-b border-border/40 bg-secondary/5">
-                          <div className="relative">
+                          <div className="relative" dir="rtl">
                             <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
                             <input 
                               placeholder="ابحثي عن قسم..." 
@@ -371,17 +379,29 @@ export default function AdminProducts() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-start gap-2 px-1">
-                      <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
-                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
-                    </div>
-                    <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-start gap-2 px-1">
                       <Wallet className="w-3.5 h-3.5 text-primary/60" />
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">السعر (د.ع)</label>
                     </div>
-                    <Input type="number" value={formData.price} onChange={e => setFormData({...formData, price: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" />
+                    <Input 
+                      type="text" 
+                      inputMode="numeric"
+                      value={formData.price} 
+                      onChange={e => setFormData({...formData, price: e.target.value})} 
+                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-start gap-2 px-1">
+                      <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
+                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
+                    </div>
+                    <Input 
+                      type="number" 
+                      value={formData.order} 
+                      onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} 
+                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    />
                   </div>
                 </div>
 
@@ -391,17 +411,25 @@ export default function AdminProducts() {
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">التقييم (0.0 - 5.0)</label>
                   </div>
                   <Input 
-                    type="number" 
-                    step="0.1" 
-                    max="5" 
-                    min="0" 
+                    type="text" 
+                    inputMode="decimal"
                     value={formData.rating} 
                     onChange={e => {
-                      let val = parseFloat(e.target.value);
-                      if (val > 5) val = 5.0;
-                      setFormData({...formData, rating: val || 0});
+                      const val = e.target.value;
+                      // السماح بالأرقام والنقطة العشرية فقط، وبحد أقصى 5
+                      if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
+                        setFormData({...formData, rating: val as any});
+                      }
                     }} 
+                    onBlur={() => {
+                      // تصحيح الرقم عند الخروج من الحقل
+                      let val = parseFloat(formData.rating as any);
+                      if (isNaN(val)) val = 0;
+                      if (val > 5) val = 5.0;
+                      setFormData({...formData, rating: val.toString()});
+                    }}
                     className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    placeholder="5.0"
                   />
                 </div>
 
@@ -428,7 +456,7 @@ export default function AdminProducts() {
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-4">
                         {isProcessingImage ? <Loader2 className="w-10 h-10 animate-spin text-primary/60" /> : <Upload className="w-10 h-10 opacity-20" />}
-                        <p className="text-[10px] font-bold uppercase tracking-tight">ارفعي صورة المنتج</p>
+                        <p className="text-[10px] font-bold uppercase tracking-tight text-center">ارفعي صورة المنتج</p>
                       </div>
                     )}
                     <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, false)} disabled={isProcessingImage} />
@@ -533,7 +561,7 @@ export default function AdminProducts() {
                   <div className="flex items-center justify-between mt-auto">
                     <div className="flex items-center gap-1 text-primary">
                       <Wallet className="w-3 h-3" />
-                      <span className="text-[10px] font-black">{product.price.toLocaleString()} د.ع</span>
+                      <span className="text-[10px] font-black">{product.price?.toLocaleString()} د.ع</span>
                     </div>
                     
                     <DropdownMenu>
