@@ -58,7 +58,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700 relative min-h-[80vh]" dir="rtl">
+    <div className="space-y-10 animate-in fade-in duration-700 relative min-h-[80vh] pb-10" dir="rtl">
       {/* قسم الهيدر */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-primary/5 pb-6">
         <div className="space-y-1.5 text-right">
@@ -100,47 +100,49 @@ export default function AdminDashboard() {
       </div>
 
       {/* الإجراءات السريعة والروابط */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/10 bg-primary/5">
+          <CardHeader className="pb-3 border-b border-border/10 bg-primary/[0.02]">
             <CardTitle className="text-[11px] font-black uppercase text-primary tracking-[0.2em] flex items-center gap-2">
               <Plus className="w-3.5 h-3.5" />
               إدارة سريعة للمحتوى
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 space-y-4">
-            {[
-              { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
-              { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
-              { label: 'مراجعة آراء العميلات', href: '/admin/reviews' },
-              { label: 'تزويد المساعد بمعلومات', href: '/admin/ai' },
-            ].map((action, i) => (
-              <Link key={i} href={action.href}>
-                <div className="flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-primary/5 shadow-sm group cursor-pointer bg-primary/[0.03] hover:bg-primary/[0.08] text-primary">
-                  <span className="text-[12px] font-black">{action.label}</span>
-                  <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100 transition-opacity" />
-                </div>
-              </Link>
-            ))}
+          <CardContent className="p-5">
+            <div className="flex flex-col gap-4">
+              {[
+                { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
+                { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
+                { label: 'مراجعة آراء العميلات', href: '/admin/reviews' },
+                { label: 'تزويد المساعد بمعلومات', href: '/admin/ai' },
+              ].map((action, i) => (
+                <Link key={i} href={action.href} className="block">
+                  <div className="flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-primary/5 shadow-sm group cursor-pointer bg-primary/[0.03] hover:bg-primary/[0.06] text-primary">
+                    <span className="text-[12px] font-black">{action.label}</span>
+                    <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                </Link>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
         <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/10 bg-secondary/10">
+          <CardHeader className="pb-3 border-b border-border/10 bg-primary/[0.02]">
             <CardTitle className="text-[11px] font-black uppercase text-foreground/70 tracking-[0.2em] flex items-center gap-2">
               <ArrowUpRight className="w-3.5 h-3.5" />
               روابط الوصول المباشر
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 flex flex-col justify-center h-full min-h-[200px] text-center space-y-4">
-             <div className="w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-2 border border-primary/10 shadow-inner">
+          <CardContent className="p-8 flex flex-col justify-center h-full min-h-[220px] text-center space-y-5">
+             <div className="w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center mx-auto border border-primary/10 shadow-inner">
                <ShoppingBag className="w-7 h-7 text-primary/40" />
              </div>
              <p className="text-[11px] font-bold text-muted-foreground leading-relaxed px-4">
                يمكنكِ دائماً معاينة كيف يظهر المتجر للعميلات من خلال زر العين في الأعلى أو الرابط أدناه.
              </p>
-             <Link href="/" target="_blank">
-               <Button variant="outline" className="h-12 border-primary/20 text-primary font-black text-xs gap-2 px-8 rounded-full hover:bg-primary/5 shadow-sm">
+             <Link href="/" target="_blank" className="block">
+               <Button variant="outline" className="w-full sm:w-auto h-12 border-primary/20 text-primary font-black text-xs gap-2 px-10 rounded-full hover:bg-primary/5 shadow-sm transition-all">
                  فتح المتجر للعملاء
                  <ArrowUpRight className="w-3.5 h-3.5" />
                </Button>
@@ -150,9 +152,11 @@ export default function AdminDashboard() {
       </div>
 
       {/* تذييل الصفحة */}
-      <p className="text-center text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] pt-4">
-        نظام إدارة بوتيك شيف آية - الإصدار 1.0
-      </p>
+      <div className="pt-8 text-center">
+        <p className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em]">
+          نظام إدارة بوتيك شيف آية - الإصدار 1.0
+        </p>
+      </div>
     </div>
   );
 }
