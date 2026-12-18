@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import {
@@ -60,6 +60,8 @@ import {
 } from '@/firebase/non-blocking-updates';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
+import { ConfirmActionDialog } from '@/components/admin/confirm-action-dialog';
+import { compressImageFile } from '@/lib/image-compression';
 
 interface ProductReview {
   userName: string;
@@ -68,10 +70,19 @@ interface ProductReview {
   order: number;
 }
 
+function forceUnlockBody() {
+  if (typeof document === 'undefined') return;
+  document.body.style.pointerEvents = '';
+  document.body.style.overflow = '';
+  document.body.removeAttribute('data-pointer-events');
+  document.body.removeAttribute('data-scroll-locked');
+}
+
 export default function AdminProducts() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -108,49 +119,50 @@ export default function AdminProducts() {
   const { data: allProducts, isLoading } = useCollection(productsQuery);
   const products = useMemo(() => allProducts?.filter(p => !p.isDeleted) || [], [allProducts]);
 
-  const resetForm = () => {
+  useEffect(() => {
+    if (!isDialogOpen && !showConfirmModal && !showActivateModal && !openMenuId) {
+      forceUnlockBody();
+      const t = setTimeout(forceUnlockBody, 120);
+      return () => clearTimeout(t);
+    }
+  }, [isDialogOpen, showConfirmModal, showActivateModal, openMenuId]);
+
+  const resetForm = useCallback(() => {
     setFormData({
-      name_ar: '', description_ar: '', price: '', order: products.length + 1,
-      rating: '5.0', categoryId: '', image: '', gallery: [], reviews: [], available: true
+      name_ar: '',
+      description_ar: '',
+      price: '',
+      order: products.length + 1,
+      rating: '5.0',
+      categoryId: '',
+      image: '',
+      gallery: [],
+      reviews: [],
+      available: true
     });
     setEditingId(null);
     setCatSearch('');
     setIsCatPickerOpen(false);
-  };
+  }, [products.length]);
 
-  // فك قفل التفاعل وضبط الفورم بأمان بعد إغلاق النوافذ (خصوصاً عند الضغط على إلغاء)
-  useEffect(() => {
-    if (!isDialogOpen) {
-      setIsCatPickerOpen(false);
-      resetForm();
-    }
-  }, [isDialogOpen]);
+  const runAfterMenuClose = useCallback((fn: () => void) => {
+    setOpenMenuId(null);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        forceUnlockBody();
+        fn();
+      }, 60);
+    });
+  }, []);
 
-  useEffect(() => {
-    if (!showConfirmModal && !showActivateModal) {
-      setItemToConfirm(null);
-    }
-  }, [showConfirmModal, showActivateModal]);
-
-  useEffect(() => {
-    if (!isDialogOpen && !showConfirmModal && !showActivateModal) {
-      const releaseLock = () => {
-        if (document.body.style.pointerEvents === 'none') {
-          document.body.style.pointerEvents = '';
-        }
-      };
-      releaseLock();
-      const t = setTimeout(releaseLock, 80);
-      return () => clearTimeout(t);
-    }
-  }, [isDialogOpen, showConfirmModal, showActivateModal]);
-
-  const filteredProducts = products.filter(p => {
-    const productName = (p.name_ar || '').toLowerCase();
-    const matchesSearch = productName.includes(searchQuery.toLowerCase());
-    const matchesCat = selectedCatFilter === 'all' || p.categoryId === selectedCatFilter;
-    return matchesSearch && matchesCat;
-  });
+  const filteredProducts = useMemo(() => {
+    return products.filter(p => {
+      const productName = (p.name_ar || '').toLowerCase();
+      const matchesSearch = productName.includes(searchQuery.toLowerCase());
+      const matchesCat = selectedCatFilter === 'all' || p.categoryId === selectedCatFilter;
+      return matchesSearch && matchesCat;
+    });
+  }, [products, searchQuery, selectedCatFilter]);
 
   const filteredCatsForSelect = useMemo(() => {
     return categories.filter(c =>
@@ -159,47 +171,13 @@ export default function AdminProducts() {
     );
   }, [categories, catSearch]);
 
-  const compressImage = (file: File, maxSize: number = 500): Promise<string> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let width = img.width;
-          let height = img.height;
-
-          if (width > height) {
-            if (width > maxSize) {
-              height *= maxSize / width;
-              width = maxSize;
-            }
-          } else {
-            if (height > maxSize) {
-              width *= maxSize / height;
-              height = maxSize;
-            }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx?.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.6));
-        };
-        img.src = event.target?.result as string;
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'main' | 'gallery' | 'review', reviewIndex?: number) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsProcessingImage(true);
     try {
-      const base64 = await compressImage(file, type === 'review' ? 200 : 500);
+      const base64 = await compressImageFile(file, type === 'review' ? 200 : 500, 0.6);
 
       if (type === 'main') {
         setFormData(prev => ({ ...prev, image: base64 }));
@@ -212,6 +190,7 @@ export default function AdminProducts() {
       }
     } catch (err) {
       console.error("Image upload error", err);
+      toast({ variant: 'destructive', title: 'خطأ', description: 'تعذر معالجة الصورة.' });
     } finally {
       setIsProcessingImage(false);
     }
@@ -244,6 +223,8 @@ export default function AdminProducts() {
     }
 
     setIsDialogOpen(false);
+    forceUnlockBody();
+    setTimeout(resetForm, 120);
     toast({ title: 'تم الحفظ بنجاح', description: 'تم تحديث قائمة المنيو الخاصة بكِ.' });
   };
 
@@ -274,7 +255,8 @@ export default function AdminProducts() {
       title: nextAvailable ? 'تم التنشيط' : 'تم الإخفاء',
       description: nextAvailable ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.'
     });
-    setShowConfirmActivateModal(false);
+    setItemToConfirm(null);
+    forceUnlockBody();
   };
 
   const confirmDelete = () => {
@@ -282,7 +264,8 @@ export default function AdminProducts() {
     const docRef = doc(firestore, 'products', itemToConfirm.id);
     updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
     toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
-    setShowConfirmModal(false);
+    setItemToConfirm(null);
+    forceUnlockBody();
   };
 
   const addReviewField = () => {
@@ -354,8 +337,24 @@ export default function AdminProducts() {
       </div>
 
       {/* Main Dialog for Add/Edit */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
+      <Dialog 
+        open={isDialogOpen} 
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) {
+            forceUnlockBody();
+            setTimeout(resetForm, 120);
+          }
+        }}
+      >
+        <DialogContent 
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            forceUnlockBody();
+          }}
+          className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden outline-none" 
+          dir="rtl"
+        >
           <ScrollArea className="flex-grow p-6">
             <div className="space-y-6 pb-12" dir="rtl">
               <DialogHeader className="border-b border-border/10 pb-4 mb-2 text-right">
@@ -617,10 +616,48 @@ export default function AdminProducts() {
               {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
               <span>حفظ البيانات</span>
             </Button>
-            <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="h-14 px-8 text-[12px] font-black">إلغاء</Button>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => {
+                setIsDialogOpen(false);
+                forceUnlockBody();
+              }} 
+              className="h-14 px-8 text-[12px] font-black"
+            >
+              إلغاء
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Shared Confirmation Dialogs */}
+      <ConfirmActionDialog
+        open={showConfirmModal}
+        onOpenChange={(open) => {
+          setShowConfirmModal(open);
+          if (!open) setTimeout(() => setItemToConfirm(null), 120);
+        }}
+        title="تأكيد النقل للمحذوفات؟"
+        description={`هل أنتِ متأكدة من نقل المنتج "${itemToConfirm?.name_ar || ''}" للمحذوفات؟`}
+        icon={<AlertTriangle className="w-10 h-10" />}
+        iconContainerClassName="bg-rose-50 text-primary"
+        onConfirm={confirmDelete}
+      />
+
+      <ConfirmActionDialog
+        open={showActivateModal}
+        onOpenChange={(open) => {
+          setShowConfirmActivateModal(open);
+          if (!open) setTimeout(() => setItemToConfirm(null), 120);
+        }}
+        title={itemToConfirm?.available ? 'إيقاف عرض المنتج؟' : 'تنشيط عرض المنتج؟'}
+        description={`هل تودين ${itemToConfirm?.available ? 'إخفاء' : 'إظهار'} منتج "${itemToConfirm?.name_ar || ''}" للعملاء في المنيو؟`}
+        icon={itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />}
+        iconContainerClassName={itemToConfirm?.available ? 'bg-amber-50 text-amber-500' : 'bg-emerald-50 text-emerald-500'}
+        onConfirm={confirmToggleAvailable}
+      />
+
       {/* Product List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
@@ -660,7 +697,10 @@ export default function AdminProducts() {
                       <span className="text-[10px] font-black">{product.price?.toLocaleString()} د.ع</span>
                     </div>
 
-                    <DropdownMenu>
+                    <DropdownMenu
+                      open={openMenuId === product.id}
+                      onOpenChange={(isOpen) => setOpenMenuId(isOpen ? product.id : null)}
+                    >
                       <DropdownMenuTrigger asChild>
                         <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-8 w-8">
                           <MoreVertical className="w-4 h-4" />
@@ -670,7 +710,7 @@ export default function AdminProducts() {
                         <DropdownMenuItem
                           onSelect={(e) => {
                             e.preventDefault();
-                            setTimeout(() => handleEdit(product), 10);
+                            runAfterMenuClose(() => handleEdit(product));
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
@@ -679,10 +719,10 @@ export default function AdminProducts() {
                         <DropdownMenuItem
                           onSelect={(e) => {
                             e.preventDefault();
-                            setTimeout(() => {
+                            runAfterMenuClose(() => {
                               setItemToConfirm(product);
                               setShowConfirmActivateModal(true);
-                            }, 10);
+                            });
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
@@ -700,10 +740,10 @@ export default function AdminProducts() {
                         <DropdownMenuItem
                           onSelect={(e) => {
                             e.preventDefault();
-                            setTimeout(() => {
+                            runAfterMenuClose(() => {
                               setItemToConfirm(product);
                               setShowConfirmModal(true);
-                            }, 10);
+                            });
                           }}
                           className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer"
                         >
@@ -718,125 +758,6 @@ export default function AdminProducts() {
           ))
         )}
       </div>
-
-      {/* Confirmation Modals - متناسقة مع الشاشة السابقة */}
-      <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
-        <DialogContent
-          className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[440px] rounded-xl overflow-hidden"
-          dir="rtl"
-        >
-          <DialogHeader className="px-6 py-4 border-b border-border/10 bg-white text-right">
-            <DialogTitle className="text-[11px] font-black text-destructive uppercase tracking-[0.2em] flex items-center justify-start gap-2">
-              <AlertTriangle className="w-4 h-4" />
-              تأكيد النقل للمحذوفات
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="p-6 space-y-5 text-right">
-            <div className="p-4 rounded-xl bg-white border border-border/40 shadow-sm flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-md bg-rose-50 text-destructive flex items-center justify-center shrink-0">
-                <Trash2 className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 flex-grow space-y-1">
-                <p className="text-[13px] font-black text-foreground truncate">
-                  {itemToConfirm?.name_ar || 'منتج'}
-                </p>
-                <p className="text-[11px] font-bold text-muted-foreground leading-relaxed">
-                  هل أنتِ متأكدة من نقل المنتج "{itemToConfirm?.name_ar}" للمحذوفات؟
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-1">
-              <Button
-                type="button"
-                onClick={confirmDelete}
-                className="flex-grow h-12 bg-destructive hover:bg-destructive/90 text-white font-black text-xs rounded-md shadow-lg active:scale-95 transition-all gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>تأكيد العملية</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowConfirmModal(false)}
-                className="h-12 px-6 font-black text-xs rounded-md"
-              >
-                إلغاء
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={showActivateModal} onOpenChange={setShowConfirmActivateModal}>
-        <DialogContent
-          className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[440px] rounded-xl overflow-hidden"
-          dir="rtl"
-        >
-          <DialogHeader className="px-6 py-4 border-b border-border/10 bg-white text-right">
-            <DialogTitle
-              className={cn(
-                "text-[11px] font-black uppercase tracking-[0.2em] flex items-center justify-start gap-2",
-                itemToConfirm?.available ? "text-amber-600" : "text-emerald-600"
-              )}
-            >
-              {itemToConfirm?.available ? (
-                <EyeOff className="w-4 h-4" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
-              {itemToConfirm?.available ? 'إخفاء المنتج' : 'تنشيط المنتج'}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="p-6 space-y-5 text-right">
-            <div className="p-4 rounded-xl bg-white border border-border/40 shadow-sm flex items-center gap-3.5">
-              <div
-                className={cn(
-                  "w-12 h-12 rounded-md flex items-center justify-center shrink-0",
-                  itemToConfirm?.available
-                    ? "bg-amber-50 text-amber-600"
-                    : "bg-emerald-50 text-emerald-600"
-                )}
-              >
-                {itemToConfirm?.available ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
-              </div>
-              <div className="min-w-0 flex-grow space-y-1">
-                <p className="text-[13px] font-black text-foreground truncate">
-                  {itemToConfirm?.name_ar || 'منتج'}
-                </p>
-                <p className="text-[11px] font-bold text-muted-foreground leading-relaxed">
-                  هل تودين {itemToConfirm?.available ? 'إخفاء' : 'إظهار'} المنتج "{itemToConfirm?.name_ar}" للعملاء في المنيو؟
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-1">
-              <Button
-                type="button"
-                onClick={confirmToggleAvailable}
-                className="flex-grow h-12 bg-primary hover:bg-accent text-white font-black text-xs rounded-md shadow-lg active:scale-95 transition-all gap-2"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>تأكيد العملية</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowConfirmActivateModal(false)}
-                className="h-12 px-6 font-black text-xs rounded-md"
-              >
-                إلغاء
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
