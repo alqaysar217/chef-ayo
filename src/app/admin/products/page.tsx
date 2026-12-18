@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { 
@@ -24,8 +24,7 @@ import {
   MoreVertical,
   Eye,
   EyeOff,
-  PlusCircle,
-  ArrowUpDown
+  PlusCircle
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,10 +80,12 @@ export default function AdminProducts() {
     available: true
   });
 
+  // جلب الأقسام الحقيقية من Firestore
   const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
   const { data: allCategories } = useCollection(categoriesQuery);
   const categories = useMemo(() => allCategories?.filter(c => !c.isDeleted && c.active) || [], [allCategories]);
 
+  // جلب المنتجات
   const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
   const { data: allProducts, isLoading } = useCollection(productsQuery);
   const products = useMemo(() => allProducts?.filter(p => !p.isDeleted) || [], [allProducts]);
@@ -209,7 +210,7 @@ export default function AdminProducts() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 relative z-10">
+    <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-primary/5 pb-6">
         <div>
@@ -237,14 +238,14 @@ export default function AdminProducts() {
           />
         </div>
         
-        <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
+        <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter} dir="rtl">
           <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md">
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-primary/60" />
               <SelectValue placeholder="القسم" />
             </div>
           </SelectTrigger>
-          <SelectContent className="font-tajawal">
+          <SelectContent className="font-tajawal" dir="rtl">
             <SelectItem value="all" className="text-[11px] font-bold">كل الأقسام</SelectItem>
             {categories?.map(cat => (
               <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name_ar}</SelectItem>
@@ -255,7 +256,7 @@ export default function AdminProducts() {
 
       {/* Dialog for Add/Edit */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if(!open) resetForm(); }}>
-        <DialogContent className="p-0 border-none bg-background overflow-hidden rounded-xl animate-in zoom-in-95 duration-300 max-w-[95vw] sm:max-w-[500px] max-h-[90vh] flex flex-col">
+        <DialogContent className="p-0 border-none bg-background overflow-hidden rounded-xl animate-in zoom-in-95 duration-300 max-w-[95vw] sm:max-w-[500px] max-h-[90vh] flex flex-col" dir="rtl">
           <div className="overflow-y-auto no-scrollbar p-6 space-y-6">
             <DialogHeader className="border-b border-border/10 pb-4 mb-2">
               <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
@@ -280,11 +281,11 @@ export default function AdminProducts() {
                     <Tag className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">القسم</label>
                   </div>
-                  <Select value={formData.categoryId} onValueChange={val => setFormData({...formData, categoryId: val})}>
+                  <Select value={formData.categoryId} onValueChange={val => setFormData({...formData, categoryId: val})} dir="rtl">
                     <SelectTrigger className="h-12 text-[12px] font-bold bg-white border-border/40">
                       <SelectValue placeholder="اختر القسم المناسب" />
                     </SelectTrigger>
-                    <SelectContent className="font-tajawal">
+                    <SelectContent className="font-tajawal" dir="rtl">
                       {categories?.map(cat => (
                         <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name_ar}</SelectItem>
                       ))}
@@ -357,7 +358,7 @@ export default function AdminProducts() {
                 <div className="grid grid-cols-4 gap-2">
                   {formData.gallery.map((img, idx) => (
                     <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-white ring-1 ring-border/30">
-                      <img src={img} className="w-full h-full object-contain" />
+                      <img src={img} className="w-full h-full object-contain" alt="" />
                       <button onClick={() => setFormData({...formData, gallery: formData.gallery.filter((_, i) => i !== idx)})} className="absolute top-0.5 right-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
                     </div>
                   ))}
@@ -452,7 +453,7 @@ export default function AdminProducts() {
                           <MoreVertical className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl">
+                      <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl" dir="rtl">
                         <DropdownMenuItem onClick={() => handleEdit(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
