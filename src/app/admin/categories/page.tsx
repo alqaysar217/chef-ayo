@@ -294,7 +294,7 @@ export default function AdminCategories() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if(!open) resetForm(); }}>
-        <DialogContent className="max-w-[95vw] sm:max-w-[450px] p-0 border-none bg-white overflow-hidden rounded-md animate-in zoom-in-95 duration-300">
+        <DialogContent className="p-0 border-none bg-white overflow-hidden rounded-xl animate-in zoom-in-95 duration-300">
           <div className="p-6 space-y-6">
             <DialogHeader className="border-b border-border/10 pb-4 mb-2">
                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
@@ -462,7 +462,7 @@ export default function AdminCategories() {
 
       {/* Unified Confirmation Modal for Actions */}
       {(showConfirmModal || showActivateModal) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-5 animate-in fade-in duration-300">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }} />
           <div className="relative bg-white w-full max-w-[400px] rounded-xl shadow-2xl overflow-hidden border border-primary/10 animate-in zoom-in-95 duration-300">
             <div className="relative z-10 p-8 space-y-6">
