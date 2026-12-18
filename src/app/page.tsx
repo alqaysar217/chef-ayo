@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
 export default function HomePage() {
@@ -46,6 +46,13 @@ export default function HomePage() {
   }, [firestore]);
   const { data: dbBanners, isLoading: bannersLoading } = useCollection(bannersQuery);
 
+  // Fetch Categories from Firestore
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+  const { data: dbCategories, isLoading: categoriesLoading } = useCollection(categoriesQuery);
+
   // Fetch Products to match linked banners
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -55,7 +62,6 @@ export default function HomePage() {
 
   const banners = useMemo(() => {
     if (!dbBanners || dbBanners.length === 0) {
-      // Fallback to local banners if DB is empty
       return [
         { image: '/paner-1.png', linkType: 'none' },
         { image: '/paner-2.png', linkType: 'none' },
@@ -69,9 +75,16 @@ export default function HomePage() {
       ];
     }
     return dbBanners
-      .filter(b => b.active)
+      .filter(b => b.active && !b.isDeleted)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [dbBanners]);
+
+  const categories = useMemo(() => {
+    if (!dbCategories || dbCategories.length === 0) return [];
+    return dbCategories
+      .filter(c => c.active && !c.isDeleted)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  }, [dbCategories]);
 
   useEffect(() => {
     setMounted(true);
@@ -93,50 +106,12 @@ export default function HomePage() {
     };
   }, [api, onSelect]);
 
-  const categories = [
-    { id: 'cakes', name: t('cakes'), image: '/dept-1.png' },
-    { id: 'main', name: t('mainDishes'), image: '/dept-2.png' },
-    { id: 'appetizers', name: t('appetizers'), image: '/dept-3.png' },
-    { id: 'salads', name: t('salads'), image: '/dept-5.png' },
-    { id: 'bakery', name: t('bakery'), image: '/dept-6.png' },
-  ];
-
   const featuredProducts = useMemo(() => {
     if (productsData && productsData.length > 0) {
       return productsData.filter(p => p.featured && !p.isDeleted && p.available).slice(0, 4);
     }
-    // Fallback if no products in DB
-    return [
-      {
-        id: 'p1',
-        name_ar: 'كيك الشوكولاته',
-        name_en: 'Chocolate Cake',
-        description_ar: 'كيكة الشوكولاتة الغنية والمحضرة منزلياً بكل حب، مغطاة بطبقة كريمية فاخرة.',
-        description_en: 'Rich homemade chocolate cake made with love, covered in a premium creamy layer.',
-        price: 15000,
-        priceOnRequest: false,
-        images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
-        rating: 4.8,
-        reviews: [{ name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }],
-        categoryId: 'cakes',
-        category_name: t('cakes')
-      },
-      {
-        id: 'p2',
-        name_ar: 'ورق عنب',
-        name_en: 'Stuffed Grape Leaves',
-        description_ar: 'ورق عنب حامض حلو بخلطة مميزة وتقديم منزلي راقي، يذوب في الفم.',
-        description_en: 'Sweet and sour stuffed grape leaves with a special mix and elegant home presentation.',
-        price: 10000,
-        priceOnRequest: false,
-        images: ['/dept-2.png', '/dept-7.png', '/dept-1.png'],
-        rating: 4.9,
-        reviews: [{ name: 'مريم جاسم', comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط.' }],
-        categoryId: 'main',
-        category_name: t('mainDishes')
-      }
-    ];
-  }, [productsData, t]);
+    return [];
+  }, [productsData]);
 
   const handleBannerClick = (banner: any) => {
     if (banner.linkType === 'category' && banner.linkId) {
@@ -261,16 +236,35 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
-            {categories.map((cat) => (
-              <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
-                <div className="flex flex-col items-center gap-2">
-                  <div className="relative w-16 h-16 active:scale-95 transition-all">
-                    {cat.image ? <img src={cat.image} alt={cat.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground/20"><ShoppingBag className="w-5 h-5" /></div>}
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">{cat.name}</span>
+            {categoriesLoading ? (
+              [1, 2, 3, 4].map(i => (
+                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-secondary/20 animate-pulse" />
+                  <div className="w-10 h-2 bg-secondary/20 rounded animate-pulse" />
                 </div>
-              </Link>
-            ))}
+              ))
+            ) : categories.length === 0 ? (
+              <p className="text-[10px] font-bold text-muted-foreground opacity-50 py-4 w-full text-center">لا توجد أقسام حالياً</p>
+            ) : (
+              categories.map((cat) => (
+                <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="relative w-16 h-16 active:scale-95 transition-all">
+                      {cat.image ? (
+                        <img src={cat.image} alt={cat.name_ar} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-secondary/10 rounded-md">
+                          <ShoppingBag className="w-5 h-5" />
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">
+                      {language === 'ar' ? cat.name_ar : cat.name_en}
+                    </span>
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         </section>
 
@@ -327,7 +321,10 @@ export default function HomePage() {
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-2 text-right">
-                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-md"><Tag className="w-3 h-3" />{selectedProduct.category_name}</span>
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/10 w-fit px-3 py-1 rounded-md">
+                      <Tag className="w-3 h-3" />
+                      {categories.find(c => c.id === selectedProduct.categoryId)?.name_ar || 'بدون قسم'}
+                    </span>
                     <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
                   </div>
                   <div className="text-left">
@@ -374,6 +371,14 @@ export default function HomePage() {
 function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, onClick: () => void, isFav: boolean, onFavToggle: (e: any) => void }) {
   const { t, language, addToCart } = useApp();
   const { toast } = useToast();
+  const firestore = useFirestore();
+
+  // Fetch Category name for badge
+  const catRef = useMemoFirebase(() => {
+    if (!firestore || !product.categoryId) return null;
+    return doc(firestore, 'categories', product.categoryId);
+  }, [firestore, product.categoryId]);
+  const { data: category } = useDoc(catRef);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -390,17 +395,17 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
       className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
-        {product.images && product.images.length > 0 ? (
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={language === 'ar' ? product.name_ar : product.name_en}
+            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+          />
+        ) : product.images && product.images.length > 0 ? (
           <img
             src={product.images[0]}
             alt={language === 'ar' ? product.name_ar : product.name_en}
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-          />
-        ) : product.image ? (
-          <img
-            src={product.image}
-            alt={language === 'ar' ? product.name_ar : product.name_en}
-            className="w-full h-full object-cover"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -421,7 +426,9 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
       
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
         <div className="flex items-center justify-end gap-1 mb-0.5">
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">
+            {language === 'ar' ? category?.name_ar : category?.name_en}
+          </span>
           <Tag className="w-2 h-2 text-primary/70" />
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
