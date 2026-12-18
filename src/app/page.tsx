@@ -192,6 +192,8 @@ export default function HomePage() {
                           priority
                           unoptimized
                           className="object-cover w-full h-full"
+                          loading="eager"
+                          decoding="async"
                         />
                       </div>
                     </CarouselItem>

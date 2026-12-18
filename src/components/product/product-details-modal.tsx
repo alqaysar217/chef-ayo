@@ -89,12 +89,12 @@ export function ProductDetailsModal({
     });
   };
 
-  const productImages = product.images || [product.image];
+  const productImages = product.images || (product.gallery && product.gallery.length > 0 ? product.gallery : [product.image]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col outline-none [&>button:last-of-type]:hidden" dir="rtl">
-        <div className="flex flex-col overflow-y-auto no-scrollbar">
+        <div className="flex flex-col overflow-y-auto custom-scrollbar">
           <div className="relative w-full">
             <div className="relative aspect-square w-full bg-secondary/10">
               <img 
