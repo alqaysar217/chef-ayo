@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef } from 'react';
@@ -9,9 +8,8 @@ import {
   Trash2, 
   Edit, 
   Grid, 
-  Search,
+  Search, 
   Type,
-  Link2,
   ImageIcon,
   ListOrdered,
   CheckCircle2,
@@ -43,7 +41,6 @@ export default function AdminCategories() {
   const [formData, setFormData] = useState({
     name_ar: '',
     name_en: '',
-    slug: '',
     image: '',
     order: 1,
     active: true
@@ -52,8 +49,8 @@ export default function AdminCategories() {
   const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
   const { data: categories, isLoading } = useCollection(categoriesQuery);
 
-  // Sorting categories by order locally for display
-  const sortedCategories = categories?.sort((a, b) => (a.order || 0) - (b.order || 0));
+  // Sorting categories by order locally for display using English numerals
+  const sortedCategories = categories?.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const filteredCategories = sortedCategories?.filter(c => 
     c.name_ar.includes(searchQuery) || c.name_en.toLowerCase().includes(searchQuery.toLowerCase())
@@ -74,12 +71,10 @@ export default function AdminCategories() {
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
-        // Create canvas for resizing and compression
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
 
-        // Limit maximum size to 400px while maintaining aspect ratio
         const MAX_SIZE = 400;
         if (width > height) {
           if (width > MAX_SIZE) {
@@ -98,7 +93,6 @@ export default function AdminCategories() {
         const ctx = canvas.getContext('2d');
         ctx?.drawImage(img, 0, 0, width, height);
 
-        // Convert to highly compressed WebP/JPEG
         const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
         setFormData(prev => ({ ...prev, image: compressedBase64 }));
         setIsProcessingImage(false);
@@ -109,8 +103,8 @@ export default function AdminCategories() {
   };
 
   const handleSave = () => {
-    if (!formData.name_ar || !formData.name_en || !formData.slug) {
-      toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى ملء جميع الحقول الإلزامية.' });
+    if (!formData.name_ar || !formData.name_en) {
+      toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى ملء الاسم بالعربي والإنجليزي.' });
       return;
     }
 
@@ -129,7 +123,7 @@ export default function AdminCategories() {
   };
 
   const resetForm = () => {
-    setFormData({ name_ar: '', name_en: '', slug: '', image: '', order: 1, active: true });
+    setFormData({ name_ar: '', name_en: '', image: '', order: 1, active: true });
   };
 
   const handleEdit = (cat: any) => {
@@ -137,7 +131,6 @@ export default function AdminCategories() {
     setFormData({ 
       name_ar: cat.name_ar, 
       name_en: cat.name_en, 
-      slug: cat.slug, 
       image: cat.image || '', 
       order: cat.order || 1, 
       active: cat.active ?? true 
@@ -154,7 +147,7 @@ export default function AdminCategories() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500 relative z-10">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black text-foreground">الأقسام</h1>
@@ -207,21 +200,12 @@ export default function AdminCategories() {
                 <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="h-12 text-[12px] font-bold bg-background border-border/40" placeholder="e.g. Desserts" />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <Link2 className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الرابط (Slug)</label>
-                  </div>
-                  <Input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} className="h-12 text-[12px] font-bold bg-background border-border/40" placeholder="desserts" />
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 px-1">
+                  <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
-                  </div>
-                  <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} className="h-12 text-[12px] font-bold bg-background border-border/40" />
-                </div>
+                <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} className="h-12 text-[12px] font-bold bg-background border-border/40" />
               </div>
 
               <div className="space-y-3">
@@ -310,11 +294,6 @@ export default function AdminCategories() {
                   <div className="min-w-0">
                     <h3 className="text-[13px] font-black text-foreground truncate">{cat.name_ar}</h3>
                     <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest truncate">{cat.name_en}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[8px] font-black bg-primary/5 text-primary px-1.5 py-0.5 rounded-sm uppercase tracking-tighter">
-                        {cat.slug}
-                      </span>
-                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0 opacity-40 group-hover:opacity-100 transition-opacity">
