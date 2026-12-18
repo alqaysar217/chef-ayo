@@ -85,7 +85,9 @@ function MenuContent() {
   }, [selectedCategory, searchQuery, language, productsData]);
 
   const openProduct = (product: any) => {
-    setSelectedProduct(product);
+    const catName = categories.find(c => c.id === product.categoryId)?.name_ar || 'بدون قسم';
+    const images = [product.image, ...(product.gallery || [])].filter(img => !!img);
+    setSelectedProduct({ ...product, category_name: catName, images });
     setModalQty(1);
     setActiveImageIdx(0);
   };
@@ -101,11 +103,12 @@ function MenuContent() {
 
   const handleToggleFavorite = (product: any) => {
     toggleFavorite(product);
-    toast({ title: isFavorite(product.id) ? (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites') : (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') });
+    const isNowFav = !isFavorite(product.id);
+    toast({ title: isNowFav ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites') });
   };
 
   const handleAddToCartModal = () => {
-    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.image || selectedProduct.images?.[0] || '' });
+    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images[0] || '' });
     toast({ title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️' });
   };
 
@@ -193,12 +196,12 @@ function MenuContent() {
       </div>
 
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col" dir="rtl">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full">
-                  <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
+                <div className="relative aspect-square w-full bg-transparent flex items-center justify-center">
+                  <img src={selectedProduct.images[activeImageIdx]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
@@ -208,10 +211,19 @@ function MenuContent() {
                     </button>
                   </div>
                 </div>
-                {selectedProduct.images?.length > 1 && (
+                {selectedProduct.images.length > 1 && (
                   <div className="flex items-center gap-2 p-3 overflow-x-auto no-scrollbar bg-white/50 backdrop-blur-sm">
                     {selectedProduct.images.map((img: string, i: number) => (
-                      <button key={i} onClick={() => setActiveImageIdx(i)} className={cn("relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", activeImageIdx === i ? "border-primary scale-105 shadow-md" : "border-transparent opacity-60 hover:opacity-100")}><img src={img} alt="" className="w-full h-full object-cover" /></button>
+                      <button 
+                        key={i} 
+                        onClick={() => setActiveImageIdx(i)} 
+                        className={cn(
+                          "relative w-14 h-14 rounded-md overflow-hidden flex-shrink-0 transition-all border-2", 
+                          activeImageIdx === i ? "border-primary scale-105 shadow-md" : "border-transparent opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <img src={img} alt="" className="w-full h-full object-cover" />
+                      </button>
                     ))}
                   </div>
                 )}
@@ -222,7 +234,7 @@ function MenuContent() {
                   <div className="space-y-1.5">
                     <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit px-2 py-0.5 rounded-md">
                       <Tag className="w-2.5 h-2.5" />
-                      {categories.find(c => c.id === selectedProduct.categoryId)?.name_ar || 'بدون قسم'}
+                      {selectedProduct.category_name}
                     </span>
                     <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
@@ -251,16 +263,27 @@ function MenuContent() {
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
-                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"><Minus className="w-3 h-3" /></button>
+                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all">
+                        <Minus className="w-3 h-3" />
+                      </button>
                       <span className="text-xs font-black min-w-[28px] text-center">{modalQty}</span>
-                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3 h-3" /></button>
+                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
+                        <Plus className="w-3 h-3" />
+                      </button>
                     </div>
-                    <Button onClick={handleAddToCartModal} variant="outline" className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0">
+                    <Button 
+                      onClick={handleAddToCartModal} 
+                      variant="outline" 
+                      className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0"
+                    >
                       <ShoppingBag className="w-3 h-3" />
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
                   </div>
-                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md">
+                  <Button 
+                    onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} 
+                    className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md"
+                  >
                     <MessageCircle className="w-4 h-4" />
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
@@ -280,23 +303,35 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart({ ...product, quantity: 1, image: product.image || product.images?.[0] || '' });
+    addToCart({ ...product, quantity: 1, image: product.image || (product.gallery?.[0] || '') });
     toast({ title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️' });
   };
 
   return (
-    <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white">
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm">
+    <div 
+      onClick={onClick}
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-transparent">
         {product.image ? (
-          <img src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
-        ) : product.images && product.images.length > 0 ? (
-          <img src={product.images[0]} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
+          <img
+            src={product.image}
+            alt={language === 'ar' ? product.name_ar : product.name_en}
+            className="w-full h-full object-contain transition-transform duration-700 hover:scale-110"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
             <ShoppingBag className="w-6 h-6" />
           </div>
         )}
-        <button onClick={onFavToggle} className={cn("absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all", isFav ? "bg-primary text-white" : "bg-white/90 text-primary")}>
+        
+        <button 
+          onClick={onFavToggle}
+          className={cn(
+            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
+            isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
+          )}
+        >
           <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
@@ -306,14 +341,21 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
           <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
           <Tag className="w-2 h-2 text-primary/70" />
         </div>
-        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">{language === 'ar' ? product.name_ar : product.name_en}</h3>
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
+          {language === 'ar' ? product.name_ar : product.name_en}
+        </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
-          <Button onClick={handleAddToCart} className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0">
+          <Button 
+            onClick={handleAddToCart}
+            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
+          >
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
           <div className="flex items-center gap-1 min-w-0">
-            <span className="text-[9px] font-black text-foreground truncate">{product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}</span>
+            <span className="text-[9px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
             <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
           </div>
         </div>
