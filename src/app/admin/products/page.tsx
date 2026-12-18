@@ -194,7 +194,6 @@ export default function AdminProducts() {
       return;
     }
 
-    // منع تكرار الترتيب
     const targetOrder = parseInt(formData.order as any) || 1;
     const isOrderDuplicate = products.some(p => 
       Number(p.order) === targetOrder && p.id !== editingId
@@ -274,7 +273,6 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div className="text-right">
           <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
@@ -290,7 +288,6 @@ export default function AdminProducts() {
         </Button>
       </div>
 
-      {/* Row Filters */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -318,7 +315,6 @@ export default function AdminProducts() {
         </Select>
       </div>
 
-      {/* Main Dialog */}
       <Dialog 
         open={isDialogOpen} 
         onOpenChange={(open) => {

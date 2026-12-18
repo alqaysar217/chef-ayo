@@ -6,7 +6,7 @@ import { collection, doc } from 'firebase/firestore';
 import { 
   Trash2, 
   RotateCcw, 
-  AlertCircle, 
+  AlertTriangle, 
   Grid, 
   ShoppingBag,
   Info,
@@ -61,7 +61,6 @@ export default function AdminTrash() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [itemToProcess, setItemToProcess] = useState<any>(null);
 
-  // Queries for all possible deleted items
   const categoriesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'categories') : null, [firestore]);
   const { data: allCategories, isLoading: catLoading } = useCollection(categoriesQuery);
 
@@ -96,27 +95,22 @@ export default function AdminTrash() {
   const processedItems = useMemo(() => {
     const items: any[] = [];
 
-    // Map Categories
     allCategories?.filter(c => c.isDeleted).forEach(c => items.push({
       ...c, type: 'categories', typeLabel: 'قسم', icon: Grid, title: c.name_ar, subtitle: c.name_en
     }));
 
-    // Map Products
     allProducts?.filter(p => p.isDeleted).forEach(p => items.push({
       ...p, type: 'products', typeLabel: 'منتج', icon: ShoppingBag, title: p.name_ar, subtitle: `${p.price} د.ع`
     }));
 
-    // Map FAQ
     allFaq?.filter(f => f.isDeleted).forEach(f => items.push({
       ...f, type: 'faq', typeLabel: 'سؤال', icon: HelpCircle, title: f.question, subtitle: f.answer
     }));
 
-    // Map Banners
     allBanners?.filter(b => b.isDeleted).forEach(b => items.push({
       ...b, type: 'banners', typeLabel: 'بنر', icon: ImageIcon, title: b.title || 'بنر متحرك', subtitle: 'صورة الواجهة'
     }));
 
-    // Map Reviews
     allReviews?.filter(r => r.isDeleted).forEach(r => items.push({
       ...r, type: 'reviews', typeLabel: 'رأي عميل', icon: MessageSquare, title: r.userName, subtitle: r.comment
     }));
@@ -157,7 +151,6 @@ export default function AdminTrash() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header */}
       <div className="flex items-center gap-3 border-b border-border/10 pb-6">
         <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center text-primary shadow-sm border border-primary/5">
           <Trash2 className="w-6 h-6" />
@@ -168,7 +161,6 @@ export default function AdminTrash() {
         </div>
       </div>
 
-      {/* Search & Filter Bar - Unified in One Row */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -189,20 +181,19 @@ export default function AdminTrash() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl z-[120]" dir="rtl">
-            <DropdownMenuItem onClick={() => setFilterType('all')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'all' && "text-primary bg-primary/5")}>الكل</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFilterType('categories')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'categories' && "text-primary bg-primary/5")}>الأقسام</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFilterType('products')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'products' && "text-primary bg-primary/5")}>المنتجات</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFilterType('banners')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'banners' && "text-primary bg-primary/5")}>البنرات</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFilterType('faq')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'faq' && "text-primary bg-primary/5")}>الأسئلة</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFilterType('reviews')} className={cn("gap-2 text-[11px] font-black py-3", filterType === 'reviews' && "text-primary bg-primary/5")}>الآراء</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('all')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'all' && "text-primary bg-primary/5")}>الكل</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('categories')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'categories' && "text-primary bg-primary/5")}>الأقسام</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('products')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'products' && "text-primary bg-primary/5")}>المنتجات</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('banners')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'banners' && "text-primary bg-primary/5")}>البنرات</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('faq')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'faq' && "text-primary bg-primary/5")}>الأسئلة</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setFilterType('reviews')} className={cn("gap-2 text-[11px] font-black py-3 text-right", filterType === 'reviews' && "text-primary bg-primary/5")}>الآراء</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      {/* Alert Info */}
       <div className="bg-amber-50/50 border border-amber-200/50 p-4 rounded-md flex gap-4 shadow-sm backdrop-blur-sm">
          <Info className="w-6 h-6 text-amber-500 shrink-0" />
-         <div className="space-y-1">
+         <div className="space-y-1 text-right">
            <p className="text-[11px] font-black text-amber-900 leading-relaxed uppercase tracking-tighter">تنبيه الإدارة</p>
            <p className="text-[10px] font-bold text-amber-800/80 leading-relaxed">
              العناصر هنا غير مرئية للعملاء. يمكنكِ استعادتها لتعود للظهور فوراً، أو حذفها نهائياً لتوفير مساحة التخزين.
@@ -210,7 +201,6 @@ export default function AdminTrash() {
          </div>
       </div>
 
-      {/* Items List */}
       <div className="space-y-3 pb-20">
         {isLoading ? (
           [1, 2, 3].map(i => <div key={i} className="h-24 bg-white/50 animate-pulse rounded-md" />)
@@ -287,7 +277,6 @@ export default function AdminTrash() {
         )}
       </div>
 
-      {/* Confirm Dialogs - Agreed Circular Design */}
       <ConfirmActionDialog
         open={showRestoreModal}
         onOpenChange={(open) => {
@@ -310,7 +299,7 @@ export default function AdminTrash() {
         }}
         title="حذف نهائي للأبد؟"
         description={`تحذير: لا يمكن التراجع عن هذه الخطوة. سيتم مسح ${itemToProcess?.typeLabel} "${itemToProcess?.title}" تماماً من قاعدة البيانات ولن تتمكني من استعادته.`}
-        icon={<AlertCircle className="w-10 h-10" />}
+        icon={<AlertTriangle className="w-10 h-10" />}
         confirmText="نعم، حذف نهائي"
         iconContainerClassName="bg-rose-50 text-primary"
         confirmButtonClassName="bg-primary hover:bg-accent"

@@ -43,8 +43,6 @@ export default function AdminLoginPage() {
       });
       router.push('/admin');
     } catch (error: any) {
-      console.error("Auth Error Detail:", error.code, error.message);
-      
       let errorMessage = "البيانات المدخلة غير صحيحة. يرجى التأكد من البريد وكلمة المرور.";
       
       if (error.code === 'auth/permission-denied-on-the-service') {
@@ -64,7 +62,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background relative overflow-hidden font-tajawal" dir="rtl">
-      {/* Geometric Background Pattern - Same as client side */}
+      {/* Geometric Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>

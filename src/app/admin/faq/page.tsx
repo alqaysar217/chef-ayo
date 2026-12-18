@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -45,8 +44,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   addDocumentNonBlocking,
-  updateDocumentNonBlocking,
-  deleteDocumentNonBlocking
+  updateDocumentNonBlocking
 } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -90,7 +88,8 @@ export default function AdminFAQ() {
     if (!firestore) return null;
     return collection(firestore, 'faq');
   }, [firestore]);
-  const { data: faqs, isLoading } = useCollection(faqQuery);
+  const { data: allFaq, isLoading } = useCollection(faqQuery);
+  const faqs = useMemo(() => allFaq?.filter(f => !f.isDeleted) || [], [allFaq]);
 
   useEffect(() => {
     if (!isDialogOpen && !showConfirmModal && !showActivateModal && !openMenuId) {
@@ -121,7 +120,6 @@ export default function AdminFAQ() {
   }, []);
 
   const processedFAQs = useMemo(() => {
-    if (!faqs) return [];
     let filtered = faqs.filter(f =>
       (f.question || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (f.answer || '').toLowerCase().includes(searchQuery.toLowerCase())
@@ -167,7 +165,7 @@ export default function AdminFAQ() {
       updateDocumentNonBlocking(docRef, finalData);
     } else {
       const colRef = collection(firestore, 'faq');
-      addDocumentNonBlocking(colRef, { ...finalData, createdAt: new Date().toISOString() });
+      addDocumentNonBlocking(colRef, { ...finalData, isDeleted: false, createdAt: new Date().toISOString() });
     }
 
     setIsDialogOpen(false);
@@ -203,15 +201,14 @@ export default function AdminFAQ() {
   const confirmDelete = () => {
     if (!itemToConfirm) return;
     const docRef = doc(firestore, 'faq', itemToConfirm.id);
-    deleteDocumentNonBlocking(docRef);
+    updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
     setItemToConfirm(null);
     forceUnlockBody();
-    toast({ title: 'تم الحذف', description: 'تم حذف السؤال نهائياً.' });
+    toast({ title: 'تم الحفظ', description: 'نقل السؤال إلى سلة المحذوفات.' });
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div>
           <h1 className="text-2xl font-black text-foreground tracking-tight">الأسئلة الشائعة</h1>
@@ -227,7 +224,6 @@ export default function AdminFAQ() {
         </Button>
       </div>
 
-      {/* Row Search/Filter */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -264,7 +260,6 @@ export default function AdminFAQ() {
         </DropdownMenu>
       </div>
 
-      {/* Main Dialog */}
       <Dialog
         open={isDialogOpen}
         onOpenChange={(open) => {
@@ -358,8 +353,8 @@ export default function AdminFAQ() {
           setShowConfirmModal(open);
           if (!open) setTimeout(() => setItemToConfirm(null), 120);
         }}
-        title="تأكيد حذف السؤال؟"
-        description={`هل أنتِ متأكدة من حذف هذا السؤال نهائياً؟`}
+        title="تأكيد النقل للمحذوفات؟"
+        description={`هل أنتِ متأكدة من نقل هذا السؤال للمحذوفات؟`}
         icon={<AlertTriangle className="w-10 h-10" />}
         iconContainerClassName="bg-rose-50 text-primary"
         onConfirm={confirmDelete}
@@ -378,7 +373,6 @@ export default function AdminFAQ() {
         onConfirm={confirmToggleActive}
       />
 
-      {/* FAQ List */}
       <div className="grid grid-cols-1 gap-4 pb-20">
         {isLoading ? (
           [1, 2, 3].map(i => <div key={i} className="h-32 bg-white/50 animate-pulse rounded-md" />)
@@ -461,7 +455,7 @@ export default function AdminFAQ() {
                         }}
                         className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer text-right"
                       >
-                        <Trash2 className="w-4 h-4" /> حذف نهائي
+                        <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -54,8 +53,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   addDocumentNonBlocking,
-  updateDocumentNonBlocking,
-  deleteDocumentNonBlocking
+  updateDocumentNonBlocking
 } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -83,7 +81,6 @@ export default function AdminBanners() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sorting State
   const [sortField, setSortField] = useState<SortField>('order');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   
@@ -91,7 +88,6 @@ export default function AdminBanners() {
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
-  // Search and Picker States for Dialog
   const [isLinkPickerOpen, setIsLinkPickerOpen] = useState(false);
   const [linkSearch, setLinkSearch] = useState('');
 
@@ -104,14 +100,13 @@ export default function AdminBanners() {
     linkId: ''
   });
 
-  // Fetch Banners
   const bannersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'banners');
   }, [firestore]);
-  const { data: banners, isLoading } = useCollection(bannersQuery);
+  const { data: allBanners, isLoading } = useCollection(bannersQuery);
+  const banners = useMemo(() => allBanners?.filter(b => !b.isDeleted) || [], [allBanners]);
 
-  // Fetch Categories & Products for linking
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'categories');
@@ -159,14 +154,10 @@ export default function AdminBanners() {
   }, []);
 
   const processedBanners = useMemo(() => {
-    if (!banners) return [];
-    
-    // Filter
     let filtered = banners.filter(b => 
       (b.title || '').toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // Sort
     return filtered.sort((a, b) => {
       let valA = a[sortField];
       let valB = b[sortField];
@@ -233,7 +224,7 @@ export default function AdminBanners() {
       updateDocumentNonBlocking(docRef, formData);
     } else {
       const colRef = collection(firestore, 'banners');
-      addDocumentNonBlocking(colRef, { ...formData, createdAt: new Date().toISOString() });
+      addDocumentNonBlocking(colRef, { ...formData, isDeleted: false, createdAt: new Date().toISOString() });
     }
 
     setIsDialogOpen(false);
@@ -271,10 +262,10 @@ export default function AdminBanners() {
   const confirmDelete = () => {
     if (!itemToConfirm) return;
     const docRef = doc(firestore, 'banners', itemToConfirm.id);
-    deleteDocumentNonBlocking(docRef);
+    updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
     setItemToConfirm(null);
     forceUnlockBody();
-    toast({ title: 'تم الحذف', description: 'تم حذف البنر نهائياً.' });
+    toast({ title: 'تم الحفظ', description: 'نقل البنر إلى سلة المحذوفات.' });
   };
 
   const selectedLinkName = useMemo(() => {
@@ -288,7 +279,6 @@ export default function AdminBanners() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div>
           <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة البنرات</h1>
@@ -304,7 +294,6 @@ export default function AdminBanners() {
         </Button>
       </div>
 
-      {/* Row Search/Filter */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -341,7 +330,6 @@ export default function AdminBanners() {
         </DropdownMenu>
       </div>
 
-      {/* Main Add/Edit Dialog */}
       <Dialog
         open={isDialogOpen}
         onOpenChange={(open) => {
@@ -517,15 +505,14 @@ export default function AdminBanners() {
         </DialogContent>
       </Dialog>
 
-      {/* Confirmation Dialogs */}
       <ConfirmActionDialog
         open={showConfirmModal}
         onOpenChange={(open) => {
           setShowConfirmModal(open);
           if (!open) setTimeout(() => setItemToConfirm(null), 120);
         }}
-        title="تأكيد حذف البنر؟"
-        description={`هل أنتِ متأكدة من حذف هذا البنر نهائياً؟`}
+        title="تأكيد النقل للمحذوفات؟"
+        description={`هل أنتِ متأكدة من نقل هذا البنر للمحذوفات؟`}
         icon={<AlertTriangle className="w-10 h-10" />}
         iconContainerClassName="bg-rose-50 text-primary"
         onConfirm={confirmDelete}
@@ -544,7 +531,6 @@ export default function AdminBanners() {
         onConfirm={confirmToggleActive}
       />
 
-      {/* Banners List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
           [1, 2].map(i => <div key={i} className="h-32 bg-white/50 animate-pulse rounded-md" />)
@@ -649,7 +635,7 @@ export default function AdminBanners() {
                       }}
                       className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5 text-right"
                     >
-                      <Trash2 className="w-4 h-4" /> حذف نهائي
+                      <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
