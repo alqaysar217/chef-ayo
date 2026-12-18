@@ -24,7 +24,6 @@ import {
   deleteDocumentNonBlocking 
 } from '@/firebase/non-blocking-updates';
 import { useToast } from "@/hooks/use-toast";
-import { cn } from '@/lib/utils';
 
 export default function AdminAIKnowledge() {
   const firestore = useFirestore();
@@ -35,7 +34,7 @@ export default function AdminAIKnowledge() {
   const [formData, setFormData] = useState({
     title: '',
     content: '',
-    category: 'General'
+    category: 'عام'
   });
 
   const knowledgeQuery = useMemoFirebase(() => collection(firestore, 'knowledge_base'), [firestore]);
@@ -59,7 +58,7 @@ export default function AdminAIKnowledge() {
       setIsAdding(false);
     }
     
-    setFormData({ title: '', content: '', category: 'General' });
+    setFormData({ title: '', content: '', category: 'عام' });
     toast({ title: 'تم الحفظ', description: 'تم تحديث قاعدة معرفة الشيف بنجاح.' });
   };
 

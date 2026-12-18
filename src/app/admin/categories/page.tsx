@@ -116,8 +116,12 @@ export default function AdminCategories() {
                 <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="h-11 text-[11px] font-bold bg-background border-border/40" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">Name (English)</label>
+                <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">الاسم (بالانجليزية)</label>
                 <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="h-11 text-[11px] font-bold bg-background border-border/40" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">الرابط (Slug)</label>
+                <Input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} className="h-11 text-[11px] font-bold bg-background border-border/40" placeholder="desserts" />
               </div>
             </div>
             <div className="flex gap-2 pt-4">

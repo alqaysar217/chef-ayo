@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -20,8 +21,8 @@ export default function AdminDashboard() {
   const firestore = useFirestore();
 
   useEffect(() => {
-    // English numerals for dates
-    setCurrentDate(new Date().toLocaleDateString('en-US', { 
+    // Arabic names with English numerals
+    setCurrentDate(new Date().toLocaleDateString('ar-EG-u-nu-latn', { 
       weekday: 'long', 
       year: 'numeric', 
       month: 'long', 
@@ -36,10 +37,10 @@ export default function AdminDashboard() {
   const { data: reviews } = useCollection(reviewsQuery);
 
   const stats = [
-    { label: 'Total Products', value: (products?.length || 0).toString(), icon: ShoppingBag, color: 'text-primary bg-primary/5' },
-    { label: 'Customer Reviews', value: (reviews?.length || 0).toString(), icon: Star, color: 'text-accent bg-accent/5' },
-    { label: 'New Growth', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
-    { label: 'Active Users', value: '24', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
+    { label: 'إجمالي المنتجات', value: (products?.length || 0).toString(), icon: ShoppingBag, color: 'text-primary bg-primary/5' },
+    { label: 'آراء العملاء', value: (reviews?.length || 0).toString(), icon: Star, color: 'text-accent bg-accent/5' },
+    { label: 'نسبة النمو', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
+    { label: 'المستخدمين النشطين', value: '24', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
   ];
 
   return (
@@ -49,7 +50,7 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20 shadow-sm">
           <Clock className="w-3.5 h-3.5 text-primary" />
           <span className="text-[10px] font-black uppercase tracking-wider">
-            {currentDate || "Loading..."}
+            {currentDate || "جاري التحميل..."}
           </span>
         </div>
       </div>

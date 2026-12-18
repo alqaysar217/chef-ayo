@@ -76,7 +76,7 @@ export default function AdminReviews() {
                     <h3 className="text-xs font-black text-foreground">{review.userName}</h3>
                     <div className="flex items-center gap-1 text-[9px] font-bold text-muted-foreground">
                       <Clock className="w-3 h-3 text-primary/40" />
-                      {review.createdAt ? new Date(review.createdAt).toLocaleDateString('en-US') : 'N/A'}
+                      {review.createdAt ? new Date(review.createdAt).toLocaleDateString('en-US') : 'غير متوفر'}
                     </div>
                   </div>
                 </div>

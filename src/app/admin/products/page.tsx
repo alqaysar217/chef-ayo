@@ -13,8 +13,6 @@ import {
   Tag, 
   Wallet,
   ImageIcon,
-  CheckCircle2,
-  XCircle,
   Filter
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -167,7 +165,7 @@ export default function AdminProducts() {
                     <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">Name (English)</label>
+                    <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">الاسم (بالانجليزية)</label>
                     <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="bg-background border-border/40 text-[11px] font-bold" />
                   </div>
                 </div>

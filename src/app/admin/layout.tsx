@@ -60,7 +60,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // If on login page, don't show the admin UI wrapper
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
@@ -80,7 +79,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-tajawal relative overflow-hidden" dir="rtl">
-      {/* Thin Line Geometric Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -94,7 +92,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </svg>
       </div>
 
-      {/* Mobile-Friendly Header */}
       <header className="h-16 bg-white/90 backdrop-blur-md border-b border-border/40 flex items-center justify-between px-4 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-2.5">
           <div className="relative w-9 h-9 overflow-hidden rounded-md bg-white border border-border shadow-sm">
@@ -109,8 +106,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </div>
           <div className="flex flex-col -space-y-1 text-right">
-            <h1 className="text-sm font-black text-foreground uppercase tracking-tighter">Chef Ayo</h1>
-            <span className="text-[8px] font-bold text-primary uppercase tracking-widest">Admin Control</span>
+            <h1 className="text-sm font-black text-foreground uppercase tracking-tighter">شيف آية</h1>
+            <span className="text-[8px] font-bold text-primary uppercase tracking-widest">تحكم الإدارة</span>
           </div>
         </div>
         
@@ -133,8 +130,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <Image src="/logo.png?v=2" alt="Chef Ayo" width={32} height={32} className="object-contain p-1" unoptimized />
                     </div>
                     <div className="text-right">
-                      <SheetTitle className="text-sm font-black text-foreground uppercase">Control Panel</SheetTitle>
-                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Administrator</p>
+                      <SheetTitle className="text-sm font-black text-foreground uppercase">لوحة التحكم</SheetTitle>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">المشرف العام</p>
                     </div>
                   </div>
                   <SheetClose className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm border border-border/20 text-muted-foreground active:scale-90 transition-all outline-none">
@@ -183,7 +180,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow p-5 pb-20 relative z-10">
         <div className="max-w-[450px] mx-auto">
           {children}
