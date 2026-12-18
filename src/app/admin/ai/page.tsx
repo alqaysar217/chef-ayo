@@ -185,9 +185,9 @@ export default function AdminAIKnowledge() {
             </div>
           </div>
           
-          <div className="flex flex-col items-end gap-2">
-            <div className="flex items-center space-x-2 space-x-reverse">
-              <Label htmlFor="ai-status" className="text-[10px] font-black uppercase tracking-tighter">
+          <div className="flex flex-col items-end gap-1">
+            <div className="flex items-center gap-3">
+              <Label htmlFor="ai-status" className="text-[10px] font-black uppercase tracking-tighter cursor-pointer">
                 {aiSettings?.enabled ? 'نظام الرد نشط' : 'نظام الرد معطل'}
               </Label>
               <Switch 
