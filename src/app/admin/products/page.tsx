@@ -1,16 +1,15 @@
-
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { 
-  Plus, 
-  Trash2, 
-  Edit, 
-  ShoppingBag, 
-  Search, 
-  Tag, 
+import {
+  Plus,
+  Trash2,
+  Edit,
+  ShoppingBag,
+  Search,
+  Tag,
   Wallet,
   ImageIcon,
   Filter,
@@ -34,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -55,9 +54,9 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  addDocumentNonBlocking, 
-  updateDocumentNonBlocking 
+import {
+  addDocumentNonBlocking,
+  updateDocumentNonBlocking
 } from '@/firebase/non-blocking-updates';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
@@ -72,13 +71,13 @@ interface ProductReview {
 export default function AdminProducts() {
   const firestore = useFirestore();
   const { toast } = useToast();
-  
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
-  
+
   // Modals States
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
@@ -101,6 +100,18 @@ export default function AdminProducts() {
     available: true
   });
 
+  // ضمان عدم بقاء pointer-events معلقاً على body بعد إغلاق جميع النوافذ
+  useEffect(() => {
+    if (!isDialogOpen && !showConfirmModal && !showActivateModal) {
+      const timer = setTimeout(() => {
+        if (document.body.style.pointerEvents === 'none') {
+          document.body.style.pointerEvents = '';
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isDialogOpen, showConfirmModal, showActivateModal]);
+
   const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
   const { data: allCategories } = useCollection(categoriesQuery);
   const categories = useMemo(() => allCategories?.filter(c => !c.isDeleted && c.active) || [], [allCategories]);
@@ -117,8 +128,8 @@ export default function AdminProducts() {
   });
 
   const filteredCatsForSelect = useMemo(() => {
-    return categories.filter(c => 
-      (c.name_ar || '').toLowerCase().includes(catSearch.toLowerCase()) || 
+    return categories.filter(c =>
+      (c.name_ar || '').toLowerCase().includes(catSearch.toLowerCase()) ||
       (c.name_en || '').toLowerCase().includes(catSearch.toLowerCase())
     );
   }, [categories, catSearch]);
@@ -181,6 +192,22 @@ export default function AdminProducts() {
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      name_ar: '', description_ar: '', price: '', order: products.length + 1,
+      rating: '5.0', categoryId: '', image: '', gallery: [], reviews: [], available: true
+    });
+    setEditingId(null);
+    setCatSearch('');
+    setIsCatPickerOpen(false);
+  };
+
+  const closeMainDialog = () => {
+    setIsCatPickerOpen(false);
+    setIsDialogOpen(false);
+    resetForm();
+  };
+
   const handleSave = () => {
     if (!formData.name_ar || !formData.categoryId) {
       toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى ملء الاسم واختيار القسم.' });
@@ -206,25 +233,15 @@ export default function AdminProducts() {
       const colRef = collection(firestore, 'products');
       addDocumentNonBlocking(colRef, { ...dataToSave, isDeleted: false, createdAt: new Date().toISOString() });
     }
-    
-    setIsDialogOpen(false);
-    resetForm();
-    toast({ title: 'تم الحفظ بنجاح', description: 'تم تحديث قائمة المنيو الخاصة بكِ.' });
-  };
 
-  const resetForm = () => {
-    setFormData({
-      name_ar: '', description_ar: '', price: '', order: products.length + 1,
-      rating: '5.0', categoryId: '', image: '', gallery: [], reviews: [], available: true
-    });
-    setEditingId(null);
-    setCatSearch('');
-    setIsCatPickerOpen(false);
+    closeMainDialog();
+    toast({ title: 'تم الحفظ بنجاح', description: 'تم تحديث قائمة المنيو الخاصة بكِ.' });
   };
 
   const handleEdit = (product: any) => {
     setEditingId(product.id);
-    setFormData({ 
+    setIsCatPickerOpen(false);
+    setFormData({
       name_ar: product.name_ar || '',
       description_ar: product.description_ar || '',
       price: product.price?.toString() || '',
@@ -241,11 +258,12 @@ export default function AdminProducts() {
 
   const confirmToggleAvailable = () => {
     if (!itemToConfirm) return;
+    const nextAvailable = !itemToConfirm.available;
     const docRef = doc(firestore, 'products', itemToConfirm.id);
-    updateDocumentNonBlocking(docRef, { available: !itemToConfirm.available });
-    toast({ 
-      title: !itemToConfirm.available ? 'تم التنشيط' : 'تم الإخفاء', 
-      description: !itemToConfirm.available ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.' 
+    updateDocumentNonBlocking(docRef, { available: nextAvailable });
+    toast({
+      title: nextAvailable ? 'تم التنشيط' : 'تم الإخفاء',
+      description: nextAvailable ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.'
     });
     setShowConfirmActivateModal(false);
     setItemToConfirm(null);
@@ -290,7 +308,7 @@ export default function AdminProducts() {
           <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
           <p className="text-muted-foreground text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">أطباق المنيو الشهية</p>
         </div>
-        <Button 
+        <Button
           onClick={() => { resetForm(); setIsDialogOpen(true); }}
           className="bg-primary hover:bg-accent text-white h-11 px-4 sm:px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-[10px] sm:text-xs shrink-0"
         >
@@ -303,14 +321,14 @@ export default function AdminProducts() {
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
-          <Input 
-            placeholder="ابحثي عن منتج..." 
+          <Input
+            placeholder="ابحثي عن منتج..."
             className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md focus:ring-primary/20 text-right"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        
+
         <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
           <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md" dir="rtl">
             <div className="flex items-center gap-2">
@@ -328,7 +346,16 @@ export default function AdminProducts() {
       </div>
 
       {/* Main Dialog for Add/Edit */}
-      <Dialog open={isDialogOpen} onOpenChange={(open) => { if(!open) resetForm(); setIsDialogOpen(open); }}>
+      <Dialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            closeMainDialog();
+          } else {
+            setIsDialogOpen(true);
+          }
+        }}
+      >
         <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
           <ScrollArea className="flex-grow p-6">
             <div className="space-y-6 pb-12" dir="rtl">
@@ -346,11 +373,11 @@ export default function AdminProducts() {
                     <Type className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">اسم المنتج بالعربي</label>
                   </div>
-                  <Input 
-                    value={formData.name_ar} 
-                    onChange={e => setFormData({...formData, name_ar: e.target.value})} 
-                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
-                    placeholder="مثال: كيكة الزعفران" 
+                  <Input
+                    value={formData.name_ar}
+                    onChange={e => setFormData({ ...formData, name_ar: e.target.value })}
+                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right"
+                    placeholder="مثال: كيكة الزعفران"
                   />
                 </div>
 
@@ -360,7 +387,7 @@ export default function AdminProducts() {
                     <Tag className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">القسم</label>
                   </div>
-                  
+
                   <div className="relative">
                     <button
                       type="button"
@@ -376,8 +403,8 @@ export default function AdminProducts() {
                         <div className="p-2 border-b border-border/40 bg-secondary/5">
                           <div className="relative" dir="rtl">
                             <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
-                            <input 
-                              placeholder="ابحثي عن قسم..." 
+                            <input
+                              placeholder="ابحثي عن قسم..."
                               className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none text-right"
                               value={catSearch}
                               onChange={(e) => setCatSearch(e.target.value)}
@@ -395,7 +422,7 @@ export default function AdminProducts() {
                                   key={cat.id}
                                   type="button"
                                   onClick={() => {
-                                    setFormData({...formData, categoryId: cat.id});
+                                    setFormData({ ...formData, categoryId: cat.id });
                                     setIsCatPickerOpen(false);
                                   }}
                                   className={cn(
@@ -420,12 +447,12 @@ export default function AdminProducts() {
                       <Wallet className="w-3.5 h-3.5 text-primary/60" />
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">السعر (د.ع)</label>
                     </div>
-                    <Input 
-                      type="text" 
+                    <Input
+                      type="text"
                       inputMode="numeric"
-                      value={formData.price} 
-                      onChange={e => setFormData({...formData, price: e.target.value})} 
-                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                      value={formData.price}
+                      onChange={e => setFormData({ ...formData, price: e.target.value })}
+                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right"
                       placeholder="0"
                     />
                   </div>
@@ -434,11 +461,11 @@ export default function AdminProducts() {
                       <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
                     </div>
-                    <Input 
-                      type="number" 
-                      value={formData.order} 
-                      onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} 
-                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    <Input
+                      type="number"
+                      value={formData.order}
+                      onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })}
+                      className="h-12 text-[12px] font-bold bg-white border-border/40 text-right"
                     />
                   </div>
                 </div>
@@ -448,23 +475,23 @@ export default function AdminProducts() {
                     <Star className="w-3.5 h-3.5 text-amber-500" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">التقييم (0.0 - 5.0)</label>
                   </div>
-                  <Input 
-                    type="text" 
+                  <Input
+                    type="text"
                     inputMode="decimal"
-                    value={formData.rating} 
+                    value={formData.rating}
                     onChange={e => {
                       const val = e.target.value;
                       if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
-                        setFormData({...formData, rating: val as any});
+                        setFormData({ ...formData, rating: val as any });
                       }
-                    }} 
+                    }}
                     onBlur={() => {
                       let val = parseFloat(formData.rating as any);
                       if (isNaN(val)) val = 0;
                       if (val > 5) val = 5.0;
-                      setFormData({...formData, rating: val.toString()});
+                      setFormData({ ...formData, rating: val.toString() });
                     }}
-                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right"
                     placeholder="5.0"
                   />
                 </div>
@@ -474,7 +501,7 @@ export default function AdminProducts() {
                     <Star className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">وصف المنتج</label>
                   </div>
-                  <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40 text-right" placeholder="اكتبي تفاصيل المنتج هنا..." />
+                  <Textarea value={formData.description_ar} onChange={e => setFormData({ ...formData, description_ar: e.target.value })} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40 text-right" placeholder="اكتبي تفاصيل المنتج هنا..." />
                 </div>
 
                 {/* Images */}
@@ -487,7 +514,7 @@ export default function AdminProducts() {
                     {formData.image ? (
                       <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
                         <img src={formData.image} alt="Main" className="w-full h-full object-contain" />
-                        <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
+                        <button type="button" onClick={() => setFormData({ ...formData, image: '' })} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-4">
@@ -509,7 +536,7 @@ export default function AdminProducts() {
                     {formData.gallery.map((img, idx) => (
                       <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-white ring-1 ring-border/30">
                         <img src={img} className="w-full h-full object-contain" alt="" />
-                        <button onClick={() => setFormData({...formData, gallery: formData.gallery.filter((_, i) => i !== idx)})} className="absolute top-0.5 left-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
+                        <button type="button" onClick={() => setFormData({ ...formData, gallery: formData.gallery.filter((_, i) => i !== idx) })} className="absolute top-0.5 left-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
                       </div>
                     ))}
                     <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-white">
@@ -528,57 +555,56 @@ export default function AdminProducts() {
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={addReviewField} className="h-7 text-[9px] font-black text-primary">إضافة رأي</Button>
                   </div>
-                  
+
                   {formData.reviews.map((rev, idx) => (
                     <div key={idx} className="p-5 bg-white rounded-xl border border-border/40 space-y-4 relative text-right shadow-sm group">
-                      <button onClick={() => removeReview(idx)} className="absolute top-3 left-3 text-muted-foreground/30 hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
-                      
-                      <div className="flex items-start gap-4">
-                         {/* Review User Photo */}
-                         <div className="relative w-16 h-16 rounded-full overflow-hidden bg-secondary/10 shrink-0 border border-border/40 group/img">
-                            {rev.image ? (
-                              <img src={rev.image} className="w-full h-full object-cover" alt="" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-muted-foreground/20" /></div>
-                            )}
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-                               <Camera className="w-5 h-5 text-white" />
-                               <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'review', idx)} />
-                            </div>
-                         </div>
+                      <button type="button" onClick={() => removeReview(idx)} className="absolute top-3 left-3 text-muted-foreground/30 hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
 
-                         <div className="flex-grow space-y-3">
-                            <div className="grid grid-cols-2 gap-3">
-                               <div className="space-y-1">
-                                  <label className="text-[8px] font-black text-primary uppercase px-1">اسم العميل</label>
-                                  <Input 
-                                    value={rev.userName} 
-                                    onChange={e => updateReview(idx, 'userName', e.target.value)} 
-                                    placeholder="أحد عملائنا ✨" 
-                                    className="h-10 text-[11px] text-right font-bold" 
-                                  />
-                               </div>
-                               <div className="space-y-1">
-                                  <label className="text-[8px] font-black text-primary uppercase px-1">الترتيب</label>
-                                  <Input 
-                                    type="number"
-                                    value={rev.order} 
-                                    onChange={e => updateReview(idx, 'order', e.target.value)} 
-                                    className="h-10 text-[11px] text-right font-bold" 
-                                  />
-                               </div>
+                      <div className="flex items-start gap-4">
+                        <div className="relative w-16 h-16 rounded-full overflow-hidden bg-secondary/10 shrink-0 border border-border/40 group/img">
+                          {rev.image ? (
+                            <img src={rev.image} className="w-full h-full object-cover" alt="" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-muted-foreground/20" /></div>
+                          )}
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
+                            <Camera className="w-5 h-5 text-white" />
+                            <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'review', idx)} />
+                          </div>
+                        </div>
+
+                        <div className="flex-grow space-y-3">
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <label className="text-[8px] font-black text-primary uppercase px-1">اسم العميل</label>
+                              <Input
+                                value={rev.userName}
+                                onChange={e => updateReview(idx, 'userName', e.target.value)}
+                                placeholder="أحد عملائنا ✨"
+                                className="h-10 text-[11px] text-right font-bold"
+                              />
                             </div>
-                         </div>
+                            <div className="space-y-1">
+                              <label className="text-[8px] font-black text-primary uppercase px-1">الترتيب</label>
+                              <Input
+                                type="number"
+                                value={rev.order}
+                                onChange={e => updateReview(idx, 'order', e.target.value)}
+                                className="h-10 text-[11px] text-right font-bold"
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="space-y-1">
-                         <label className="text-[8px] font-black text-primary uppercase px-1">الرأي / التعليق</label>
-                         <Textarea 
-                           value={rev.comment} 
-                           onChange={e => updateReview(idx, 'comment', e.target.value)} 
-                           placeholder="اكتبي تعليق العميل هنا..." 
-                           className="min-h-[70px] text-[11px] text-right font-medium leading-relaxed" 
-                         />
+                        <label className="text-[8px] font-black text-primary uppercase px-1">الرأي / التعليق</label>
+                        <Textarea
+                          value={rev.comment}
+                          onChange={e => updateReview(idx, 'comment', e.target.value)}
+                          placeholder="اكتبي تعليق العميل هنا..."
+                          className="min-h-[70px] text-[11px] text-right font-medium leading-relaxed"
+                        />
                       </div>
                     </div>
                   ))}
@@ -588,11 +614,87 @@ export default function AdminProducts() {
           </ScrollArea>
 
           <div className="p-4 border-t border-border/10 bg-white flex gap-3 shrink-0" dir="rtl">
-            <Button onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary h-14 text-white text-[12px] font-black shadow-lg">
+            <Button type="button" onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary h-14 text-white text-[12px] font-black shadow-lg">
               {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
               <span>حفظ البيانات</span>
             </Button>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="h-14 px-8 text-[12px] font-black">إلغاء</Button>
+            <Button type="button" variant="outline" onClick={closeMainDialog} className="h-14 px-8 text-[12px] font-black">إلغاء</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirm Delete Dialog */}
+      <Dialog
+        open={showConfirmModal}
+        onOpenChange={(open) => {
+          setShowConfirmModal(open);
+          if (!open) setItemToConfirm(null);
+        }}
+      >
+        <DialogContent className="max-w-[90vw] sm:max-w-[400px] rounded-xl text-right" dir="rtl">
+          <DialogHeader className="text-right">
+            <DialogTitle className="text-sm font-black text-destructive flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" />
+              تأكيد حذف المنتج
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs font-bold text-muted-foreground leading-relaxed">
+            هل أنتِ متأكدة من نقل <span className="text-foreground font-black">"{itemToConfirm?.name_ar}"</span> إلى سلة المحذوفات؟
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-4">
+            <Button type="button" variant="destructive" onClick={confirmDelete} className="font-black text-xs">
+              تأكيد الحذف
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setShowConfirmModal(false);
+                setItemToConfirm(null);
+              }}
+              className="font-black text-xs"
+            >
+              إلغاء
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirm Activate / Deactivate Dialog */}
+      <Dialog
+        open={showActivateModal}
+        onOpenChange={(open) => {
+          setShowConfirmActivateModal(open);
+          if (!open) setItemToConfirm(null);
+        }}
+      >
+        <DialogContent className="max-w-[90vw] sm:max-w-[400px] rounded-xl text-right" dir="rtl">
+          <DialogHeader className="text-right">
+            <DialogTitle className="text-sm font-black text-primary flex items-center gap-2">
+              {itemToConfirm?.available ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {itemToConfirm?.available ? 'تأكيد إخفاء المنتج' : 'تأكيد تنشيط المنتج'}
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs font-bold text-muted-foreground leading-relaxed">
+            {itemToConfirm?.available
+              ? `سيتم إخفاء "${itemToConfirm?.name_ar}" مؤقتاً عن العملاء في المنيو.`
+              : `سيتم تنشيط "${itemToConfirm?.name_ar}" وإظهاره للعملاء في المنيو.`}
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-4">
+            <Button type="button" onClick={confirmToggleAvailable} className="bg-primary text-white font-black text-xs">
+              تأكيد
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setShowConfirmActivateModal(false);
+                setItemToConfirm(null);
+              }}
+              className="font-black text-xs"
+            >
+              إلغاء
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -600,7 +702,7 @@ export default function AdminProducts() {
       {/* Product List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
-          [1,2,3].map(i => <div key={i} className="h-28 bg-white/50 animate-pulse rounded-md" />)
+          [1, 2, 3].map(i => <div key={i} className="h-28 bg-white/50 animate-pulse rounded-md" />)
         ) : filteredProducts.length === 0 ? (
           <div className="py-24 text-center opacity-30 flex flex-col items-center gap-4 bg-white/50 rounded-xl border border-dashed border-primary/20">
             <ShoppingBag className="w-16 h-16 text-primary" />
@@ -635,7 +737,7 @@ export default function AdminProducts() {
                       <Wallet className="w-3 h-3" />
                       <span className="text-[10px] font-black">{product.price?.toLocaleString()} د.ع</span>
                     </div>
-                    
+
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-8 w-8">
@@ -643,39 +745,44 @@ export default function AdminProducts() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl" dir="rtl">
-                        <DropdownMenuItem 
-                          onSelect={(e) => {
-                            e.preventDefault();
-                            setTimeout(() => handleEdit(product), 0);
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setTimeout(() => handleEdit(product), 10);
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onSelect={(e) => {
-                            e.preventDefault();
+                        <DropdownMenuItem
+                          onSelect={() => {
                             setTimeout(() => {
                               setItemToConfirm(product);
                               setShowConfirmActivateModal(true);
-                            }, 0);
+                            }, 10);
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
-                          {product.available ? <><EyeOff className="w-4 h-4 text-amber-500" /> إخفاء من المنيو</> : <><Eye className="w-4 h-4 text-emerald-500" /> تنشيط العرض</>}
+                          {product.available ? (
+                            <>
+                              <EyeOff className="w-4 h-4 text-amber-600" /> إلغاء التنشيط
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="w-4 h-4 text-emerald-600" /> تنشيط المنتج
+                            </>
+                          )}
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-border/20" />
-                        <DropdownMenuItem 
-                          onSelect={(e) => {
-                            e.preventDefault();
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onSelect={() => {
                             setTimeout(() => {
                               setItemToConfirm(product);
                               setShowConfirmModal(true);
-                            }, 0);
+                            }, 10);
                           }}
-                          className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer"
+                          className="gap-3 py-3 text-[11px] font-black cursor-pointer text-destructive focus:text-destructive"
                         >
-                          <Trash2 className="w-4 h-4" /> نقل للمحذوفات
+                          <Trash2 className="w-4 h-4" /> حذف المنتج
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -686,70 +793,6 @@ export default function AdminProducts() {
           ))
         )}
       </div>
-
-      {/* Confirmation Modals */}
-      <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
-        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
-           <DialogHeader className="sr-only">
-             <DialogTitle>تأكيد النقل للمحذوفات</DialogTitle>
-           </DialogHeader>
-           <div className="p-8 space-y-6">
-              <div className="flex flex-col items-center text-center space-y-4">
-                <div className="w-20 h-20 rounded-full flex items-center justify-center shadow-inner bg-rose-50 text-primary">
-                  <AlertTriangle className="w-10 h-10" />
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-black text-foreground">تأكيد النقل للمحذوفات؟</h3>
-                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
-                    هل أنتِ متأكدة من نقل المنتج "{itemToConfirm?.name_ar}" للمحذوفات؟
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col gap-3">
-                <Button onClick={confirmDelete} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
-                  تأكيد العملية
-                </Button>
-                <Button variant="ghost" onClick={() => setShowConfirmModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
-                  تراجع
-                </Button>
-              </div>
-           </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={showActivateModal} onOpenChange={setShowConfirmActivateModal}>
-        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
-           <DialogHeader className="sr-only">
-             <DialogTitle>{itemToConfirm?.available ? 'إخفاء المنتج' : 'تنشيط المنتج'}</DialogTitle>
-           </DialogHeader>
-           <div className="p-8 space-y-6">
-              <div className="flex flex-col items-center text-center space-y-4">
-                <div className={cn(
-                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
-                  itemToConfirm?.available ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"
-                )}>
-                  {itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />}
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-black text-foreground">
-                    {itemToConfirm?.available ? 'إخفاء المنتج؟' : 'تنشيط المنتج؟'}
-                  </h3>
-                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
-                    هل تودين {itemToConfirm?.available ? 'إخفاء' : 'إظهار'} المنتج "{itemToConfirm?.name_ar}" للعملاء في المنيو؟
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col gap-3">
-                <Button onClick={confirmToggleAvailable} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
-                  تأكيد العملية
-                </Button>
-                <Button variant="ghost" onClick={() => setShowConfirmActivateModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
-                  تراجع
-                </Button>
-              </div>
-           </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
