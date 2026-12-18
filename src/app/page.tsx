@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase';
 
 export default function HomePage() {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
@@ -39,21 +40,18 @@ export default function HomePage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
 
-  // Fetch Banners from Firestore
   const bannersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'banners');
   }, [firestore]);
   const { data: dbBanners, isLoading: bannersLoading } = useCollection(bannersQuery);
 
-  // Fetch Categories from Firestore
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'categories');
   }, [firestore]);
   const { data: dbCategories, isLoading: categoriesLoading } = useCollection(categoriesQuery);
 
-  // Fetch Products to match linked banners
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'products');
@@ -66,12 +64,6 @@ export default function HomePage() {
         { image: '/paner-1.png', linkType: 'none' },
         { image: '/paner-2.png', linkType: 'none' },
         { image: '/paner-3.png', linkType: 'none' },
-        { image: '/paner-4.png', linkType: 'none' },
-        { image: '/paner-5.png', linkType: 'none' },
-        { image: '/paner-6.png', linkType: 'none' },
-        { image: '/paner-7.png', linkType: 'none' },
-        { image: '/paner-8.png', linkType: 'none' },
-        { image: '/paner-9.png', linkType: 'none' },
       ];
     }
     return dbBanners
@@ -118,9 +110,7 @@ export default function HomePage() {
       router.push(`/menu?category=${banner.linkId}`);
     } else if (banner.linkType === 'product' && banner.linkId) {
       const prod = productsData?.find(p => p.id === banner.linkId);
-      if (prod) {
-        openProduct(prod);
-      }
+      if (prod) openProduct(prod);
     }
   };
 
@@ -129,10 +119,8 @@ export default function HomePage() {
     const name = language === 'ar' ? product.name_ar : product.name_en;
     const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`;
     const total = product.priceOnRequest ? '' : `\n*الإجمالي:* ${(product.price * qty).toLocaleString()} ${t('currency')}`;
-    
     const message = `*طلب مباشر من شيف آية*\n\n*المنتج:* ${name}\n*السعر:* ${price}\n*الكمية:* ${qty}${total}`;
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const openProduct = (product: any) => {
@@ -146,16 +134,12 @@ export default function HomePage() {
     const isNowFavorite = !isFavorite(product.id);
     toast({
       title: isNowFavorite ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
-      description: isNowFavorite ? (language === 'ar' ? `أصبح ${product.name_ar} ضمن أطباقك المختارة.` : `${product.name_en} is now in your picks.`) : undefined,
     });
   };
 
   const handleAddToCartModal = () => {
     addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.image || selectedProduct.images?.[0] || '' });
-    toast({
-      title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
-      description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
-    });
+    toast({ title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️' });
   };
 
   return (
@@ -184,34 +168,15 @@ export default function HomePage() {
               <Carousel 
                 key={banners.length}
                 setApi={setApi}
-                plugins={[
-                  Autoplay({
-                    delay: 4000,
-                    stopOnInteraction: false,
-                  }),
-                ]}
-                opts={{
-                  align: "start",
-                  loop: true,
-                }}
+                plugins={[Autoplay({ delay: 4000, stopOnInteraction: false })]}
+                opts={{ align: "start", loop: true }}
                 className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-secondary/5"
               >
                 <CarouselContent className="-ml-0">
                   {banners.map((banner: any, index) => (
                     <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
-                      <div 
-                        onClick={() => handleBannerClick(banner)}
-                        className={cn(
-                          "relative aspect-[16/8] w-full bg-white transition-opacity active:opacity-80 cursor-pointer",
-                          banner.linkType === 'none' && "cursor-default active:opacity-100"
-                        )}
-                      >
-                        <img
-                          src={banner.image}
-                          alt={banner.title || `Chef Ayo Banner ${index + 1}`}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          loading={index === 0 ? "eager" : "lazy"}
-                        />
+                      <div onClick={() => handleBannerClick(banner)} className={cn("relative aspect-[16/8] w-full bg-white transition-opacity active:opacity-80 cursor-pointer", banner.linkType === 'none' && "cursor-default active:opacity-100")}>
+                        <img src={banner.image} alt={banner.title || `Chef Ayo Banner ${index + 1}`} className="absolute inset-0 w-full h-full object-cover" loading={index === 0 ? "eager" : "lazy"} />
                       </div>
                     </CarouselItem>
                   ))}
@@ -253,7 +218,7 @@ export default function HomePage() {
                       {cat.image ? (
                         <img src={cat.image} alt={cat.name_ar} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-secondary/10 rounded-md">
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-secondary/5 rounded-md">
                           <ShoppingBag className="w-5 h-5" />
                         </div>
                       )}
@@ -295,16 +260,10 @@ export default function HomePage() {
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full bg-secondary/10">
-                  <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-cover transition-opacity duration-300" />
+                <div className="relative aspect-square w-full">
+                  <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                    <button 
-                      onClick={() => handleToggleFavorite(selectedProduct)}
-                      className={cn(
-                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all",
-                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
-                      )}
-                    >
+                    <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-md hover:bg-primary hover:text-white transition-all"><Share2 className="w-3.5 h-3.5" /></button>
@@ -345,11 +304,7 @@ export default function HomePage() {
                       <span className="text-xs font-black min-w-[32px] text-center">{modalQty}</span>
                       <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <Button 
-                      onClick={handleAddToCartModal} 
-                      variant="outline" 
-                      className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0"
-                    >
+                    <Button onClick={handleAddToCartModal} variant="outline" className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1.5 px-2 text-[11px] min-w-0">
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
@@ -373,7 +328,6 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  // Fetch Category name for badge
   const catRef = useMemoFirebase(() => {
     if (!firestore || !product.categoryId) return null;
     return doc(firestore, 'categories', product.categoryId);
@@ -383,69 +337,38 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: product.image || product.images?.[0] || '' });
-    toast({
-      title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
-      description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
-    });
+    toast({ title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️' });
   };
 
   return (
-    <div 
-      onClick={onClick}
-      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
+    <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm">
         {product.image ? (
-          <img
-            src={product.image}
-            alt={language === 'ar' ? product.name_ar : product.name_en}
-            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-          />
+          <img src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
         ) : product.images && product.images.length > 0 ? (
-          <img
-            src={product.images[0]}
-            alt={language === 'ar' ? product.name_ar : product.name_en}
-            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-          />
+          <img src={product.images[0]} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+            <ShoppingBag className="w-6 h-6" />
           </div>
         )}
-        
-        <button 
-          onClick={onFavToggle}
-          className={cn(
-            "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
-            isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
-          )}
-        >
+        <button onClick={onFavToggle} className={cn("absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all", isFav ? "bg-primary text-white" : "bg-white/90 text-primary")}>
           <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
-      
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
         <div className="flex items-center justify-end gap-1 mb-0.5">
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">
-            {language === 'ar' ? category?.name_ar : category?.name_en}
-          </span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{language === 'ar' ? category?.name_ar : category?.name_en}</span>
           <Tag className="w-2 h-2 text-primary/70" />
         </div>
-        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
-          {language === 'ar' ? product.name_ar : product.name_en}
-        </h3>
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">{language === 'ar' ? product.name_ar : product.name_en}</h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
-          <Button 
-            onClick={handleAddToCart}
-            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
-          >
+          <Button onClick={handleAddToCart} className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0">
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
           <div className="flex items-center gap-1 min-w-0">
-            <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-            </span>
+            <span className="text-[9px] font-black text-foreground truncate">{product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}</span>
             <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
           </div>
         </div>

@@ -1,11 +1,11 @@
 /**
- * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات قبل رفعها إلى Firestore.
+ * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات مع الحفاظ على الشفافية (Transparency).
  */
 
 export function compressImageFile(
   file: File,
   maxSize: number = 400,
-  quality: number = 0.6
+  quality: number = 0.8
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -34,8 +34,18 @@ export function compressImageFile(
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        
+        if (ctx) {
+          // التأكد من مسح الكانفاس ليكون شفافاً تماماً قبل الرسم
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // استخدام WebP لأنه يدعم الشفافية وبحجم أقل، أو PNG كبديل
+          const mimeType = file.type === 'image/png' ? 'image/png' : 'image/webp';
+          resolve(canvas.toDataURL(mimeType, quality));
+        } else {
+          reject(new Error('Could not get canvas context'));
+        }
       };
       img.src = event.target?.result as string;
     };
