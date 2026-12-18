@@ -274,18 +274,18 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-primary/5 pb-6">
-        <div className="text-right w-full">
-          <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
-          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">إضافة وتعديل أطباق المنيو الشهية</p>
+      {/* Header - Combined in one row */}
+      <div className="flex items-center justify-between border-b border-primary/5 pb-6">
+        <div className="text-right">
+          <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
+          <p className="text-muted-foreground text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">أطباق المنيو الشهية</p>
         </div>
         <Button 
           onClick={() => { resetForm(); setIsDialogOpen(true); }}
-          className="bg-primary hover:bg-accent text-white h-12 px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-xs shrink-0"
+          className="bg-primary hover:bg-accent text-white h-11 px-4 sm:px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-[10px] sm:text-xs shrink-0"
         >
-          <Plus className="w-5 h-5" />
-          <span>إضافة منتج جديد</span>
+          <Plus className="w-4 h-4 sm:w-5 h-5" />
+          <span>إضافة منتج</span>
         </Button>
       </div>
 
