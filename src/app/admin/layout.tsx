@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -19,7 +18,8 @@ import {
   Loader2,
   Trash2,
   Image as ImageIcon,
-  HelpCircle
+  HelpCircle,
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -81,6 +81,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/faq', label: 'الأسئلة الشائعة', icon: HelpCircle },
     { href: '/admin/ai', label: 'ذكاء الشيف', icon: BrainCircuit },
     { href: '/admin/trash', label: 'المحذوفات', icon: Trash2 },
+    { href: '/admin/settings', label: 'الإعدادات', icon: Settings },
   ];
 
   return (

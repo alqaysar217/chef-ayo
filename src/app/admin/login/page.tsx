@@ -1,26 +1,69 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Lock, Mail, Loader2, ArrowLeft, LogIn, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Loader2, ArrowLeft, LogIn, AlertCircle, KeyRound, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
+const MAX_ATTEMPTS = 5;
+const INITIAL_LOCKOUT_MS = 60000; // 1 minute
+
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [serviceError, setServiceError] = useState<string | null>(null);
+  
+  // Security State
+  const [attempts, setAttempts] = useState(MAX_ATTEMPTS);
+  const [lockoutTime, setLockoutTime] = useState<number | null>(null);
+  const [lockoutDuration, setLockoutDuration] = useState(INITIAL_LOCKOUT_MS);
+  const [timeLeft, setTimeLeft] = useState(0);
+
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+
+  // Load lockout state from local storage
+  useEffect(() => {
+    const savedLockout = localStorage.getItem('admin_lockout_until');
+    const savedDuration = localStorage.getItem('admin_lockout_duration');
+    
+    if (savedLockout) {
+      const expiry = parseInt(savedLockout);
+      if (expiry > Date.now()) {
+        setLockoutTime(expiry);
+      }
+    }
+    if (savedDuration) {
+      setLockoutDuration(parseInt(savedDuration));
+    }
+  }, []);
+
+  // Timer for lockout
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (lockoutTime) {
+      timer = setInterval(() => {
+        const remaining = Math.max(0, Math.round((lockoutTime - Date.now()) / 1000));
+        setTimeLeft(remaining);
+        if (remaining === 0) {
+          setLockoutTime(null);
+          setAttempts(MAX_ATTEMPTS);
+          localStorage.removeItem('admin_lockout_until');
+        }
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [lockoutTime]);
 
   useEffect(() => {
     if (user) {
@@ -30,33 +73,78 @@ export default function AdminLoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    if (!email || !password || lockoutTime) return;
 
     setIsLoading(true);
     setServiceError(null);
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      // Reset security on success
+      setAttempts(MAX_ATTEMPTS);
+      setLockoutDuration(INITIAL_LOCKOUT_MS);
+      localStorage.removeItem('admin_lockout_until');
+      localStorage.removeItem('admin_lockout_duration');
+      
       toast({
         title: "تم الدخول بنجاح",
         description: "أهلاً بكِ مجدداً في لوحة تحكم البوتيك",
       });
       router.push('/admin');
     } catch (error: any) {
+      const nextAttempts = attempts - 1;
+      setAttempts(nextAttempts);
+
       let errorMessage = "البيانات المدخلة غير صحيحة. يرجى التأكد من البريد وكلمة المرور.";
       
       if (error.code === 'auth/permission-denied-on-the-service') {
-        errorMessage = "خطأ في صلاحيات الخدمة: يرجى التأكد من تفعيل (Identity Toolkit API) في Google Cloud Console لمشروعك.";
+        errorMessage = "خطأ في صلاحيات الخدمة: يرجى التأكد من تفعيل الهوية في منصة جوجل.";
         setServiceError(errorMessage);
+      }
+
+      if (nextAttempts <= 0) {
+        const newUntil = Date.now() + lockoutDuration;
+        const nextDuration = lockoutDuration * 2; // Exponential backoff
+        setLockoutTime(newUntil);
+        setLockoutDuration(nextDuration);
+        localStorage.setItem('admin_lockout_until', newUntil.toString());
+        localStorage.setItem('admin_lockout_duration', nextDuration.toString());
+        errorMessage = `تم حظر الدخول مؤقتاً لمدة ${Math.round(lockoutDuration / 60000)} دقيقة بسبب محاولات خاطئة.`;
       }
 
       toast({
         variant: "destructive",
         title: "فشل تسجيل الدخول",
-        description: errorMessage,
+        description: nextAttempts > 0 ? `${errorMessage} (بقي ${nextAttempts} محاولات)` : errorMessage,
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      toast({
+        variant: "destructive",
+        title: "تنبيه",
+        description: "يرجى كتابة البريد الإلكتروني أولاً لإرسال رابط الاستعادة.",
+      });
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: "تم إرسال الرابط",
+        description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة تعليمات تغيير كلمة المرور.",
+      });
+    } catch (error: any) {
+      // We show a generic success message to prevent email enumeration, 
+      // but here we handle the case where the user didn't enter a valid email format
+      toast({
+        title: "طلب استعادة كلمة المرور",
+        description: "تم استلام طلبكِ. يرجى مراجعة بريدكِ الإلكتروني.",
+      });
     }
   };
 
@@ -87,7 +175,15 @@ export default function AdminLoginPage() {
           </div>
         </div>
 
-        {serviceError && (
+        {lockoutTime ? (
+          <Alert variant="destructive" className="mb-6 bg-red-50 border-red-200 animate-pulse">
+            <ShieldAlert className="h-4 w-4" />
+            <AlertTitle className="text-xs font-black">النظام في وضع الحماية</AlertTitle>
+            <AlertDescription className="text-[10px] font-bold">
+              تم قفل النظام مؤقتاً بسبب محاولات متكررة. يرجى المحاولة بعد {timeLeft} ثانية.
+            </AlertDescription>
+          </Alert>
+        ) : serviceError && (
           <Alert variant="destructive" className="mb-6 bg-red-50 border-red-200">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle className="text-xs font-black">تنبيه تقني</AlertTitle>
@@ -117,13 +213,24 @@ export default function AdminLoginPage() {
                   placeholder="admin@chefayo.com"
                   className="h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20 px-4"
                   required
+                  disabled={!!lockoutTime}
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 px-1">
-                  <Lock className="w-3.5 h-3.5 text-primary/60" />
-                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">كلمة المرور</label>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 px-1">
+                    <Lock className="w-3.5 h-3.5 text-primary/60" />
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">كلمة المرور</label>
+                  </div>
+                  <button 
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-[9px] font-black text-primary hover:underline"
+                    disabled={!!lockoutTime}
+                  >
+                    نسيت كلمة السر؟
+                  </button>
                 </div>
                 <Input 
                   type="password"
@@ -132,23 +239,32 @@ export default function AdminLoginPage() {
                   placeholder="••••••••"
                   className="h-12 bg-background border-border/40 text-[12px] font-bold focus:ring-primary/20 px-4"
                   required
+                  disabled={!!lockoutTime}
                 />
               </div>
 
-              <Button 
-                type="submit" 
-                disabled={isLoading}
-                className="w-full h-12 bg-primary hover:bg-accent text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-[0.98] gap-3"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    <LogIn className="w-5 h-5" />
-                    <span>تسجيل الدخول للبوتيك</span>
-                  </>
+              <div className="space-y-4">
+                <Button 
+                  type="submit" 
+                  disabled={isLoading || !!lockoutTime}
+                  className="w-full h-12 bg-primary hover:bg-accent text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-[0.98] gap-3"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <LogIn className="w-5 h-5" />
+                      <span>تسجيل الدخول للبوتيك</span>
+                    </>
+                  )}
+                </Button>
+                
+                {attempts < MAX_ATTEMPTS && !lockoutTime && (
+                  <p className="text-[9px] text-center font-bold text-destructive animate-bounce">
+                    تنبيه: متبقي لكِ {attempts} محاولات قبل القفل المؤقت.
+                  </p>
                 )}
-              </Button>
+              </div>
             </form>
 
             <div className="mt-8 pt-6 border-t border-border/20 text-center">
