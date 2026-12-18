@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -39,8 +40,9 @@ export default function HomePage() {
   const [modalQty, setModalQty] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
 
-  // Autoplay Plugin Setup using useRef to keep it stable
+  // Autoplay Plugin Setup
   const autoplayPlugin = useRef(
     Autoplay({
       delay: 4000,
@@ -65,23 +67,15 @@ export default function HomePage() {
     if (!firestore) return null;
     return collection(firestore, 'products');
   }, [firestore]);
-  const { data: productsData } = useCollection(productsQuery);
+  const { data: productsData, isLoading: productsLoading } = useCollection(productsQuery);
 
   const banners = useMemo(() => {
     const validBanners = dbBanners?.filter(b => b.active !== false && !b.isDeleted && b.image) || [];
-    
     if (validBanners.length > 0) {
       return validBanners.sort((a, b) => (a.order || 0) - (b.order || 0));
     }
-    
-    if (!bannersLoading && mounted) {
-      return [
-        { id: 'diag-1', image: 'https://picsum.photos/seed/diag1/800/400', title: 'Diagnostic 1', linkType: 'none' },
-        { id: 'diag-2', image: 'https://picsum.photos/seed/diag2/800/400', title: 'Diagnostic 2', linkType: 'none' },
-      ];
-    }
     return [];
-  }, [dbBanners, bannersLoading, mounted]);
+  }, [dbBanners]);
 
   const categories = useMemo(() => {
     if (!dbCategories || dbCategories.length === 0) return [];
@@ -96,38 +90,23 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!api) return;
-
     const plugin = autoplayPlugin.current;
     setCount(api.scrollSnapList().length);
     setCurrent(api.selectedScrollSnap());
 
-    const handleSelect = () => {
-      setCurrent(api.selectedScrollSnap());
-    };
-
-    const handlePointerUp = () => {
-      // Re-play if stopped accidentally
-      if (banners.length > 1) {
-        plugin.play();
-      }
-    };
-
+    const handleSelect = () => setCurrent(api.selectedScrollSnap());
+    const handlePointerUp = () => { if (banners.length > 1) plugin.play(); };
     const handleReInit = () => {
       setCount(api.scrollSnapList().length);
       setCurrent(api.selectedScrollSnap());
-      if (banners.length > 1) {
-        plugin.play();
-      }
+      if (banners.length > 1) plugin.play();
     };
 
     api.on('select', handleSelect);
     api.on('reInit', handleReInit);
     api.on('pointerUp', handlePointerUp);
 
-    // Explicitly start autoplay if more than 1 banner
-    if (banners.length > 1) {
-      plugin.play();
-    }
+    if (banners.length > 1) plugin.play();
 
     return () => {
       api.off('select', handleSelect);
@@ -136,16 +115,19 @@ export default function HomePage() {
     };
   }, [api, banners]);
 
-  const featuredProducts = useMemo(() => {
-    if (productsData && productsData.length > 0) {
-      return productsData.filter(p => p.featured && !p.isDeleted && p.available).slice(0, 4);
-    }
-    return [];
-  }, [productsData]);
+  const displayProducts = useMemo(() => {
+    if (!productsData) return [];
+    return productsData.filter(p => {
+      if (p.isDeleted || !p.available) return false;
+      if (activeCategory === 'all') return true;
+      return p.categoryId === activeCategory;
+    });
+  }, [productsData, activeCategory]);
 
   const handleBannerClick = (banner: any) => {
     if (banner.linkType === 'category' && banner.linkId) {
-      router.push(`/menu?category=${banner.linkId}`);
+      setActiveCategory(banner.linkId);
+      window.scrollTo({ top: 400, behavior: 'smooth' });
     } else if (banner.linkType === 'product' && banner.linkId) {
       const prod = productsData?.find(p => p.id === banner.linkId);
       if (prod) openProduct(prod);
@@ -180,6 +162,8 @@ export default function HomePage() {
     toast({ title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️' });
   };
 
+  if (!mounted) return null;
+
   return (
     <div className="relative flex flex-col w-full pb-10 bg-background overflow-x-hidden min-h-screen">
       <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
@@ -198,14 +182,14 @@ export default function HomePage() {
       <div className="relative z-10 w-full">
         {/* Banner Section */}
         <section className="px-4 pt-6 min-h-[180px] relative">
-          {!mounted || bannersLoading ? (
+          {bannersLoading ? (
             <div className="w-full aspect-[16/8] rounded-md bg-white/40 animate-pulse flex items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
           ) : banners.length > 0 ? (
             <div className="space-y-3">
               <Carousel 
-                key={`banner-carousel-v3-${banners.map(b => b.id).join('-')}-${language}`}
+                key={`banner-carousel-v5-${banners.map(b => b.id).join('-')}-${language}`}
                 setApi={setApi}
                 plugins={[autoplayPlugin.current]}
                 opts={{ 
@@ -213,7 +197,7 @@ export default function HomePage() {
                   loop: banners.length > 1,
                   direction: language === 'ar' ? 'rtl' : 'ltr'
                 }}
-                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-primary/5"
+                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30"
               >
                 <CarouselContent className="-ml-0">
                   {banners.map((banner: any) => (
@@ -221,7 +205,7 @@ export default function HomePage() {
                       <div 
                         onClick={() => handleBannerClick(banner)} 
                         className={cn(
-                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden bg-muted/20", 
+                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden", 
                           banner.linkType === 'none' && "cursor-default active:opacity-100"
                         )}
                       >
@@ -230,9 +214,7 @@ export default function HomePage() {
                           alt={banner.title || "Chef Ayo Banner"} 
                           fill
                           priority
-                          loading="eager"
-                          decoding="async"
-                          unoptimized={banner.image.startsWith('data:')}
+                          unoptimized
                           className="object-cover w-full h-full"
                         />
                       </div>
@@ -252,20 +234,22 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-          ) : (
-             <div className="w-full aspect-[16/8] rounded-md bg-secondary/10 flex items-center justify-center border border-dashed border-primary/20">
-               <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest">No Active Banners</p>
-             </div>
-          )}
+          ) : null}
         </section>
 
         {/* Categories Section */}
         <section className="mt-4 px-4">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
-            <Link href="/menu" className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-accent flex items-center gap-1">
+            <button 
+              onClick={() => setActiveCategory('all')}
+              className={cn(
+                "text-[10px] font-black uppercase tracking-widest flex items-center gap-1 transition-colors",
+                activeCategory === 'all' ? "text-primary" : "text-muted-foreground hover:text-primary"
+              )}
+            >
               {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
-            </Link>
+            </button>
           </div>
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2">
             {categoriesLoading ? (
@@ -279,47 +263,72 @@ export default function HomePage() {
               <p className="text-[10px] font-bold text-muted-foreground opacity-50 py-4 w-full text-center">لا توجد أقسام حالياً</p>
             ) : (
               categories.map((cat) => (
-                <Link key={cat.id} href={`/menu?category=${cat.id}`} className="flex-shrink-0 group text-center">
+                <button 
+                  key={cat.id} 
+                  onClick={() => setActiveCategory(cat.id)}
+                  className="flex-shrink-0 group text-center outline-none"
+                >
                   <div className="flex flex-col items-center gap-2">
-                    <div className="relative w-16 h-16 active:scale-95 transition-all">
+                    <div className={cn(
+                      "relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300",
+                      activeCategory === cat.id ? "scale-110 shadow-lg ring-2 ring-primary ring-offset-2" : "active:scale-95"
+                    )}>
                       {cat.image ? (
-                        <Image src={cat.image} alt={cat.name_ar} width={64} height={64} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" unoptimized />
+                        <Image src={cat.image} alt={cat.name_ar} width={50} height={50} className="object-contain" unoptimized />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-transparent rounded-md border border-primary/5">
-                          <ShoppingBag className="w-5 h-5" />
-                        </div>
+                        <ShoppingBag className="w-6 h-6 text-primary/30" />
                       )}
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-tighter text-foreground/80">
+                    <span className={cn(
+                      "text-[10px] font-black uppercase tracking-tighter transition-colors",
+                      activeCategory === cat.id ? "text-primary" : "text-foreground/80"
+                    )}>
                       {language === 'ar' ? cat.name_ar : cat.name_en}
                     </span>
                   </div>
-                </Link>
+                </button>
               ))
             )}
           </div>
         </section>
 
-        {/* Featured Products */}
-        <section className="mt-4 px-4 py-4">
+        {/* Dynamic Products Grid */}
+        <section className="mt-4 px-4 py-4 min-h-[400px]">
           <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
-            <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
-            <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">{language === 'ar' ? 'مجموعة مختارة بعناية من أفضل ما نقدمه لكم' : 'A handpicked selection of our finest creations.'}</p>
+            <h2 className="text-xl font-black text-foreground">
+              {activeCategory === 'all' 
+                ? (language === 'ar' ? 'أشهى الأطباق' : 'Our Delicious Dishes')
+                : (language === 'ar' ? `قائمة ${categories.find(c => c.id === activeCategory)?.name_ar}` : `${categories.find(c => c.id === activeCategory)?.name_en} Menu`)
+              }
+            </h2>
+            <p className="text-muted-foreground text-[10px] font-medium max-w-[200px]">
+              {language === 'ar' ? 'محضرة بكل حب وشغف لتناسب ذوقكِ الرفيع' : 'Prepared with love and passion to suit your fine taste.'}
+            </p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            {featuredProducts.map((product) => (
-              <ProductCard 
-                key={product.id} 
-                product={product} 
-                onClick={() => openProduct(product)}
-                isFav={isFavorite(product.id)}
-                onFavToggle={(e) => {
-                  e.stopPropagation();
-                  handleToggleFavorite(product);
-                }}
-              />
-            ))}
-          </div>
+
+          {productsLoading ? (
+            <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary/40" /></div>
+          ) : displayProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 animate-in fade-in duration-500">
+              {displayProducts.map((product) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  onClick={() => openProduct(product)}
+                  isFav={isFavorite(product.id)}
+                  onFavToggle={(e) => {
+                    e.stopPropagation();
+                    handleToggleFavorite(product);
+                  }}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="py-20 text-center opacity-30 flex flex-col items-center gap-4">
+              <ShoppingBag className="w-12 h-12 text-primary/30" />
+              <p className="text-[10px] font-black uppercase tracking-widest">{language === 'ar' ? 'لا توجد أطباق في هذا القسم حالياً' : 'No dishes in this category yet'}</p>
+            </div>
+          )}
         </section>
       </div>
 
@@ -329,7 +338,7 @@ export default function HomePage() {
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full flex items-center justify-center bg-primary/5">
+                <div className="relative aspect-square w-full flex items-center justify-center">
                   <Image src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} fill className="object-contain transition-opacity duration-300" unoptimized />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
@@ -403,7 +412,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
 
   return (
     <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent">
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center bg-primary/5">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center">
         {product.image ? (
           <Image src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} fill className="object-contain transition-transform duration-700 hover:scale-110" unoptimized />
         ) : product.images && product.images.length > 0 ? (
