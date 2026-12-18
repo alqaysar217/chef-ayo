@@ -79,19 +79,19 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* شبكة الإحصائيات الحقيقية - تم تكبيرها للموبايل */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* شبكة الإحصائيات - مصغرة (بطاقتان في الصف على الموبايل) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {stats.map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 hover:ring-primary/20 transition-all group">
-            <CardContent className="p-6 space-y-4">
-              <div className={cn("w-14 h-14 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500", stat.color)}>
-                <stat.icon className="w-7 h-7" />
+            <CardContent className="p-3 space-y-2">
+              <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110 duration-500", stat.color)}>
+                <stat.icon className="w-4.5 h-4.5" />
               </div>
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-[11px] font-black uppercase tracking-tighter opacity-70">{stat.label}</p>
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-foreground tracking-tighter">{stat.value}</h3>
-                  <span className="text-[10px] font-bold text-muted-foreground/50">{stat.sub}</span>
+              <div className="space-y-0.5 text-right">
+                <p className="text-muted-foreground text-[9px] font-black uppercase tracking-tighter opacity-70 truncate">{stat.label}</p>
+                <div className="flex items-baseline gap-1">
+                  <h3 className="text-xl font-black text-foreground tracking-tighter">{stat.value}</h3>
+                  <span className="text-[8px] font-bold text-muted-foreground/40 truncate">{stat.sub}</span>
                 </div>
               </div>
             </CardContent>
