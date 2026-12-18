@@ -49,14 +49,12 @@ export default function AdminCategories() {
   const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
   const { data: categories, isLoading } = useCollection(categoriesQuery);
 
-  // Sorting categories by order locally for display using English numerals
   const sortedCategories = categories?.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const filteredCategories = sortedCategories?.filter(c => 
     c.name_ar.includes(searchQuery) || c.name_en.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Smart Image Compression and Base64 Conversion
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -108,6 +106,20 @@ export default function AdminCategories() {
       return;
     }
 
+    // التحقق من تكرار رقم الترتيب
+    const isOrderDuplicate = categories?.some(cat => 
+      Number(cat.order) === Number(formData.order) && cat.id !== editingId
+    );
+
+    if (isOrderDuplicate) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'رقم الترتيب موجود مسبقاً', 
+        description: `الرقم ${formData.order} مستخدم بالفعل في قسم آخر. يرجى اختيار رقم فريد لضمان الترتيب الصحيح.` 
+      });
+      return;
+    }
+
     if (editingId) {
       const docRef = doc(firestore, 'categories', editingId);
       updateDocumentNonBlocking(docRef, formData);
@@ -123,7 +135,7 @@ export default function AdminCategories() {
   };
 
   const resetForm = () => {
-    setFormData({ name_ar: '', name_en: '', image: '', order: 1, active: true });
+    setFormData({ name_ar: '', name_en: '', image: '', order: (categories?.length || 0) + 1, active: true });
   };
 
   const handleEdit = (cat: any) => {
