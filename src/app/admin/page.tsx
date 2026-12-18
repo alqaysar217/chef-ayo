@@ -79,19 +79,19 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* شبكة الإحصائيات الحقيقية */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* شبكة الإحصائيات الحقيقية - تم تكبيرها للموبايل */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {stats.map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 hover:ring-primary/20 transition-all group">
-            <CardContent className="p-5 space-y-4">
-              <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500", stat.color)}>
-                <stat.icon className="w-6 h-6" />
+            <CardContent className="p-6 space-y-4">
+              <div className={cn("w-14 h-14 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500", stat.color)}>
+                <stat.icon className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <p className="text-muted-foreground text-[10px] font-black uppercase tracking-tighter opacity-70">{stat.label}</p>
-                <div className="flex items-baseline gap-1.5">
-                  <h3 className="text-2xl font-black text-foreground tracking-tighter">{stat.value}</h3>
-                  <span className="text-[9px] font-bold text-muted-foreground/50">{stat.sub}</span>
+                <p className="text-muted-foreground text-[11px] font-black uppercase tracking-tighter opacity-70">{stat.label}</p>
+                <div className="flex items-baseline gap-2">
+                  <h3 className="text-3xl font-black text-foreground tracking-tighter">{stat.value}</h3>
+                  <span className="text-[10px] font-bold text-muted-foreground/50">{stat.sub}</span>
                 </div>
               </div>
             </CardContent>
