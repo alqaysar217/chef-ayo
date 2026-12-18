@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -14,6 +13,7 @@ import {
   Plus
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -24,7 +24,7 @@ export default function AdminDashboard() {
   const firestore = useFirestore();
 
   useEffect(() => {
-    // Arabic date formatting
+    // تنسيق التاريخ بالعربي
     setCurrentDate(new Date().toLocaleDateString('ar-EG-u-nu-latn', { 
       weekday: 'long', 
       year: 'numeric', 
@@ -33,7 +33,7 @@ export default function AdminDashboard() {
     }));
   }, []);
 
-  // Fetch Real Data for Stats
+  // جلب البيانات الحقيقية للإحصائيات
   const productsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
   const { data: allProducts } = useCollection(productsQuery);
   const activeProductsCount = useMemo(() => allProducts?.filter(p => !p.isDeleted && p.available).length || 0, [allProducts]);
@@ -59,7 +59,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700 relative min-h-[80vh]" dir="rtl">
-      {/* Header Section */}
+      {/* قسم الهيدر */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-primary/5 pb-6">
         <div className="space-y-1.5 text-right">
           <div className="flex items-center gap-2 mb-1">
@@ -79,7 +79,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Real Stats Grid */}
+      {/* شبكة الإحصائيات الحقيقية */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {stats.map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 hover:ring-primary/20 transition-all group">
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Quick Actions & Navigation */}
+      {/* الإجراءات السريعة والروابط */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
           <CardHeader className="pb-3 border-b border-border/10 bg-primary/5">
@@ -116,9 +116,9 @@ export default function AdminDashboard() {
               { label: 'تزويد المساعد بمعلومات', href: '/admin/ai', color: 'text-blue-700 bg-blue-50 hover:bg-blue-100' },
             ].map((action, i) => (
               <Link key={i} href={action.href}>
-                <div className={cn("flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-transparent shadow-sm", action.color)}>
+                <div className={cn("flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-transparent shadow-sm group cursor-pointer", action.color)}>
                   <span className="text-[12px] font-black">{action.label}</span>
-                  <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100" />
+                  <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100 transition-opacity" />
                 </div>
               </Link>
             ))}
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Bottom Footer Info */}
+      {/* تذييل الصفحة */}
       <p className="text-center text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] pt-4">
         نظام إدارة بوتيك شيف آية - الإصدار 1.0
       </p>
