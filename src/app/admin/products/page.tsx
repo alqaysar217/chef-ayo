@@ -27,7 +27,8 @@ import {
   EyeOff,
   PlusCircle,
   ChevronDown,
-  Camera
+  Camera,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +79,11 @@ export default function AdminProducts() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
   
+  // Confirmation Modal States
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showActivateModal, setShowConfirmActivateModal] = useState(false);
+  const [itemToConfirm, setItemToConfirm] = useState<any>(null);
+
   // Custom Category Selector State
   const [isCatPickerOpen, setIsCatPickerOpen] = useState(false);
   const [catSearch, setCatSearch] = useState('');
@@ -233,21 +239,36 @@ export default function AdminProducts() {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (product: any) => {
-    if (confirm(`هل أنتِ متأكدة من حذف "${product.name_ar}"؟`)) {
-      const docRef = doc(firestore, 'products', product.id);
-      updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
-      toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
-    }
+  // Actions with Confirmation
+  const openActivateConfirm = (product: any) => {
+    setItemToConfirm(product);
+    setShowConfirmActivateModal(true);
   };
 
-  const handleToggleAvailable = (product: any) => {
-    const docRef = doc(firestore, 'products', product.id);
-    updateDocumentNonBlocking(docRef, { available: !product.available });
+  const confirmToggleAvailable = () => {
+    if (!itemToConfirm) return;
+    const docRef = doc(firestore, 'products', itemToConfirm.id);
+    updateDocumentNonBlocking(docRef, { available: !itemToConfirm.available });
     toast({ 
-      title: !product.available ? 'تم التنشيط' : 'تم الإخفاء', 
-      description: !product.available ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.' 
+      title: !itemToConfirm.available ? 'تم التنشيط' : 'تم الإخفاء', 
+      description: !itemToConfirm.available ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.' 
     });
+    setShowConfirmActivateModal(false);
+    setItemToConfirm(null);
+  };
+
+  const openDeleteModal = (product: any) => {
+    setItemToConfirm(product);
+    setShowConfirmModal(true);
+  };
+
+  const confirmDelete = () => {
+    if (!itemToConfirm) return;
+    const docRef = doc(firestore, 'products', itemToConfirm.id);
+    updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
+    toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
+    setShowConfirmModal(false);
+    setItemToConfirm(null);
   };
 
   const addReviewField = () => {
@@ -274,7 +295,7 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
-      {/* Header - Combined in one row */}
+      {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div className="text-right">
           <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
@@ -636,11 +657,11 @@ export default function AdminProducts() {
                         <DropdownMenuItem onClick={() => handleEdit(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleToggleAvailable(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
+                        <DropdownMenuItem onClick={() => openActivateConfirm(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
                           {product.available ? <><EyeOff className="w-4 h-4 text-amber-500" /> إخفاء من المنيو</> : <><Eye className="w-4 h-4 text-emerald-500" /> تنشيط العرض</>}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="bg-border/20" />
-                        <DropdownMenuItem onClick={() => handleDelete(product)} className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer">
+                        <DropdownMenuItem onClick={() => openDeleteModal(product)} className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer">
                           <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -652,6 +673,51 @@ export default function AdminProducts() {
           ))
         )}
       </div>
+
+      {/* Unified Confirmation Modal for Actions */}
+      {(showConfirmModal || showActivateModal) && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-5 animate-in fade-in duration-300">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }} />
+          <div className="relative bg-white w-full max-w-[400px] rounded-xl shadow-2xl overflow-hidden border border-primary/10 animate-in zoom-in-95 duration-300">
+            <div className="relative z-10 p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className={cn(
+                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
+                  showConfirmModal ? "bg-rose-50 text-primary" : "bg-amber-50 text-amber-500"
+                )}>
+                  {showConfirmModal ? <AlertTriangle className="w-10 h-10" /> : (itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />)}
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black text-foreground">
+                    {showConfirmModal ? 'تأكيد النقل للمحذوفات؟' : (itemToConfirm?.available ? 'إخفاء المنتج؟' : 'تنشيط المنتج؟')}
+                  </h3>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    {showConfirmModal 
+                      ? `هل أنتِ متأكدة من نقل "${itemToConfirm?.name_ar}" للمحذوفات؟`
+                      : `هل تودين ${itemToConfirm?.available ? 'إخفاء' : 'إظهار'} المنتج "${itemToConfirm?.name_ar}" للعملاء في المنيو؟`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <Button 
+                  onClick={showConfirmModal ? confirmDelete : confirmToggleAvailable}
+                  className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all"
+                >
+                  تأكيد العملية
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }}
+                  className="w-full h-12 text-muted-foreground font-bold text-xs"
+                >
+                  تراجع
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
