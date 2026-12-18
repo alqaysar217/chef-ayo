@@ -7,6 +7,7 @@ import { collection, doc } from 'firebase/firestore';
 import { 
   Star, 
   Trash2, 
+  Edit, 
   CheckCircle2, 
   XCircle, 
   MessageSquare,
