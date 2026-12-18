@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -11,7 +10,6 @@ import {
   Grid, 
   ShoppingBag,
   Info,
-  X,
   Search,
   Filter,
   Calendar,
@@ -170,9 +168,9 @@ export default function AdminTrash() {
         </div>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-2">
-        <div className="relative flex-grow w-full">
+      {/* Search & Filter Bar - Unified in One Row */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
           <Input
             placeholder="ابحثي في السلة..."
@@ -184,9 +182,9 @@ export default function AdminTrash() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="h-14 px-5 bg-white/80 border-border/40 text-primary gap-2 font-black text-[10px] uppercase shadow-sm shrink-0 w-full sm:w-auto">
+            <Button variant="outline" className="h-14 px-5 bg-white/80 border-border/40 text-primary gap-2 font-black text-[10px] uppercase shadow-sm shrink-0">
               <Filter className="w-4 h-4" />
-              <span>{filterType === 'all' ? 'تصفية النوع' : processedItems.find(i => i.type === filterType)?.typeLabel || 'تصفية النوع'}</span>
+              <span className="hidden sm:inline">{filterType === 'all' ? 'تصفية' : processedItems.find(i => i.type === filterType)?.typeLabel}</span>
               <ArrowUpDown className="w-3 h-3 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
@@ -289,15 +287,15 @@ export default function AdminTrash() {
         )}
       </div>
 
-      {/* Confirm Dialogs */}
+      {/* Confirm Dialogs - Agreed Circular Design */}
       <ConfirmActionDialog
         open={showRestoreModal}
         onOpenChange={(open) => {
           setShowRestoreModal(open);
           if (!open) setTimeout(() => setItemToProcess(null), 120);
         }}
-        title="تأكيد الاستعادة؟"
-        description={`هل تودين إعادة ${itemToProcess?.typeLabel} "${itemToProcess?.title}" للظهور في المتجر؟`}
+        title="تأكيد استعادة العنصر؟"
+        description={`هل تودين إعادة ${itemToProcess?.typeLabel} "${itemToProcess?.title}" للظهور مرة أخرى في المتجر للعملاء؟`}
         icon={<RotateCcw className="w-10 h-10" />}
         confirmText="نعم، استعادة الآن"
         iconContainerClassName="bg-emerald-50 text-emerald-600"
@@ -311,7 +309,7 @@ export default function AdminTrash() {
           if (!open) setTimeout(() => setItemToProcess(null), 120);
         }}
         title="حذف نهائي للأبد؟"
-        description={`تحذير: لا يمكن التراجع عن هذه الخطوة. سيتم مسح ${itemToProcess?.typeLabel} "${itemToProcess?.title}" تماماً من قاعدة البيانات.`}
+        description={`تحذير: لا يمكن التراجع عن هذه الخطوة. سيتم مسح ${itemToProcess?.typeLabel} "${itemToProcess?.title}" تماماً من قاعدة البيانات ولن تتمكني من استعادته.`}
         icon={<AlertCircle className="w-10 h-10" />}
         confirmText="نعم، حذف نهائي"
         iconContainerClassName="bg-rose-50 text-primary"
