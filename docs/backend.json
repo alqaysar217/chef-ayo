@@ -31,7 +31,9 @@
         "image": { "type": "string" },
         "available": { "type": "boolean" },
         "featured": { "type": "boolean" },
-        "options": { "type": "array" }
+        "order": { "type": "number" },
+        "rating": { "type": "number" },
+        "gallery": { "type": "array" }
       },
       "required": ["name_ar", "name_en", "categoryId", "available"]
     },
@@ -96,6 +98,20 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["image", "active", "order"]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Frequently Asked Questions (Question and Answer)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "order"]
     }
   },
   "firestore": {
@@ -122,6 +138,10 @@
     "/banners/{bannerId}": {
       "schema": "Banner",
       "description": "Collection of home page slider banners"
+    },
+    "/faq/{faqId}": {
+      "schema": "FAQ",
+      "description": "Collection of frequently asked questions"
     }
   },
   "auth": {
