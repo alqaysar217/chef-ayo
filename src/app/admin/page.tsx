@@ -52,9 +52,9 @@ export default function AdminDashboard() {
 
   const stats = [
     { label: 'المنتجات النشطة', value: activeProductsCount, icon: ShoppingBag, color: 'text-primary bg-primary/10', sub: 'طبق في المنيو' },
-    { label: 'أقسام المنيو', value: activeCategoriesCount, icon: Grid, color: 'text-amber-600 bg-amber-50', sub: 'تصنيف رئيسي' },
-    { label: 'آراء العملاء', value: approvedReviewsCount, icon: Star, color: 'text-emerald-600 bg-emerald-50', sub: 'رأي منشور' },
-    { label: 'عروض البنرات', value: activeBannersCount, icon: ImageIcon, color: 'text-blue-600 bg-blue-50', sub: 'إعلان نشط' },
+    { label: 'أقسام المنيو', value: activeCategoriesCount, icon: Grid, color: 'text-primary bg-primary/10', sub: 'تصنيف رئيسي' },
+    { label: 'آراء العملاء', value: approvedReviewsCount, icon: Star, color: 'text-primary bg-primary/10', sub: 'رأي منشور' },
+    { label: 'عروض البنرات', value: activeBannersCount, icon: ImageIcon, color: 'text-primary bg-primary/10', sub: 'إعلان نشط' },
   ];
 
   return (
@@ -108,15 +108,15 @@ export default function AdminDashboard() {
               إدارة سريعة للمحتوى
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 space-y-3">
+          <CardContent className="p-4 space-y-4">
             {[
-              { label: 'إضافة منتج جديد للمنيو', href: '/admin/products', color: 'text-primary bg-primary/5 hover:bg-primary/10' },
-              { label: 'تحديث أقسام الأطباق', href: '/admin/categories', color: 'text-amber-700 bg-amber-50 hover:bg-amber-100' },
-              { label: 'مراجعة آراء العميلات', href: '/admin/reviews', color: 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' },
-              { label: 'تزويد المساعد بمعلومات', href: '/admin/ai', color: 'text-blue-700 bg-blue-50 hover:bg-blue-100' },
+              { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
+              { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
+              { label: 'مراجعة آراء العميلات', href: '/admin/reviews' },
+              { label: 'تزويد المساعد بمعلومات', href: '/admin/ai' },
             ].map((action, i) => (
               <Link key={i} href={action.href}>
-                <div className={cn("flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-transparent shadow-sm group cursor-pointer", action.color)}>
+                <div className="flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-primary/5 shadow-sm group cursor-pointer bg-primary/[0.03] hover:bg-primary/[0.08] text-primary">
                   <span className="text-[12px] font-black">{action.label}</span>
                   <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100 transition-opacity" />
                 </div>
