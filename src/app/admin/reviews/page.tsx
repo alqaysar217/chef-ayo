@@ -47,13 +47,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   addDocumentNonBlocking,
@@ -102,7 +95,7 @@ export default function AdminReviews() {
   const [formData, setFormData] = useState({
     userName: '',
     comment: '',
-    rating: 5,
+    rating: '5.0' as any,
     order: 1,
     image: '',
     productId: 'general', // 'general' means Chef review
@@ -136,7 +129,7 @@ export default function AdminReviews() {
     setFormData({
       userName: '',
       comment: '',
-      rating: 5,
+      rating: '5.0',
       order: (reviews?.length || 0) + 1,
       image: '',
       productId: 'general',
@@ -211,12 +204,27 @@ export default function AdminReviews() {
       return;
     }
 
+    const isOrderDuplicate = reviews?.some(r => 
+      Number(r.order) === Number(formData.order) && r.id !== editingId
+    );
+
+    if (isOrderDuplicate) {
+      toast({ variant: 'destructive', title: 'خطأ في الترتيب', description: 'رقم الترتيب هذا مستخدم بالفعل في مراجعة أخرى.' });
+      return;
+    }
+
+    const finalData = {
+      ...formData,
+      rating: parseFloat(formData.rating) || 5.0,
+      order: parseInt(formData.order as any) || 1
+    };
+
     if (editingId) {
       const docRef = doc(firestore, 'reviews', editingId);
-      updateDocumentNonBlocking(docRef, formData);
+      updateDocumentNonBlocking(docRef, finalData);
     } else {
       const colRef = collection(firestore, 'reviews');
-      addDocumentNonBlocking(colRef, { ...formData, createdAt: new Date().toISOString() });
+      addDocumentNonBlocking(colRef, { ...finalData, createdAt: new Date().toISOString() });
     }
 
     setIsDialogOpen(false);
@@ -230,7 +238,7 @@ export default function AdminReviews() {
     setFormData({
       userName: review.userName || '',
       comment: review.comment || '',
-      rating: review.rating || 5,
+      rating: (review.rating || 5).toString(),
       order: review.order || 1,
       image: review.image || '',
       productId: review.productId || 'general',
@@ -368,7 +376,7 @@ export default function AdminReviews() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">الترتيب</label>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
                     <div className="relative">
                       <ListOrdered className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                       <Input 
@@ -380,20 +388,29 @@ export default function AdminReviews() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">التقييم</label>
-                    <Select value={formData.rating.toString()} onValueChange={(val) => setFormData({ ...formData, rating: parseInt(val) })}>
-                      <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
-                        <div className="flex items-center gap-2">
-                          <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                          <SelectValue placeholder="التقييم" />
-                        </div>
-                      </SelectTrigger>
-                      <SelectContent className="font-tajawal z-[150]" dir="rtl">
-                        <SelectItem value="5" className="text-[11px] font-bold">5 نجوم (ممتاز)</SelectItem>
-                        <SelectItem value="4" className="text-[11px] font-bold">4 نجوم (جيد جداً)</SelectItem>
-                        <SelectItem value="3" className="text-[11px] font-bold">3 نجوم (جيد)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">التقييم (0.0 - 5.0)</label>
+                    <div className="relative">
+                      <Star className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-500 fill-amber-500" />
+                      <Input 
+                        type="text" 
+                        inputMode="decimal"
+                        value={formData.rating} 
+                        onChange={e => {
+                          const val = e.target.value;
+                          if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
+                            setFormData({ ...formData, rating: val });
+                          }
+                        }}
+                        onBlur={() => {
+                          let val = parseFloat(formData.rating);
+                          if (isNaN(val)) val = 5.0;
+                          if (val > 5) val = 5.0;
+                          setFormData({ ...formData, rating: val.toFixed(1) });
+                        }}
+                        className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
+                        placeholder="5.0"
+                      />
+                    </div>
                   </div>
                 </div>
 
