@@ -1,11 +1,11 @@
 /**
- * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات مع الحفاظ على الشفافية (Transparency).
+ * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات مع الحفاظ الكامل على الشفافية (Transparency).
  */
 
 export function compressImageFile(
   file: File,
-  maxSize: number = 400,
-  quality: number = 0.8
+  maxSize: number = 600,
+  quality: number = 0.9
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -33,16 +33,21 @@ export function compressImageFile(
 
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext('2d');
+        
+        // طلب سياق يدعم الشفافية صراحة
+        const ctx = canvas.getContext('2d', { alpha: true });
         
         if (ctx) {
-          // التأكد من مسح الكانفاس ليكون شفافاً تماماً قبل الرسم
+          // مسح الكانفاس ليكون شفافاً تماماً قبل الرسم
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           
-          // استخدام WebP لأنه يدعم الشفافية وبحجم أقل، أو PNG كبديل
-          const mimeType = file.type === 'image/png' ? 'image/png' : 'image/webp';
-          resolve(canvas.toDataURL(mimeType, quality));
+          // إذا كان الملف الأصلي PNG، نحافظ على صيغة PNG لضمان أفضل شفافية
+          // وإلا نستخدم WebP الذي يدعم الشفافية أيضاً وبحجم أقل
+          const isTransparentSource = file.type === 'image/png' || file.type === 'image/webp' || file.name.toLowerCase().endsWith('.png');
+          const mimeType = isTransparentSource ? 'image/png' : 'image/webp';
+          
+          resolve(canvas.toDataURL(mimeType, isTransparentSource ? 1.0 : quality));
         } else {
           reject(new Error('Could not get canvas context'));
         }

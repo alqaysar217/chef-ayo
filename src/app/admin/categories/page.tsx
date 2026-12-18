@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
@@ -160,7 +159,7 @@ export default function AdminCategories() {
 
     setIsProcessingImage(true);
     try {
-      const compressed = await compressImageFile(file, 400, 0.6);
+      const compressed = await compressImageFile(file, 600, 0.9);
       setFormData(prev => ({ ...prev, image: compressed }));
     } catch (error) {
       console.error('Image upload error:', error);
@@ -248,7 +247,6 @@ export default function AdminCategories() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div>
           <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة الأقسام</h1>
@@ -264,7 +262,6 @@ export default function AdminCategories() {
         </Button>
       </div>
 
-      {/* Row Search/Filter */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -301,7 +298,6 @@ export default function AdminCategories() {
         </DropdownMenu>
       </div>
 
-      {/* Main Add/Edit Category Dialog */}
       <Dialog
         open={isDialogOpen}
         onOpenChange={(open) => {
@@ -342,10 +338,10 @@ export default function AdminCategories() {
                 <Input type="number" value={formData.order} onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })} className="h-12 text-[12px] font-bold bg-white border-border/40" />
               </div>
               <div className="space-y-3">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة القسم</label>
-                <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة القسم (شفافة)</label>
+                <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-transparent relative">
                   {formData.image ? (
-                    <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
+                    <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-transparent">
                       <img src={formData.image} alt="Preview" className="w-full h-full object-contain" />
                       <button type="button" onClick={() => setFormData({ ...formData, image: '' })} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full">
                         <X className="w-3.5 h-3.5" />
@@ -383,7 +379,6 @@ export default function AdminCategories() {
         </DialogContent>
       </Dialog>
 
-      {/* Shared Confirmation Dialogs */}
       <ConfirmActionDialog
         open={showConfirmModal}
         onOpenChange={(open) => {
@@ -410,7 +405,6 @@ export default function AdminCategories() {
         onConfirm={confirmToggleActive}
       />
 
-      {/* Categories List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
           [1, 2, 3].map(i => <div key={i} className="h-24 bg-white/50 animate-pulse rounded-md" />)
@@ -430,7 +424,7 @@ export default function AdminCategories() {
             >
               <CardContent className="p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-5">
-                  <div className="w-16 h-16 rounded-md bg-white overflow-hidden shrink-0 border border-border/30 flex items-center justify-center relative shadow-inner">
+                  <div className="w-16 h-16 rounded-md bg-transparent overflow-hidden shrink-0 border border-border/30 flex items-center justify-center relative shadow-inner">
                     {cat.image ? (
                       <img src={cat.image} alt={cat.name_en} className="w-full h-full object-contain" />
                     ) : (

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -218,7 +217,7 @@ export default function HomePage() {
                       {cat.image ? (
                         <img src={cat.image} alt={cat.name_ar} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-secondary/5 rounded-md">
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-transparent rounded-md">
                           <ShoppingBag className="w-5 h-5" />
                         </div>
                       )}
