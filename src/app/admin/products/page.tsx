@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
@@ -17,7 +16,6 @@ import {
   Type,
   ListOrdered,
   Star,
-  MessageSquare,
   User,
   X,
   Upload,
@@ -26,9 +24,8 @@ import {
   MoreVertical,
   Eye,
   EyeOff,
-  ImageasIcon,
-  ChevronRight,
-  PlusCircle
+  PlusCircle,
+  ArrowUpDown
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,7 +82,8 @@ export default function AdminProducts() {
   });
 
   const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
-  const { data: categories } = useCollection(categoriesQuery);
+  const { data: allCategories } = useCollection(categoriesQuery);
+  const categories = useMemo(() => allCategories?.filter(c => !c.isDeleted && c.active) || [], [allCategories]);
 
   const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
   const { data: allProducts, isLoading } = useCollection(productsQuery);
@@ -181,6 +179,15 @@ export default function AdminProducts() {
     }
   };
 
+  const handleToggleAvailable = (product: any) => {
+    const docRef = doc(firestore, 'products', product.id);
+    updateDocumentNonBlocking(docRef, { available: !product.available });
+    toast({ 
+      title: !product.available ? 'تم التنشيط' : 'تم الإخفاء', 
+      description: !product.available ? 'سيظهر المنتج الآن للعملاء.' : 'تم إخفاء المنتج من المنيو.' 
+    });
+  };
+
   const addReviewField = () => {
     setFormData(prev => ({
       ...prev,
@@ -218,22 +225,23 @@ export default function AdminProducts() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-3">
-        <div className="relative">
+      {/* Row Filters - Search & Category Side by Side */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
           <Input 
             placeholder="ابحثي عن منتج..." 
-            className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md"
+            className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md focus:ring-primary/20"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+        
         <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
-          <SelectTrigger className="w-full h-14 bg-white/80 border-border/40 text-[11px] font-black shadow-sm rounded-md">
+          <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md">
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-primary/60" />
-              <SelectValue placeholder="تصفية حسب القسم" />
+              <SelectValue placeholder="القسم" />
             </div>
           </SelectTrigger>
           <SelectContent className="font-tajawal">
@@ -311,7 +319,7 @@ export default function AdminProducts() {
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 px-1">
-                    <MessageSquare className="w-3.5 h-3.5 text-primary/60" />
+                    <Star className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">وصف المنتج</label>
                   </div>
                   <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40" placeholder="اكتبي تفاصيل المنتج هنا..." />
@@ -377,7 +385,7 @@ export default function AdminProducts() {
                     <button onClick={() => removeReview(idx)} className="absolute top-2 left-2 text-muted-foreground/30 hover:text-destructive transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                     <div className="space-y-2">
                       <label className="text-[9px] font-bold text-muted-foreground">اسم العميل (اختياري)</label>
-                      <Input value={rev.userName} onChange={e => updateReview(idx, 'userName', e.target.value)} placeholder="اسم العميل أو اتركيها فارغة" className="h-9 text-[11px]" />
+                      <Input value={rev.userName} onChange={e => updateReview(idx, 'userName', e.target.value)} placeholder="أحد عملاءنا" className="h-9 text-[11px]" />
                     </div>
                     <div className="space-y-2">
                       <label className="text-[9px] font-bold text-muted-foreground">التعليق</label>
@@ -410,7 +418,10 @@ export default function AdminProducts() {
           </div>
         ) : (
           filteredProducts.map((product) => (
-            <Card key={product.id} className="border-none shadow-sm hover:shadow-md transition-all group bg-white/90 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 rounded-md">
+            <Card key={product.id} className={cn(
+              "border-none shadow-sm hover:shadow-md transition-all group bg-white/90 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 rounded-md",
+              !product.available && "opacity-60"
+            )}>
               <CardContent className="p-3 flex items-center gap-4">
                 <div className="relative w-20 h-20 rounded-md bg-white overflow-hidden shrink-0 border border-border/30 flex items-center justify-center">
                   {product.image ? (
@@ -445,7 +456,7 @@ export default function AdminProducts() {
                         <DropdownMenuItem onClick={() => handleEdit(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-3 py-3 text-[11px] font-black cursor-pointer">
+                        <DropdownMenuItem onClick={() => handleToggleAvailable(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
                           {product.available ? <><EyeOff className="w-4 h-4 text-amber-500" /> إخفاء من المنيو</> : <><Eye className="w-4 h-4 text-emerald-500" /> تنشيط العرض</>}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="bg-border/20" />
@@ -468,4 +479,3 @@ export default function AdminProducts() {
     </div>
   );
 }
-
