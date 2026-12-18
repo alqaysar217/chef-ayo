@@ -72,7 +72,7 @@ export default function AdminProducts() {
     description_ar: '',
     price: 0,
     order: 1,
-    rating: 5,
+    rating: 5.0,
     categoryId: '',
     image: '',
     gallery: [] as string[],
@@ -91,7 +91,7 @@ export default function AdminProducts() {
   const products = useMemo(() => allProducts?.filter(p => !p.isDeleted) || [], [allProducts]);
 
   const filteredProducts = products.filter(p => {
-    const matchesSearch = p.name_ar.includes(searchQuery);
+    const matchesSearch = p.name_ar.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCat = selectedCatFilter === 'all' || p.categoryId === selectedCatFilter;
     return matchesSearch && matchesCat;
   });
@@ -161,14 +161,25 @@ export default function AdminProducts() {
   const resetForm = () => {
     setFormData({
       name_ar: '', description_ar: '', price: 0, order: products.length + 1,
-      rating: 5, categoryId: '', image: '', gallery: [], reviews: [], available: true
+      rating: 5.0, categoryId: '', image: '', gallery: [], reviews: [], available: true
     });
     setEditingId(null);
   };
 
   const handleEdit = (product: any) => {
     setEditingId(product.id);
-    setFormData({ ...product });
+    setFormData({ 
+      name_ar: product.name_ar || '',
+      description_ar: product.description_ar || '',
+      price: product.price || 0,
+      order: product.order || 1,
+      rating: product.rating || 5.0,
+      categoryId: product.categoryId || '',
+      image: product.image || '',
+      gallery: product.gallery || [],
+      reviews: product.reviews || [],
+      available: product.available ?? true
+    });
     setIsDialogOpen(true);
   };
 
@@ -245,7 +256,7 @@ export default function AdminProducts() {
               <SelectValue placeholder="القسم" />
             </div>
           </SelectTrigger>
-          <SelectContent className="font-tajawal" dir="rtl">
+          <SelectContent className="font-tajawal z-[110]" dir="rtl">
             <SelectItem value="all" className="text-[11px] font-bold">كل الأقسام</SelectItem>
             {categories?.map(cat => (
               <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name_ar}</SelectItem>
@@ -285,7 +296,7 @@ export default function AdminProducts() {
                     <SelectTrigger className="h-12 text-[12px] font-bold bg-white border-border/40">
                       <SelectValue placeholder="اختر القسم المناسب" />
                     </SelectTrigger>
-                    <SelectContent className="font-tajawal" dir="rtl">
+                    <SelectContent className="font-tajawal z-[110]" dir="rtl">
                       {categories?.map(cat => (
                         <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name_ar}</SelectItem>
                       ))}
@@ -313,9 +324,22 @@ export default function AdminProducts() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 px-1">
                     <Star className="w-3.5 h-3.5 text-amber-500" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">متوسط التقييم</label>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">متوسط التقييم (0.0 - 5.0)</label>
                   </div>
-                  <Input type="number" step="0.1" max="5" min="0" value={formData.rating} onChange={e => setFormData({...formData, rating: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40" />
+                  <Input 
+                    type="number" 
+                    step="0.1" 
+                    max="5" 
+                    min="0" 
+                    value={formData.rating} 
+                    onChange={e => {
+                      let val = parseFloat(e.target.value);
+                      if (val > 5) val = 5.0;
+                      if (val < 0) val = 0.0;
+                      setFormData({...formData, rating: val});
+                    }} 
+                    className="h-12 text-[12px] font-bold bg-white border-border/40" 
+                  />
                 </div>
 
                 <div className="space-y-2">
