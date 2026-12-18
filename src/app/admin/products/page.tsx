@@ -631,32 +631,30 @@ export default function AdminProducts() {
           if (!open) setItemToConfirm(null);
         }}
       >
-        <DialogContent className="max-w-[90vw] sm:max-w-[400px] rounded-xl text-right" dir="rtl">
-          <DialogHeader className="text-right">
-            <DialogTitle className="text-sm font-black text-destructive flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4" />
-              تأكيد حذف المنتج
-            </DialogTitle>
-          </DialogHeader>
-          <p className="text-xs font-bold text-muted-foreground leading-relaxed">
-            هل أنتِ متأكدة من نقل <span className="text-foreground font-black">"{itemToConfirm?.name_ar}"</span> إلى سلة المحذوفات؟
-          </p>
-          <div className="flex items-center justify-end gap-2 pt-4">
-            <Button type="button" variant="destructive" onClick={confirmDelete} className="font-black text-xs">
-              تأكيد الحذف
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setShowConfirmModal(false);
-                setItemToConfirm(null);
-              }}
-              className="font-black text-xs"
-            >
-              إلغاء
-            </Button>
-          </div>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center shadow-inner bg-rose-50 text-primary">
+                  <AlertTriangle className="w-10 h-10" />
+                </div>
+                <div className="space-y-2">
+                  <DialogHeader className="text-center p-0">
+                    <DialogTitle className="text-lg font-black text-foreground">تأكيد النقل للمحذوفات؟</DialogTitle>
+                  </DialogHeader>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    هل أنتِ متأكدة من نقل المنتج <span className="text-foreground font-black">"{itemToConfirm?.name_ar}"</span> للمحذوفات؟
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button onClick={confirmDelete} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
+                  تأكيد العملية
+                </Button>
+                <Button variant="ghost" onClick={() => setShowConfirmModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
+                  تراجع
+                </Button>
+              </div>
+           </div>
         </DialogContent>
       </Dialog>
 
@@ -668,34 +666,35 @@ export default function AdminProducts() {
           if (!open) setItemToConfirm(null);
         }}
       >
-        <DialogContent className="max-w-[90vw] sm:max-w-[400px] rounded-xl text-right" dir="rtl">
-          <DialogHeader className="text-right">
-            <DialogTitle className="text-sm font-black text-primary flex items-center gap-2">
-              {itemToConfirm?.available ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              {itemToConfirm?.available ? 'تأكيد إخفاء المنتج' : 'تأكيد تنشيط المنتج'}
-            </DialogTitle>
-          </DialogHeader>
-          <p className="text-xs font-bold text-muted-foreground leading-relaxed">
-            {itemToConfirm?.available
-              ? `سيتم إخفاء "${itemToConfirm?.name_ar}" مؤقتاً عن العملاء في المنيو.`
-              : `سيتم تنشيط "${itemToConfirm?.name_ar}" وإظهاره للعملاء في المنيو.`}
-          </p>
-          <div className="flex items-center justify-end gap-2 pt-4">
-            <Button type="button" onClick={confirmToggleAvailable} className="bg-primary text-white font-black text-xs">
-              تأكيد
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setShowConfirmActivateModal(false);
-                setItemToConfirm(null);
-              }}
-              className="font-black text-xs"
-            >
-              إلغاء
-            </Button>
-          </div>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className={cn(
+                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
+                  itemToConfirm?.available ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"
+                )}>
+                  {itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />}
+                </div>
+                <div className="space-y-2">
+                  <DialogHeader className="text-center p-0">
+                    <DialogTitle className="text-lg font-black text-foreground">
+                      {itemToConfirm?.available ? 'إخفاء المنتج؟' : 'تنشيط المنتج؟'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    هل تودين {itemToConfirm?.available ? 'إخفاء' : 'إظهار'} منتج <span className="text-foreground font-black">"{itemToConfirm?.name_ar}"</span> للعملاء في المنيو؟
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button onClick={confirmToggleAvailable} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
+                  تأكيد العملية
+                </Button>
+                <Button variant="ghost" onClick={() => setShowConfirmActivateModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
+                  تراجع
+                </Button>
+              </div>
+           </div>
         </DialogContent>
       </Dialog>
 
@@ -746,19 +745,21 @@ export default function AdminProducts() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl" dir="rtl">
                         <DropdownMenuItem
-                          onSelect={() => {
-                            setTimeout(() => handleEdit(product), 10);
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTimeout(() => handleEdit(product), 150);
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onSelect={() => {
+                          onSelect={(e) => {
+                            e.preventDefault();
                             setTimeout(() => {
                               setItemToConfirm(product);
                               setShowConfirmActivateModal(true);
-                            }, 10);
+                            }, 150);
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer"
                         >
@@ -774,11 +775,12 @@ export default function AdminProducts() {
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          onSelect={() => {
+                          onSelect={(e) => {
+                            e.preventDefault();
                             setTimeout(() => {
                               setItemToConfirm(product);
                               setShowConfirmModal(true);
-                            }, 10);
+                            }, 150);
                           }}
                           className="gap-3 py-3 text-[11px] font-black cursor-pointer text-destructive focus:text-destructive"
                         >
