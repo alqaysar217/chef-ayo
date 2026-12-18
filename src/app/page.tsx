@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -40,6 +40,15 @@ export default function HomePage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
 
+  // Autoplay Plugin Setup using useRef to keep it stable
+  const autoplayPlugin = useRef(
+    Autoplay({
+      delay: 4000,
+      stopOnInteraction: false,
+      stopOnMouseEnter: false,
+    })
+  );
+
   const bannersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'banners');
@@ -58,7 +67,6 @@ export default function HomePage() {
   }, [firestore]);
   const { data: productsData } = useCollection(productsQuery);
 
-  // تصفية وتجهيز البنرات الحقيقية مع استبعاد أي بيانات غير صالحة
   const banners = useMemo(() => {
     const validBanners = dbBanners?.filter(b => b.active !== false && !b.isDeleted && b.image) || [];
     
@@ -66,7 +74,6 @@ export default function HomePage() {
       return validBanners.sort((a, b) => (a.order || 0) - (b.order || 0));
     }
     
-    // بيانات تجريبية في حالة عدم وجود بنرات (لأغراض التشخيص)
     if (!bannersLoading && mounted) {
       return [
         { id: 'diag-1', image: 'https://picsum.photos/seed/diag1/800/400', title: 'Diagnostic 1', linkType: 'none' },
@@ -87,25 +94,47 @@ export default function HomePage() {
     setMounted(true);
   }, []);
 
-  const onSelect = useCallback(() => {
-    if (!api) return;
-    setCurrent(api.selectedScrollSnap());
-  }, [api]);
-
   useEffect(() => {
     if (!api) return;
+
+    const plugin = autoplayPlugin.current;
     setCount(api.scrollSnapList().length);
     setCurrent(api.selectedScrollSnap());
-    
-    // إعادة التهيئة لضمان حساب الأبعاد بشكل صحيح في وضع RTL
-    api.reInit();
-    
-    api.on("select", onSelect);
-    api.on("reInit", onSelect);
-    return () => {
-      api.off("select", onSelect);
+
+    const handleSelect = () => {
+      setCurrent(api.selectedScrollSnap());
     };
-  }, [api, onSelect, banners]); // التحديث عند تغير البنرات ضروري جداً
+
+    const handlePointerUp = () => {
+      // Re-play if stopped accidentally
+      if (banners.length > 1) {
+        plugin.play();
+      }
+    };
+
+    const handleReInit = () => {
+      setCount(api.scrollSnapList().length);
+      setCurrent(api.selectedScrollSnap());
+      if (banners.length > 1) {
+        plugin.play();
+      }
+    };
+
+    api.on('select', handleSelect);
+    api.on('reInit', handleReInit);
+    api.on('pointerUp', handlePointerUp);
+
+    // Explicitly start autoplay if more than 1 banner
+    if (banners.length > 1) {
+      plugin.play();
+    }
+
+    return () => {
+      api.off('select', handleSelect);
+      api.off('reInit', handleReInit);
+      api.off('pointerUp', handlePointerUp);
+    };
+  }, [api, banners]);
 
   const featuredProducts = useMemo(() => {
     if (productsData && productsData.length > 0) {
@@ -167,7 +196,7 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 w-full">
-        {/* Banner Section - Diagnostic Implementation */}
+        {/* Banner Section */}
         <section className="px-4 pt-6 min-h-[180px] relative">
           {!mounted || bannersLoading ? (
             <div className="w-full aspect-[16/8] rounded-md bg-white/40 animate-pulse flex items-center justify-center">
@@ -176,13 +205,13 @@ export default function HomePage() {
           ) : banners.length > 0 ? (
             <div className="space-y-3">
               <Carousel 
-                key={`banners-v2-${banners.length}-${language}`} // مفتاح فريد لضمان إعادة البناء عند تغير اللغة أو البيانات
+                key={`banner-carousel-v3-${banners.map(b => b.id).join('-')}-${language}`}
                 setApi={setApi}
-                plugins={[Autoplay({ delay: 5000, stopOnInteraction: false })]}
+                plugins={[autoplayPlugin.current]}
                 opts={{ 
                   align: "start", 
-                  loop: true,
-                  direction: language === 'ar' ? 'rtl' : 'ltr' // إصلاح السبب الجذري: تحديد اتجاه الحركة
+                  loop: banners.length > 1,
+                  direction: language === 'ar' ? 'rtl' : 'ltr'
                 }}
                 className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-primary/5"
               >
@@ -200,10 +229,10 @@ export default function HomePage() {
                           src={banner.image} 
                           alt={banner.title || "Chef Ayo Banner"} 
                           fill
-                          priority // تحميل فوري للصورة الأولى
-                          loading="eager" // لضمان عدم ظهور الشريحة فارغة
+                          priority
+                          loading="eager"
                           decoding="async"
-                          unoptimized={banner.image.startsWith('data:')} // دعم Base64
+                          unoptimized={banner.image.startsWith('data:')}
                           className="object-cover w-full h-full"
                         />
                       </div>
