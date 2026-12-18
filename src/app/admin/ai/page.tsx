@@ -16,7 +16,8 @@ import {
   MoreVertical,
   Calendar,
   Type,
-  AlignRight
+  AlignRight,
+  MessageSquare
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,13 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   addDocumentNonBlocking, 
   updateDocumentNonBlocking, 
@@ -60,7 +68,7 @@ function forceUnlockBody() {
 export default function AdminAIKnowledge() {
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [isAdding, setIsAdding] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -87,10 +95,12 @@ export default function AdminAIKnowledge() {
   const { data: knowledge, isLoading } = useCollection(knowledgeQuery);
 
   useEffect(() => {
-    if (!showDeleteModal && !openMenuId) {
+    if (!isDialogOpen && !showDeleteModal && !openMenuId) {
       forceUnlockBody();
+      const t = setTimeout(forceUnlockBody, 120);
+      return () => clearTimeout(t);
     }
-  }, [showDeleteModal, openMenuId]);
+  }, [isDialogOpen, showDeleteModal, openMenuId]);
 
   const runAfterMenuClose = useCallback((fn: () => void) => {
     setOpenMenuId(null);
@@ -100,6 +110,11 @@ export default function AdminAIKnowledge() {
         fn();
       }, 60);
     });
+  }, []);
+
+  const resetForm = useCallback(() => {
+    setFormData({ title: '', content: '', category: 'معلومات عامة' });
+    setEditingId(null);
   }, []);
 
   const handleToggleAI = (enabled: boolean) => {
@@ -122,15 +137,15 @@ export default function AdminAIKnowledge() {
     if (editingId) {
       const docRef = doc(firestore!, 'knowledge_base', editingId);
       updateDocumentNonBlocking(docRef, data);
-      setEditingId(null);
     } else {
       const colRef = collection(firestore!, 'knowledge_base');
       addDocumentNonBlocking(colRef, data);
     }
     
-    setFormData({ title: '', content: '', category: 'معلومات عامة' });
     toast({ title: 'تم الحفظ', description: 'تم تحديث قاعدة معرفة الشيف بنجاح.' });
-    setIsAdding(false);
+    setIsDialogOpen(false);
+    forceUnlockBody();
+    setTimeout(resetForm, 120);
   };
 
   const handleEdit = (item: any) => {
@@ -140,8 +155,7 @@ export default function AdminAIKnowledge() {
       content: item.content, 
       category: item.category || 'معلومات عامة' 
     });
-    setIsAdding(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsDialogOpen(true);
   };
 
   const confirmDelete = () => {
@@ -186,7 +200,7 @@ export default function AdminAIKnowledge() {
         </div>
 
         <Button 
-          onClick={() => { setIsAdding(true); setEditingId(null); setFormData({ title: '', content: '', category: 'معلومات عامة' }); }}
+          onClick={() => { resetForm(); setIsDialogOpen(true); }}
           className="bg-primary hover:bg-accent text-white h-12 rounded-md text-[11px] font-black shadow-lg shadow-primary/20 w-full gap-2"
         >
           <Plus className="w-4 h-4" />
@@ -194,46 +208,79 @@ export default function AdminAIKnowledge() {
         </Button>
       </div>
 
-      {/* Add/Edit Form */}
-      {isAdding && (
-        <Card className="border-none bg-white shadow-2xl ring-1 ring-primary/10 overflow-hidden animate-in slide-in-from-top-4 duration-300">
-          <CardHeader className="border-b border-border/20 bg-primary/5 text-right">
-            <CardTitle className="text-[10px] font-black flex items-center justify-start gap-2 uppercase tracking-widest text-primary">
-              <Lightbulb className="w-4 h-4 text-amber-500" />
-              {editingId ? 'تعديل معلومة موجودة' : 'إضافة معلومة جديدة لقاعدة البيانات'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6 space-y-5">
-               <div className="space-y-1.5 text-right">
-                 <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">العنوان (موضوع المعلومة)</label>
-                 <Input 
-                   value={formData.title} 
-                   onChange={e => setFormData({...formData, title: e.target.value})} 
-                   placeholder="مثال: طريقة حفظ كيك الشوكولاته"
-                   className="text-[11px] font-bold border-border/40 bg-background h-12 text-right"
-                 />
-               </div>
-               <div className="space-y-1.5 text-right">
-                 <label className="text-[9px] font-black text-muted-foreground uppercase px-1 tracking-widest">المحتوى المعرفي (ماذا سيقول المساعد؟)</label>
-                 <Textarea 
-                   value={formData.content} 
-                   onChange={e => setFormData({...formData, content: e.target.value})} 
-                   placeholder="اكتبي التفاصيل التي سيستخدمها الذكاء الاصطناعي للرد على العميلات..."
-                   className="text-[11px] font-bold border-border/40 bg-background min-h-[150px] text-right leading-relaxed"
-                 />
-               </div>
-               <div className="flex gap-3 pt-2">
-                 <Button onClick={handleSave} className="flex-grow bg-primary text-white text-[11px] font-black h-12 shadow-md gap-2">
-                    <CheckCircle2 className="w-4 h-4" />
-                    حفظ المعلومة
-                 </Button>
-                 <Button variant="outline" onClick={() => setIsAdding(false)} className="h-12 px-6 border-border/40 text-[11px] font-black">
-                   إلغاء
-                 </Button>
-               </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Main Add/Edit Dialog */}
+      <Dialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) {
+            forceUnlockBody();
+            setTimeout(resetForm, 120);
+          }
+        }}
+      >
+        <DialogContent
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            forceUnlockBody();
+          }}
+          className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] outline-none"
+          dir="rtl"
+        >
+          <div className="p-6 space-y-6">
+            <DialogHeader className="border-b border-border/10 pb-4 mb-2 text-right">
+              <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center justify-start gap-2">
+                <Lightbulb className="w-4 h-4 text-amber-500" />
+                {editingId ? 'تعديل معلومة قاعدة المعرفة' : 'إضافة معلومة جديدة للمساعد'}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-5 px-1 text-right">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">الموضوع (العنوان)</label>
+                <div className="relative">
+                  <Type className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+                  <Input 
+                    value={formData.title} 
+                    onChange={e => setFormData({...formData, title: e.target.value})} 
+                    placeholder="مثال: طريقة حفظ كيك الشوكولاته"
+                    className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">المحتوى المعرفي</label>
+                <div className="relative">
+                  <Textarea 
+                    value={formData.content} 
+                    onChange={e => setFormData({...formData, content: e.target.value})} 
+                    placeholder="اكتبي التفاصيل التي سيستخدمها المساعد للرد..."
+                    className="min-h-[150px] text-[12px] font-bold bg-white border-border/40 text-right leading-relaxed"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-4 border-t border-border/10">
+              <Button onClick={handleSave} className="flex-grow bg-primary hover:bg-accent text-white text-[12px] font-black h-14 shadow-md gap-3">
+                <CheckCircle2 className="w-5 h-5" />
+                <span>حفظ المعلومة</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setIsDialogOpen(false);
+                  forceUnlockBody();
+                }}
+                className="h-14 text-[12px] font-black border-border/40 px-8"
+              >
+                إلغاء
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Knowledge Base Table */}
       <div className="space-y-4">
