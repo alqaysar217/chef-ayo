@@ -3,7 +3,7 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
-import { initializeFirestore, Firestore, getFirestore } from 'firebase/firestore';
+import { getFirestore, Firestore } from 'firebase/firestore';
 
 let firebaseApp: FirebaseApp | null = null;
 let firestore: Firestore | null = null;
@@ -18,18 +18,19 @@ export function initializeFirebase() {
     };
   }
 
+  // التثبت من التهيئة لمرة واحدة فقط لمنع أخطاء Assertion
   if (!getApps().length) {
     firebaseApp = initializeApp(firebaseConfig);
   } else {
     firebaseApp = getApp();
   }
 
-  if (!firestore) {
-    firestore = getFirestore(firebaseApp);
-  }
-
   if (!auth) {
     auth = getAuth(firebaseApp);
+  }
+
+  if (!firestore) {
+    firestore = getFirestore(firebaseApp);
   }
 
   return {

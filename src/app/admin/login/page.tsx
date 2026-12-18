@@ -5,16 +5,18 @@ import { useAuth, useUser } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Lock, Mail, Loader2, ArrowLeft, LogIn } from 'lucide-react';
+import { Lock, Mail, Loader2, ArrowLeft, LogIn, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [serviceError, setServiceError] = useState<string | null>(null);
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
@@ -31,6 +33,8 @@ export default function AdminLoginPage() {
     if (!email || !password) return;
 
     setIsLoading(true);
+    setServiceError(null);
+    
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
@@ -39,11 +43,19 @@ export default function AdminLoginPage() {
       });
       router.push('/admin');
     } catch (error: any) {
-      console.error(error);
+      console.error("Auth Error Detail:", error.code, error.message);
+      
+      let errorMessage = "البيانات المدخلة غير صحيحة. يرجى التأكد من البريد وكلمة المرور.";
+      
+      if (error.code === 'auth/permission-denied-on-the-service') {
+        errorMessage = "خطأ في صلاحيات الخدمة: يرجى التأكد من تفعيل (Identity Toolkit API) في Google Cloud Console لمشروعك.";
+        setServiceError(errorMessage);
+      }
+
       toast({
         variant: "destructive",
         title: "فشل تسجيل الدخول",
-        description: "البيانات المدخلة غير صحيحة. يرجى التأكد من البريد وكلمة المرور.",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
@@ -52,7 +64,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background relative overflow-hidden font-tajawal" dir="rtl">
-      {/* Geometric Background Pattern */}
+      {/* Geometric Background Pattern - Same as client side */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -76,6 +88,16 @@ export default function AdminLoginPage() {
             <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">لوحة تحكم البوتيك</p>
           </div>
         </div>
+
+        {serviceError && (
+          <Alert variant="destructive" className="mb-6 bg-red-50 border-red-200">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle className="text-xs font-black">تنبيه تقني</AlertTitle>
+            <AlertDescription className="text-[10px] font-bold">
+              {serviceError}
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Card className="border-none shadow-2xl bg-white/90 backdrop-blur-md ring-1 ring-border/30 overflow-hidden">
           <CardHeader className="pb-2 border-b border-border/20 bg-primary/5">
