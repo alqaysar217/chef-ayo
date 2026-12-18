@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -16,7 +15,8 @@ import {
   LogOut,
   X,
   Eye,
-  Loader2
+  Loader2,
+  Trash2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -75,6 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/products', label: 'المنتجات', icon: ShoppingBag },
     { href: '/admin/reviews', label: 'الآراء', icon: Star },
     { href: '/admin/ai', label: 'ذكاء الشيف', icon: BrainCircuit },
+    { href: '/admin/trash', label: 'المحذوفات', icon: Trash2 },
   ];
 
   return (
@@ -181,7 +182,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </header>
 
       <main className="flex-grow p-5 pb-20 relative z-10">
-        <div className="max-w-[450px] mx-auto">
+        <div className="max-w-[600px] mx-auto">
           {children}
         </div>
       </main>
