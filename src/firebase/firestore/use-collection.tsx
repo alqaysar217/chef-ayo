@@ -10,7 +10,7 @@ import {
   CollectionReference,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 /** Utility type to add an 'id' field to a given type T. */
 export type WithId<T> = T & { id: string };
@@ -76,7 +76,7 @@ export function useCollection<T = any>(
         setError(null);
         setIsLoading(false);
       },
-      (firestoreError: FirestoreError) => {
+      async (firestoreError: FirestoreError) => {
         let path: string = 'collection';
         try {
           if ('path' in memoizedTargetRefOrQuery) {
@@ -90,11 +90,16 @@ export function useCollection<T = any>(
           path = 'unknown';
         }
 
-        // تسجيل التحذير بدلاً من إرسال خطأ يسبب انهيار التطبيق
-        console.warn(`Firestore Access Note [${path}]: ${firestoreError.message}`);
+        const permissionError = new FirestorePermissionError({
+          path,
+          operation: 'list',
+        } satisfies SecurityRuleContext);
+
+        // Emit the error for centralized listening
+        errorEmitter.emit('permission-error', permissionError);
         
-        setError(firestoreError);
-        setData([]); // تعيين مصفوفة فارغة لتجنب أخطاء map
+        setError(permissionError);
+        setData([]); // Set empty array to avoid map errors
         setIsLoading(false);
       }
     );

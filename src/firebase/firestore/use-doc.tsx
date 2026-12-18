@@ -9,7 +9,7 @@ import {
   DocumentSnapshot,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 /** Utility type to add an 'id' field to a given type T. */
 type WithId<T> = T & { id: string };
@@ -58,18 +58,16 @@ export function useDoc<T = any>(
         setError(null);
         setIsLoading(false);
       },
-      (firestoreError: FirestoreError) => {
-        const contextualError = new FirestorePermissionError({
+      async (firestoreError: FirestoreError) => {
+        const permissionError = new FirestorePermissionError({
           operation: 'get',
           path: memoizedDocRef.path,
-        });
+        } satisfies SecurityRuleContext);
 
-        console.error(`Firestore Permission Error at [${memoizedDocRef.path}]:`, firestoreError.message);
+        // Emit the error with the global error emitter for agentive debugging
+        errorEmitter.emit('permission-error', permissionError);
 
-        // تم تعطيل إرسال الخطأ للمستمع العالمي لمنع انهيار الواجهة
-        // errorEmitter.emit('permission-error', contextualError);
-
-        setError(contextualError);
+        setError(permissionError);
         setData(null);
         setIsLoading(false);
       }
