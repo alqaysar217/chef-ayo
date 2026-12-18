@@ -174,7 +174,7 @@ export default function AdminProducts() {
 
     setIsProcessingImage(true);
     try {
-      const base64 = await compressImageFile(file, 600, 0.6);
+      const base64 = await compressImageFile(file, 600, 0.9);
       if (type === 'main') {
         setFormData(prev => ({ ...prev, image: base64 }));
       } else if (type === 'gallery') {
@@ -481,11 +481,11 @@ export default function AdminProducts() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الصورة الأساسية</label>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الصورة الأساسية (يُفضل بدون خلفية)</label>
                   </div>
-                  <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
+                  <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-transparent relative">
                     {formData.image ? (
-                      <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
+                      <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-transparent">
                         <img src={formData.image} alt="Main" className="w-full h-full object-contain" />
                         <button type="button" onClick={() => setFormData({ ...formData, image: '' })} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
                       </div>
@@ -506,12 +506,12 @@ export default function AdminProducts() {
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {formData.gallery.map((img, idx) => (
-                      <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-white ring-1 ring-border/30">
+                      <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-transparent ring-1 ring-border/30">
                         <img src={img} className="w-full h-full object-contain" alt="" />
                         <button type="button" onClick={() => setFormData({ ...formData, gallery: formData.gallery.filter((_, i) => i !== idx) })} className="absolute top-0.5 left-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
                       </div>
                     ))}
-                    <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-white">
+                    <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-transparent">
                       <Plus className="w-5 h-5 text-primary/40" />
                       <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'gallery')} disabled={isProcessingImage} />
                     </div>
@@ -592,7 +592,7 @@ export default function AdminProducts() {
               !product.available && "opacity-60 grayscale-[50%]"
             )}>
               <CardContent className="p-3 flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-md bg-white overflow-hidden shrink-0 border border-border/30 flex items-center justify-center">
+                <div className="relative w-20 h-20 rounded-md bg-transparent overflow-hidden shrink-0 border border-border/30 flex items-center justify-center">
                   {product.image ? (
                     <img src={product.image} alt={product.name_ar} className="w-full h-full object-contain" />
                   ) : (

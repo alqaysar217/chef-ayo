@@ -159,7 +159,7 @@ export default function HomePage() {
       <div className="relative z-10 w-full">
         <section className="px-4 pt-6 space-y-4 relative group">
           {!mounted || bannersLoading ? (
-            <div className="w-full aspect-[16/8] rounded-md bg-secondary/10 animate-pulse flex items-center justify-center">
+            <div className="w-full aspect-[16/8] rounded-md bg-transparent animate-pulse flex items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
           ) : (
@@ -169,12 +169,12 @@ export default function HomePage() {
                 setApi={setApi}
                 plugins={[Autoplay({ delay: 4000, stopOnInteraction: false })]}
                 opts={{ align: "start", loop: true }}
-                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-secondary/5"
+                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-transparent"
               >
                 <CarouselContent className="-ml-0">
                   {banners.map((banner: any, index) => (
                     <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
-                      <div onClick={() => handleBannerClick(banner)} className={cn("relative aspect-[16/8] w-full bg-white transition-opacity active:opacity-80 cursor-pointer", banner.linkType === 'none' && "cursor-default active:opacity-100")}>
+                      <div onClick={() => handleBannerClick(banner)} className={cn("relative aspect-[16/8] w-full bg-transparent transition-opacity active:opacity-80 cursor-pointer", banner.linkType === 'none' && "cursor-default active:opacity-100")}>
                         <img src={banner.image} alt={banner.title || `Chef Ayo Banner ${index + 1}`} className="absolute inset-0 w-full h-full object-cover" loading={index === 0 ? "eager" : "lazy"} />
                       </div>
                     </CarouselItem>
@@ -203,7 +203,7 @@ export default function HomePage() {
             {categoriesLoading ? (
               [1, 2, 3, 4].map(i => (
                 <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2">
-                  <div className="w-16 h-16 rounded-full bg-secondary/20 animate-pulse" />
+                  <div className="w-16 h-16 rounded-full bg-transparent animate-pulse border border-primary/5" />
                   <div className="w-10 h-2 bg-secondary/20 rounded animate-pulse" />
                 </div>
               ))
@@ -340,7 +340,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   };
 
   return (
-    <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white">
+    <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent">
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm">
         {product.image ? (
           <img src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />

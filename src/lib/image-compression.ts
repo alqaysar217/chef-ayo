@@ -34,20 +34,23 @@ export function compressImageFile(
         canvas.width = width;
         canvas.height = height;
         
-        // طلب سياق يدعم الشفافية صراحة
         const ctx = canvas.getContext('2d', { alpha: true });
         
         if (ctx) {
-          // مسح الكانفاس ليكون شفافاً تماماً قبل الرسم
+          // التأكد من أن الكانفاس شفاف تماماً قبل البدء
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           
-          // إذا كان الملف الأصلي PNG، نحافظ على صيغة PNG لضمان أفضل شفافية
-          // وإلا نستخدم WebP الذي يدعم الشفافية أيضاً وبحجم أقل
+          // الكشف عن الشفافية: إذا كانت الصورة PNG أو WebP نحافظ على الشفافية المطلقة
           const isTransparentSource = file.type === 'image/png' || file.type === 'image/webp' || file.name.toLowerCase().endsWith('.png');
-          const mimeType = isTransparentSource ? 'image/png' : 'image/webp';
           
-          resolve(canvas.toDataURL(mimeType, isTransparentSource ? 1.0 : quality));
+          if (isTransparentSource) {
+            // استخدام PNG دائماً للمحافظة على الشفافية بنسبة 100%
+            resolve(canvas.toDataURL('image/png'));
+          } else {
+            // استخدام WebP للصور الأخرى لتقليل الحجم
+            resolve(canvas.toDataURL('image/webp', quality));
+          }
         } else {
           reject(new Error('Could not get canvas context'));
         }
