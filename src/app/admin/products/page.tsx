@@ -24,7 +24,8 @@ import {
   MoreVertical,
   Eye,
   EyeOff,
-  PlusCircle
+  PlusCircle,
+  ChevronDown
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,12 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   addDocumentNonBlocking, 
   updateDocumentNonBlocking 
@@ -66,6 +73,10 @@ export default function AdminProducts() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
+  
+  // Search state inside category selector
+  const [catSearch, setCatSearch] = useState('');
+  const [isCatPopoverOpen, setIsCatPopoverOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     name_ar: '',
@@ -95,6 +106,13 @@ export default function AdminProducts() {
     const matchesCat = selectedCatFilter === 'all' || p.categoryId === selectedCatFilter;
     return matchesSearch && matchesCat;
   });
+
+  const filteredCatsForSelect = useMemo(() => {
+    return categories.filter(c => 
+      c.name_ar.toLowerCase().includes(catSearch.toLowerCase()) || 
+      c.name_en.toLowerCase().includes(catSearch.toLowerCase())
+    );
+  }, [categories, catSearch]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isGallery = false) => {
     const file = e.target.files?.[0];
@@ -164,6 +182,7 @@ export default function AdminProducts() {
       rating: 5.0, categoryId: '', image: '', gallery: [], reviews: [], available: true
     });
     setEditingId(null);
+    setCatSearch('');
   };
 
   const handleEdit = (product: any) => {
@@ -219,6 +238,8 @@ export default function AdminProducts() {
       reviews: prev.reviews.filter((_, i) => i !== index)
     }));
   };
+
+  const selectedCategoryName = categories.find(c => c.id === formData.categoryId)?.name_ar || 'اختر القسم المناسب';
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
@@ -292,16 +313,61 @@ export default function AdminProducts() {
                     <Tag className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">القسم</label>
                   </div>
-                  <Select value={formData.categoryId} onValueChange={val => setFormData({...formData, categoryId: val})} dir="rtl">
-                    <SelectTrigger className="h-12 text-[12px] font-bold bg-white border-border/40">
-                      <SelectValue placeholder="اختر القسم المناسب" />
-                    </SelectTrigger>
-                    <SelectContent className="font-tajawal z-[110]" dir="rtl">
-                      {categories?.map(cat => (
-                        <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name_ar}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  
+                  {/* Searchable Category Selector */}
+                  <Popover open={isCatPopoverOpen} onOpenChange={setIsCatPopoverOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className="w-full h-12 justify-between text-[12px] font-bold bg-white border-border/40 px-3"
+                      >
+                        <span className={cn(!formData.categoryId && "text-muted-foreground")}>
+                          {selectedCategoryName}
+                        </span>
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-full p-0 z-[120]" align="start">
+                      <div className="flex flex-col bg-white border border-border shadow-xl rounded-md overflow-hidden" dir="rtl">
+                        <div className="p-2 border-b border-border/40 bg-secondary/5">
+                          <div className="relative">
+                            <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
+                            <input 
+                              placeholder="ابحثي عن قسم..." 
+                              className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none focus:ring-1 focus:ring-primary/20"
+                              value={catSearch}
+                              onChange={(e) => setCatSearch(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        <ScrollArea className="h-60">
+                          <div className="p-1">
+                            {filteredCatsForSelect.length === 0 ? (
+                              <p className="p-4 text-center text-[10px] font-bold text-muted-foreground">لا توجد نتائج</p>
+                            ) : (
+                              filteredCatsForSelect.map((cat) => (
+                                <button
+                                  key={cat.id}
+                                  onClick={() => {
+                                    setFormData({...formData, categoryId: cat.id});
+                                    setIsCatPopoverOpen(false);
+                                    setCatSearch('');
+                                  }}
+                                  className={cn(
+                                    "w-full text-right px-3 py-2.5 text-[11px] font-bold rounded-md transition-colors hover:bg-primary/5",
+                                    formData.categoryId === cat.id ? "bg-primary/10 text-primary" : "text-foreground"
+                                  )}
+                                >
+                                  {cat.name_ar}
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -334,6 +400,7 @@ export default function AdminProducts() {
                     value={formData.rating} 
                     onChange={e => {
                       let val = parseFloat(e.target.value);
+                      if (isNaN(val)) val = 0;
                       if (val > 5) val = 5.0;
                       if (val < 0) val = 0.0;
                       setFormData({...formData, rating: val});
