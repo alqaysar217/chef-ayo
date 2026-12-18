@@ -79,7 +79,7 @@ export default function AdminProducts() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
   
-  // Modals States using official Dialog components to prevent freezing
+  // Modals States
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
@@ -239,12 +239,6 @@ export default function AdminProducts() {
     setIsDialogOpen(true);
   };
 
-  // Actions with Confirmation Modals (Dialog based)
-  const openActivateConfirm = (product: any) => {
-    setItemToConfirm(product);
-    setShowConfirmActivateModal(true);
-  };
-
   const confirmToggleAvailable = () => {
     if (!itemToConfirm) return;
     const docRef = doc(firestore, 'products', itemToConfirm.id);
@@ -255,11 +249,6 @@ export default function AdminProducts() {
     });
     setShowConfirmActivateModal(false);
     setItemToConfirm(null);
-  };
-
-  const openDeleteModal = (product: any) => {
-    setItemToConfirm(product);
-    setShowConfirmModal(true);
   };
 
   const confirmDelete = () => {
@@ -322,8 +311,8 @@ export default function AdminProducts() {
           />
         </div>
         
-        <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter} dir="rtl">
-          <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md">
+        <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
+          <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md" dir="rtl">
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-primary/60" />
               <SelectValue placeholder="القسم" />
@@ -338,7 +327,7 @@ export default function AdminProducts() {
         </Select>
       </div>
 
-      {/* Main Dialog for Add/Edit - Fixed to support scrolling and outside click */}
+      {/* Main Dialog for Add/Edit */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { if(!open) resetForm(); setIsDialogOpen(open); }}>
         <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
           <ScrollArea className="flex-grow p-6">
@@ -465,13 +454,11 @@ export default function AdminProducts() {
                     value={formData.rating} 
                     onChange={e => {
                       const val = e.target.value;
-                      // Allow digits and one decimal point for fluid typing
                       if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
                         setFormData({...formData, rating: val as any});
                       }
                     }} 
                     onBlur={() => {
-                      // Final validation on blur
                       let val = parseFloat(formData.rating as any);
                       if (isNaN(val)) val = 0;
                       if (val > 5) val = 5.0;
@@ -500,7 +487,7 @@ export default function AdminProducts() {
                     {formData.image ? (
                       <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
                         <img src={formData.image} alt="Main" className="w-full h-full object-contain" />
-                        <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 left-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-4">
@@ -656,14 +643,38 @@ export default function AdminProducts() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl" dir="rtl">
-                        <DropdownMenuItem onClick={() => handleEdit(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
+                        <DropdownMenuItem 
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTimeout(() => handleEdit(product), 0);
+                          }}
+                          className="gap-3 py-3 text-[11px] font-black cursor-pointer"
+                        >
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openActivateConfirm(product)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
+                        <DropdownMenuItem 
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTimeout(() => {
+                              setItemToConfirm(product);
+                              setShowConfirmActivateModal(true);
+                            }, 0);
+                          }}
+                          className="gap-3 py-3 text-[11px] font-black cursor-pointer"
+                        >
                           {product.available ? <><EyeOff className="w-4 h-4 text-amber-500" /> إخفاء من المنيو</> : <><Eye className="w-4 h-4 text-emerald-500" /> تنشيط العرض</>}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="bg-border/20" />
-                        <DropdownMenuItem onClick={() => openDeleteModal(product)} className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer">
+                        <DropdownMenuItem 
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            setTimeout(() => {
+                              setItemToConfirm(product);
+                              setShowConfirmModal(true);
+                            }, 0);
+                          }}
+                          className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer"
+                        >
                           <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -676,9 +687,12 @@ export default function AdminProducts() {
         )}
       </div>
 
-      {/* Confirmation Modals - Re-implemented using official Dialog to prevent UI freezing */}
+      {/* Confirmation Modals */}
       <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
         <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <DialogHeader className="sr-only">
+             <DialogTitle>تأكيد النقل للمحذوفات</DialogTitle>
+           </DialogHeader>
            <div className="p-8 space-y-6">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className="w-20 h-20 rounded-full flex items-center justify-center shadow-inner bg-rose-50 text-primary">
@@ -705,6 +719,9 @@ export default function AdminProducts() {
 
       <Dialog open={showActivateModal} onOpenChange={setShowConfirmActivateModal}>
         <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <DialogHeader className="sr-only">
+             <DialogTitle>{itemToConfirm?.available ? 'إخفاء المنتج' : 'تنشيط المنتج'}</DialogTitle>
+           </DialogHeader>
            <div className="p-8 space-y-6">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className={cn(
