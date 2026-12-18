@@ -56,77 +56,81 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-700 relative min-h-[80vh] pb-10" dir="rtl">
+    <div className="space-y-10 animate-in fade-in duration-700 relative min-h-[85vh] pb-16" dir="rtl">
       {/* قسم الهيدر */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-primary/5 pb-3">
-        <div className="space-y-0.5 text-right">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center text-primary">
-              <LayoutDashboard className="w-3.5 h-3.5" />
+      <div className="flex flex-col gap-4 border-b border-primary/10 pb-6">
+        <div className="space-y-1 text-right">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm border border-primary/5">
+              <LayoutDashboard className="w-5 h-5" />
             </div>
-            <h1 className="text-lg font-black text-foreground tracking-tight">نظرة عامة</h1>
+            <div>
+              <h1 className="text-2xl font-black text-foreground tracking-tight">نظرة عامة</h1>
+              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] opacity-60">لوحة تحكم بوتيك شيف آية</p>
+            </div>
           </div>
-          <p className="text-muted-foreground text-[8px] font-black uppercase tracking-widest opacity-60">لوحة تحكم بوتيك شيف آية</p>
         </div>
 
-        <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-border/30 shadow-sm self-start">
-          <Clock className="w-3 h-3 text-primary/60" />
-          <span className="text-[9px] font-bold text-foreground">
+        <div className="flex items-center justify-start gap-2.5 text-muted-foreground bg-white/60 backdrop-blur-sm px-4 py-2 rounded-xl border border-border/40 shadow-sm self-start">
+          <Clock className="w-4 h-4 text-primary/70" />
+          <span className="text-xs font-black text-foreground/80">
             {currentDate || "جاري التحميل..."}
           </span>
         </div>
       </div>
 
-      {/* شبكة الإحصائيات - مصغرة جداً (بطاقتان في الصف) */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* شبكة الإحصائيات - بطاقتان في الصف مع حجم أكبر */}
+      <div className="grid grid-cols-2 gap-4">
         {stats.map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 group">
-            <CardContent className="p-2 flex items-center gap-2">
-              <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 duration-500", stat.color)}>
-                <stat.icon className="w-3.5 h-3.5" />
+          <Card key={i} className="border-none shadow-md bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/30 group active:scale-95 transition-all">
+            <CardContent className="p-5 flex flex-col gap-3">
+              <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-500 shadow-sm", stat.color)}>
+                <stat.icon className="w-6 h-6" />
               </div>
-              <div className="min-w-0 flex-grow text-right space-y-0">
-                <p className="text-muted-foreground text-[7px] font-black uppercase tracking-tighter opacity-70 truncate">{stat.label}</p>
-                <h3 className="text-base font-black text-foreground tracking-tighter leading-none">{stat.value}</h3>
+              <div className="min-w-0 text-right space-y-0.5">
+                <p className="text-muted-foreground text-[10px] font-black uppercase tracking-tighter opacity-80 truncate">{stat.label}</p>
+                <h3 className="text-3xl font-black text-foreground tracking-tighter leading-none">{stat.value}</h3>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* الإجراءات السريعة - عرض كامل */}
-      <div className="grid grid-cols-1 gap-4">
-        <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
-          <CardHeader className="py-2.5 px-4 border-b border-border/10 bg-primary/[0.02]">
-            <CardTitle className="text-[9px] font-black uppercase text-primary tracking-[0.2em] flex items-center gap-2">
-              <Plus className="w-3 h-3" />
-              إدارة سريعة للمحتوى
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-3">
-            <div className="flex flex-col gap-2">
-              {[
-                { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
-                { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
-                { label: 'مراجعة آراء العميلات', href: '/admin/reviews' },
-                { label: 'تزويد المساعد بمعلومات', href: '/admin/ai' },
-              ].map((action, i) => (
-                <Link key={i} href={action.href} className="block">
-                  <div className="flex items-center justify-between p-3 rounded-lg active:scale-[0.98] transition-all border border-primary/5 shadow-sm group cursor-pointer bg-primary/[0.03] hover:bg-primary/[0.06] text-primary">
-                    <span className="text-[10px] font-black">{action.label}</span>
-                    <ChevronLeft className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+      {/* الإجراءات السريعة - أزرار أوضح وأكبر */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-2">
+          <h2 className="text-[11px] font-black uppercase text-primary tracking-[0.3em] flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            إدارة سريعة للمحتوى
+          </h2>
+        </div>
+        
+        <div className="grid grid-cols-1 gap-3.5">
+          {[
+            { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
+            { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
+            { label: 'مراجعة آراء العميلات', href: '/admin/reviews' },
+            { label: 'تزويد المساعد بمعلومات', href: '/admin/ai' },
+          ].map((action, i) => (
+            <Link key={i} href={action.href} className="block group">
+              <div className="flex items-center justify-between h-16 px-6 rounded-2xl active:scale-[0.98] transition-all border border-primary/10 shadow-sm bg-white hover:bg-primary/[0.03] text-primary relative overflow-hidden">
+                {/* Background Accent on Hover */}
+                <div className="absolute inset-0 bg-primary/5 translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out -z-10" />
+                
+                <span className="text-sm font-black tracking-tight">{action.label}</span>
+                <div className="w-8 h-8 rounded-full bg-primary/5 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all">
+                  <ChevronLeft className="w-4 h-4" />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* تذييل الصفحة */}
-      <div className="pt-2 text-center">
-        <p className="text-[7px] font-black text-muted-foreground/30 uppercase tracking-[0.4em]">
-          نظام إدارة شيف آية v1.0
+      <div className="pt-8 text-center opacity-40">
+        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.5em]">
+          CHEF AYO Boutique System v1.0
         </p>
       </div>
     </div>
