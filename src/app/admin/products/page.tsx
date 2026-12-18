@@ -240,13 +240,13 @@ export default function AdminProducts() {
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-primary/5 pb-6">
-        <div>
+        <div className="text-right w-full">
           <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة المنتجات</h1>
           <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">إضافة وتعديل أطباق المنيو الشهية</p>
         </div>
         <Button 
           onClick={() => { resetForm(); setIsDialogOpen(true); }}
-          className="bg-primary hover:bg-accent text-white h-12 px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-xs"
+          className="bg-primary hover:bg-accent text-white h-12 px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-xs shrink-0"
         >
           <Plus className="w-5 h-5" />
           <span>إضافة منتج جديد</span>
@@ -259,7 +259,7 @@ export default function AdminProducts() {
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
           <Input 
             placeholder="ابحثي عن منتج..." 
-            className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md focus:ring-primary/20"
+            className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md focus:ring-primary/20 text-right"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -283,29 +283,34 @@ export default function AdminProducts() {
 
       {/* Dialog for Add/Edit */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { if(!open) resetForm(); setIsDialogOpen(open); }}>
-        <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[95vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
+        <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
           <ScrollArea className="flex-grow p-6">
-            <div className="space-y-6 pb-12">
-              <DialogHeader className="border-b border-border/10 pb-4 mb-2">
-                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+            <div className="space-y-6 pb-12" dir="rtl">
+              <DialogHeader className="border-b border-border/10 pb-4 mb-2 text-right">
+                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center justify-start gap-2">
                   <ShoppingBag className="w-4 h-4" />
                   {editingId ? 'تعديل بيانات المنتج' : 'إضافة منتج جديد للمنيو'}
                 </DialogTitle>
               </DialogHeader>
 
-              <div className="space-y-5">
+              <div className="space-y-5 text-right">
                 {/* Name */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <Type className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">اسم المنتج بالعربي</label>
                   </div>
-                  <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="h-12 text-[12px] font-bold bg-white border-border/40" placeholder="مثال: كيكة الزعفران" />
+                  <Input 
+                    value={formData.name_ar} 
+                    onChange={e => setFormData({...formData, name_ar: e.target.value})} 
+                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    placeholder="مثال: كيكة الزعفران" 
+                  />
                 </div>
 
                 {/* Category Custom Selector */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <Tag className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">القسم</label>
                   </div>
@@ -314,20 +319,20 @@ export default function AdminProducts() {
                     <button
                       type="button"
                       onClick={() => setIsCatPickerOpen(!isCatPickerOpen)}
-                      className="w-full h-12 flex items-center justify-between px-4 bg-white border border-border/40 rounded-md text-[12px] font-bold"
+                      className="w-full h-12 flex items-center justify-between px-4 bg-white border border-border/40 rounded-md text-[12px] font-bold text-right"
                     >
                       <span className={cn(!formData.categoryId && "text-muted-foreground")}>{selectedCategoryName}</span>
                       <ChevronDown className={cn("w-4 h-4 transition-transform", isCatPickerOpen && "rotate-180")} />
                     </button>
 
                     {isCatPickerOpen && (
-                      <div className="absolute top-full left-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                      <div className="absolute top-full right-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="p-2 border-b border-border/40 bg-secondary/5">
                           <div className="relative">
                             <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
                             <input 
                               placeholder="ابحثي عن قسم..." 
-                              className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none"
+                              className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none text-right"
                               value={catSearch}
                               onChange={(e) => setCatSearch(e.target.value)}
                               autoFocus
@@ -365,23 +370,23 @@ export default function AdminProducts() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 px-1">
-                      <Wallet className="w-3.5 h-3.5 text-primary/60" />
-                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">السعر (د.ع)</label>
-                    </div>
-                    <Input type="number" value={formData.price} onChange={e => setFormData({...formData, price: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 px-1">
+                    <div className="flex items-center justify-start gap-2 px-1">
                       <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
                     </div>
-                    <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40" />
+                    <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-start gap-2 px-1">
+                      <Wallet className="w-3.5 h-3.5 text-primary/60" />
+                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">السعر (د.ع)</label>
+                    </div>
+                    <Input type="number" value={formData.price} onChange={e => setFormData({...formData, price: Number(e.target.value)})} className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <Star className="w-3.5 h-3.5 text-amber-500" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">التقييم (0.0 - 5.0)</label>
                   </div>
@@ -396,21 +401,21 @@ export default function AdminProducts() {
                       if (val > 5) val = 5.0;
                       setFormData({...formData, rating: val || 0});
                     }} 
-                    className="h-12 text-[12px] font-bold bg-white border-border/40" 
+                    className="h-12 text-[12px] font-bold bg-white border-border/40 text-right" 
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <Star className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">وصف المنتج</label>
                   </div>
-                  <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40" placeholder="اكتبي تفاصيل المنتج هنا..." />
+                  <Textarea value={formData.description_ar} onChange={e => setFormData({...formData, description_ar: e.target.value})} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40 text-right" placeholder="اكتبي تفاصيل المنتج هنا..." />
                 </div>
 
                 {/* Images */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الصورة الأساسية</label>
                   </div>
@@ -418,7 +423,7 @@ export default function AdminProducts() {
                     {formData.image ? (
                       <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
                         <img src={formData.image} alt="Main" className="w-full h-full object-contain" />
-                        <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 left-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-3 py-4">
@@ -432,7 +437,7 @@ export default function AdminProducts() {
 
                 {/* Gallery */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 px-1">
+                  <div className="flex items-center justify-start gap-2 px-1">
                     <PlusCircle className="w-3.5 h-3.5 text-primary/60" />
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">المعرض (صور إضافية)</label>
                   </div>
@@ -440,7 +445,7 @@ export default function AdminProducts() {
                     {formData.gallery.map((img, idx) => (
                       <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-white ring-1 ring-border/30">
                         <img src={img} className="w-full h-full object-contain" alt="" />
-                        <button onClick={() => setFormData({...formData, gallery: formData.gallery.filter((_, i) => i !== idx)})} className="absolute top-0.5 right-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
+                        <button onClick={() => setFormData({...formData, gallery: formData.gallery.filter((_, i) => i !== idx)})} className="absolute top-0.5 left-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
                       </div>
                     ))}
                     <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-white">
@@ -453,7 +458,7 @@ export default function AdminProducts() {
                 {/* Reviews */}
                 <div className="space-y-4 pt-4 border-t border-border/10">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-start gap-2">
                       <User className="w-3.5 h-3.5 text-primary/60" />
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">آراء الناس</label>
                     </div>
@@ -461,10 +466,20 @@ export default function AdminProducts() {
                   </div>
                   
                   {formData.reviews.map((rev, idx) => (
-                    <div key={idx} className="p-4 bg-white rounded-md border border-border/40 space-y-3 relative">
+                    <div key={idx} className="p-4 bg-white rounded-md border border-border/40 space-y-3 relative text-right">
                       <button onClick={() => removeReview(idx)} className="absolute top-2 left-2 text-muted-foreground/30"><Trash2 className="w-3.5 h-3.5" /></button>
-                      <Input value={rev.userName} onChange={e => updateReview(idx, 'userName', e.target.value)} placeholder="اسم العميل (أو اتركيها فارغة)" className="h-9 text-[11px]" />
-                      <Textarea value={rev.comment} onChange={e => updateReview(idx, 'comment', e.target.value)} placeholder="تعليق العميل..." className="min-h-[60px] text-[11px]" />
+                      <Input 
+                        value={rev.userName} 
+                        onChange={e => updateReview(idx, 'userName', e.target.value)} 
+                        placeholder="اسم العميل (أو اتركيها فارغة)" 
+                        className="h-9 text-[11px] text-right" 
+                      />
+                      <Textarea 
+                        value={rev.comment} 
+                        onChange={e => updateReview(idx, 'comment', e.target.value)} 
+                        placeholder="تعليق العميل..." 
+                        className="min-h-[60px] text-[11px] text-right" 
+                      />
                     </div>
                   ))}
                 </div>
@@ -472,7 +487,7 @@ export default function AdminProducts() {
             </div>
           </ScrollArea>
 
-          <div className="p-4 border-t border-border/10 bg-white flex gap-3 shrink-0">
+          <div className="p-4 border-t border-border/10 bg-white flex gap-3 shrink-0" dir="rtl">
             <Button onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary h-14 text-white text-[12px] font-black shadow-lg">
               {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
               <span>حفظ البيانات</span>
@@ -505,8 +520,8 @@ export default function AdminProducts() {
                     <ShoppingBag className="w-8 h-8 text-primary/20" />
                   )}
                 </div>
-                <div className="flex-grow min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
+                <div className="flex-grow min-w-0 space-y-1 text-right">
+                  <div className="flex items-center justify-start gap-2">
                     <span className="text-[8px] font-black text-primary/60 bg-primary/5 px-2 py-0.5 rounded-md uppercase tracking-widest truncate">
                       {categories?.find(c => c.id === product.categoryId)?.name_ar || 'بدون قسم'}
                     </span>
