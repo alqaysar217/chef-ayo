@@ -26,7 +26,8 @@ import {
   Eye,
   EyeOff,
   PlusCircle,
-  ChevronDown
+  ChevronDown,
+  Camera
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +61,13 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 
+interface ProductReview {
+  userName: string;
+  comment: string;
+  image?: string;
+  order: number;
+}
+
 export default function AdminProducts() {
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -83,7 +91,7 @@ export default function AdminProducts() {
     categoryId: '',
     image: '',
     gallery: [] as string[],
-    reviews: [] as { userName: string, comment: string }[],
+    reviews: [] as ProductReview[],
     available: true
   });
 
@@ -109,47 +117,62 @@ export default function AdminProducts() {
     );
   }, [categories, catSearch]);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isGallery = false) => {
+  const compressImage = (file: File, maxSize: number = 500): Promise<string> => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxSize) {
+              height *= maxSize / width;
+              width = maxSize;
+            }
+          } else {
+            if (height > maxSize) {
+              width *= maxSize / height;
+              height = maxSize;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.6));
+        };
+        img.src = event.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'main' | 'gallery' | 'review', reviewIndex?: number) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsProcessingImage(true);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        const MAX_SIZE = 500;
+    try {
+      const base64 = await compressImage(file, type === 'review' ? 200 : 500);
 
-        if (width > height) {
-          if (width > MAX_SIZE) {
-            height *= MAX_SIZE / width;
-            width = MAX_SIZE;
-          }
-        } else {
-          if (height > MAX_SIZE) {
-            width *= MAX_SIZE / height;
-            height = MAX_SIZE;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d')?.drawImage(img, 0, 0, width, height);
-        const base64 = canvas.toDataURL('image/jpeg', 0.6);
-
-        if (isGallery) {
-          setFormData(prev => ({ ...prev, gallery: [...prev.gallery, base64] }));
-        } else {
-          setFormData(prev => ({ ...prev, image: base64 }));
-        }
-        setIsProcessingImage(false);
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
+      if (type === 'main') {
+        setFormData(prev => ({ ...prev, image: base64 }));
+      } else if (type === 'gallery') {
+        setFormData(prev => ({ ...prev, gallery: [...prev.gallery, base64] }));
+      } else if (type === 'review' && reviewIndex !== undefined) {
+        const newReviews = [...formData.reviews];
+        newReviews[reviewIndex].image = base64;
+        setFormData(prev => ({ ...prev, reviews: newReviews }));
+      }
+    } catch (err) {
+      console.error("Image upload error", err);
+    } finally {
+      setIsProcessingImage(false);
+    }
   };
 
   const handleSave = () => {
@@ -162,7 +185,12 @@ export default function AdminProducts() {
       ...formData,
       price: parseFloat(formData.price) || 0,
       rating: parseFloat(formData.rating) || 0,
-      order: parseInt(formData.order as any) || 1
+      order: parseInt(formData.order as any) || 1,
+      reviews: formData.reviews.map(r => ({
+        ...r,
+        userName: r.userName || 'أحد عملائنا ✨',
+        order: parseInt(r.order as any) || 1
+      }))
     };
 
     if (editingId) {
@@ -225,11 +253,11 @@ export default function AdminProducts() {
   const addReviewField = () => {
     setFormData(prev => ({
       ...prev,
-      reviews: [...prev.reviews, { userName: '', comment: '' }]
+      reviews: [...prev.reviews, { userName: '', comment: '', image: '', order: prev.reviews.length + 1 }]
     }));
   };
 
-  const updateReview = (index: number, field: string, value: string) => {
+  const updateReview = (index: number, field: string, value: any) => {
     const newReviews = [...formData.reviews];
     (newReviews[index] as any)[field] = value;
     setFormData({ ...formData, reviews: newReviews });
@@ -416,13 +444,11 @@ export default function AdminProducts() {
                     value={formData.rating} 
                     onChange={e => {
                       const val = e.target.value;
-                      // السماح بالأرقام والنقطة العشرية فقط، وبحد أقصى 5
                       if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
                         setFormData({...formData, rating: val as any});
                       }
                     }} 
                     onBlur={() => {
-                      // تصحيح الرقم عند الخروج من الحقل
                       let val = parseFloat(formData.rating as any);
                       if (isNaN(val)) val = 0;
                       if (val > 5) val = 5.0;
@@ -459,7 +485,7 @@ export default function AdminProducts() {
                         <p className="text-[10px] font-bold uppercase tracking-tight text-center">ارفعي صورة المنتج</p>
                       </div>
                     )}
-                    <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, false)} disabled={isProcessingImage} />
+                    <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'main')} disabled={isProcessingImage} />
                   </div>
                 </div>
 
@@ -478,7 +504,7 @@ export default function AdminProducts() {
                     ))}
                     <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-white">
                       <Plus className="w-5 h-5 text-primary/40" />
-                      <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, true)} disabled={isProcessingImage} />
+                      <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'gallery')} disabled={isProcessingImage} />
                     </div>
                   </div>
                 </div>
@@ -494,20 +520,56 @@ export default function AdminProducts() {
                   </div>
                   
                   {formData.reviews.map((rev, idx) => (
-                    <div key={idx} className="p-4 bg-white rounded-md border border-border/40 space-y-3 relative text-right">
-                      <button onClick={() => removeReview(idx)} className="absolute top-2 left-2 text-muted-foreground/30"><Trash2 className="w-3.5 h-3.5" /></button>
-                      <Input 
-                        value={rev.userName} 
-                        onChange={e => updateReview(idx, 'userName', e.target.value)} 
-                        placeholder="اسم العميل (أو اتركيها فارغة)" 
-                        className="h-9 text-[11px] text-right" 
-                      />
-                      <Textarea 
-                        value={rev.comment} 
-                        onChange={e => updateReview(idx, 'comment', e.target.value)} 
-                        placeholder="تعليق العميل..." 
-                        className="min-h-[60px] text-[11px] text-right" 
-                      />
+                    <div key={idx} className="p-5 bg-white rounded-xl border border-border/40 space-y-4 relative text-right shadow-sm group">
+                      <button onClick={() => removeReview(idx)} className="absolute top-3 left-3 text-muted-foreground/30 hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
+                      
+                      <div className="flex items-start gap-4">
+                         {/* Review User Photo */}
+                         <div className="relative w-16 h-16 rounded-full overflow-hidden bg-secondary/10 shrink-0 border border-border/40 group/img">
+                            {rev.image ? (
+                              <img src={rev.image} className="w-full h-full object-cover" alt="" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-muted-foreground/20" /></div>
+                            )}
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
+                               <Camera className="w-5 h-5 text-white" />
+                               <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'review', idx)} />
+                            </div>
+                         </div>
+
+                         <div className="flex-grow space-y-3">
+                            <div className="grid grid-cols-2 gap-3">
+                               <div className="space-y-1">
+                                  <label className="text-[8px] font-black text-primary uppercase px-1">اسم العميل</label>
+                                  <Input 
+                                    value={rev.userName} 
+                                    onChange={e => updateReview(idx, 'userName', e.target.value)} 
+                                    placeholder="أحد عملائنا ✨" 
+                                    className="h-10 text-[11px] text-right font-bold" 
+                                  />
+                               </div>
+                               <div className="space-y-1">
+                                  <label className="text-[8px] font-black text-primary uppercase px-1">الترتيب</label>
+                                  <Input 
+                                    type="number"
+                                    value={rev.order} 
+                                    onChange={e => updateReview(idx, 'order', e.target.value)} 
+                                    className="h-10 text-[11px] text-right font-bold" 
+                                  />
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+
+                      <div className="space-y-1">
+                         <label className="text-[8px] font-black text-primary uppercase px-1">الرأي / التعليق</label>
+                         <Textarea 
+                           value={rev.comment} 
+                           onChange={e => updateReview(idx, 'comment', e.target.value)} 
+                           placeholder="اكتبي تعليق العميل هنا..." 
+                           className="min-h-[70px] text-[11px] text-right font-medium leading-relaxed" 
+                         />
+                      </div>
                     </div>
                   ))}
                 </div>
