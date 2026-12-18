@@ -3,7 +3,7 @@
  * @fileOverview Chef Ayo AI Assistant Flow.
  *
  * - chefAyoAssistant - A function that handles AI customer support and meal suggestions.
- * - AssistantInput - Input type (query).
+ * - AssistantInput - Input type (query + knowledge base).
  * - AssistantOutput - Output type (message response).
  */
 
@@ -12,6 +12,10 @@ import { z } from 'genkit';
 
 const AssistantInputSchema = z.object({
   query: z.string().describe('The user question or mood description.'),
+  knowledge: z.array(z.object({
+    title: z.string(),
+    content: z.string()
+  })).optional().describe('Additional information from the knowledge base.'),
 });
 export type AssistantInput = z.infer<typeof AssistantInputSchema>;
 
@@ -27,7 +31,16 @@ const prompt = ai.definePrompt({
   prompt: `أنت المساعد الذكي الخاص بـ "شيف آية" (Chef Ayo Boutique).
 مهمتك هي مساعدة العملاء، اقتراح الوجبات بناءً على مزاجهم، والرد على استفساراتهم حول المنتجات والخدمات.
 
-معلومات هامة يجب الالتزام بها:
+قاعدة المعرفة الإضافية (التزم بهذه المعلومات إذا كانت مفيدة):
+{{#if knowledge}}
+{{#each knowledge}}
+- {{title}}: {{content}}
+{{/each}}
+{{else}}
+لا توجد معلومات إضافية محددة.
+{{/if}}
+
+معلومات هامة يجب الالتزام بها دائماً:
 1. المنتجات المتاحة:
    - كيك الشوكولاته (15000 د.ع)
    - ورق عنب (10000 د.ع)
@@ -44,6 +57,7 @@ const prompt = ai.definePrompt({
 
 قواعد الاستجابة:
 - كن ودوداً جداً، لبقاً، ومهنياً.
+- استخدم المعلومات من قاعدة المعرفة أعلاه للإجابة بدقة عن الأسئلة المتعلقة بالشيف أو طرق التحضير أو التوصيل.
 - إذا ذكر المستخدم "مشكلة" أو "مزاج سيء"، اقترح له وجبة (مثلاً كيك الشوكولاته للسعادة، أو ورق العنب للتسلية).
 - إذا سأل عن الأسعار، اذكرها بدقة.
 - أكد دائماً أن التوصيل في ديالي فقط.
