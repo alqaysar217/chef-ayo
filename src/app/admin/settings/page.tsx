@@ -73,9 +73,8 @@ export default function AdminSettings() {
       });
       setPasswords({ current: '', new: '', confirm: '' });
     } catch (error: any) {
-      console.error(error);
       let msg = "حدث خطأ أثناء تحديث كلمة المرور.";
-      if (error.code === 'auth/wrong-password') {
+      if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         msg = "كلمة المرور الحالية غير صحيحة.";
       }
       toast({
