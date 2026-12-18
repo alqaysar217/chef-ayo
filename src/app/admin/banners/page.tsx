@@ -22,7 +22,8 @@ import {
   Type,
   Link2,
   ShoppingBag,
-  Grid
+  Grid,
+  ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,6 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   addDocumentNonBlocking,
   updateDocumentNonBlocking,
@@ -78,6 +80,10 @@ export default function AdminBanners() {
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
+  // Search and Picker States
+  const [isLinkPickerOpen, setIsLinkPickerOpen] = useState(false);
+  const [linkSearch, setLinkSearch] = useState('');
+
   const [formData, setFormData] = useState({
     title: '',
     image: '',
@@ -99,13 +105,15 @@ export default function AdminBanners() {
     if (!firestore) return null;
     return collection(firestore, 'categories');
   }, [firestore]);
-  const { data: categories } = useCollection(categoriesQuery);
+  const { data: allCategories } = useCollection(categoriesQuery);
+  const categories = useMemo(() => allCategories?.filter(c => !c.isDeleted && c.active) || [], [allCategories]);
 
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'products');
   }, [firestore]);
-  const { data: products } = useCollection(productsQuery);
+  const { data: allProducts } = useCollection(productsQuery);
+  const products = useMemo(() => allProducts?.filter(p => !p.isDeleted && p.available) || [], [allProducts]);
 
   useEffect(() => {
     if (!isDialogOpen && !showConfirmModal && !showActivateModal && !openMenuId) {
@@ -125,6 +133,8 @@ export default function AdminBanners() {
       linkId: ''
     });
     setEditingId(null);
+    setLinkSearch('');
+    setIsLinkPickerOpen(false);
   }, [banners?.length]);
 
   const runAfterMenuClose = useCallback((fn: () => void) => {
@@ -141,6 +151,21 @@ export default function AdminBanners() {
     if (!banners) return [];
     return [...banners].sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [banners]);
+
+  const filteredLinks = useMemo(() => {
+    if (formData.linkType === 'category') {
+      return categories.filter(c => 
+        (c.name_ar || '').toLowerCase().includes(linkSearch.toLowerCase()) ||
+        (c.name_en || '').toLowerCase().includes(linkSearch.toLowerCase())
+      );
+    } else if (formData.linkType === 'product') {
+      return products.filter(p => 
+        (p.name_ar || '').toLowerCase().includes(linkSearch.toLowerCase()) ||
+        (p.name_en || '').toLowerCase().includes(linkSearch.toLowerCase())
+      );
+    }
+    return [];
+  }, [formData.linkType, categories, products, linkSearch]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -164,13 +189,12 @@ export default function AdminBanners() {
       return;
     }
 
-    // التحقق من تكرار رقم الترتيب
     const isOrderDuplicate = banners?.some(b => 
       b.order === formData.order && b.id !== editingId
     );
 
     if (isOrderDuplicate) {
-      toast({ variant: 'destructive', title: 'خطأ في الترتيب', description: 'رقم الترتيب هذا مستخدم بالفعل في بنر آخر. يرجى اختيار رقم مختلف.' });
+      toast({ variant: 'destructive', title: 'خطأ في الترتيب', description: 'رقم الترتيب هذا مستخدم بالفعل في بنر آخر.' });
       return;
     }
 
@@ -222,6 +246,15 @@ export default function AdminBanners() {
     forceUnlockBody();
     toast({ title: 'تم الحذف', description: 'تم حذف البنر نهائياً.' });
   };
+
+  const selectedLinkName = useMemo(() => {
+    if (formData.linkType === 'category') {
+      return categories.find(c => c.id === formData.linkId)?.name_ar || 'اختر القسم...';
+    } else if (formData.linkType === 'product') {
+      return products.find(p => p.id === formData.linkId)?.name_ar || 'اختر المنتج...';
+    }
+    return '';
+  }, [formData.linkType, formData.linkId, categories, products]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
@@ -283,7 +316,7 @@ export default function AdminBanners() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب (يجب أن يكون فريداً)</label>
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
                 <div className="relative">
                   <ListOrdered className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                   <Input 
@@ -297,7 +330,11 @@ export default function AdminBanners() {
 
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">نوع الارتباط عند الضغط</label>
-                <Select value={formData.linkType} onValueChange={(val) => setFormData({ ...formData, linkType: val, linkId: '' })}>
+                <Select value={formData.linkType} onValueChange={(val) => {
+                  setFormData({ ...formData, linkType: val, linkId: '' });
+                  setLinkSearch('');
+                  setIsLinkPickerOpen(false);
+                }}>
                   <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
                     <SelectValue placeholder="اختر نوع الرابط" />
                   </SelectTrigger>
@@ -312,20 +349,60 @@ export default function AdminBanners() {
               {formData.linkType !== 'none' && (
                 <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
                   <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">
-                    {formData.linkType === 'category' ? 'اختر القسم' : 'اختر المنتج'}
+                    {formData.linkType === 'category' ? 'ابحثي عن قسم' : 'ابحثي عن منتج'}
                   </label>
-                  <Select value={formData.linkId} onValueChange={(val) => setFormData({ ...formData, linkId: val })}>
-                    <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
-                      <SelectValue placeholder={`اختر ${formData.linkType === 'category' ? 'القسم' : 'المنتج'}`} />
-                    </SelectTrigger>
-                    <SelectContent className="font-tajawal max-h-60" dir="rtl">
-                      {formData.linkType === 'category' ? (
-                        categories?.map(c => <SelectItem key={c.id} value={c.id}>{c.name_ar}</SelectItem>)
-                      ) : (
-                        products?.map(p => <SelectItem key={p.id} value={p.id}>{p.name_ar}</SelectItem>)
-                      )}
-                    </SelectContent>
-                  </Select>
+                  
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsLinkPickerOpen(!isLinkPickerOpen)}
+                      className="w-full h-12 flex items-center justify-between px-4 bg-white border border-border/40 rounded-md text-[12px] font-bold text-right"
+                    >
+                      <span className={cn(!formData.linkId && "text-muted-foreground")}>{selectedLinkName}</span>
+                      <ChevronDown className={cn("w-4 h-4 transition-transform", isLinkPickerOpen && "rotate-180")} />
+                    </button>
+
+                    {isLinkPickerOpen && (
+                      <div className="absolute top-full right-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="p-2 border-b border-border/40 bg-secondary/5">
+                          <div className="relative" dir="rtl">
+                            <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
+                            <input
+                              placeholder={formData.linkType === 'category' ? "ابحثي عن قسم..." : "ابحثي عن منتج..."}
+                              className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none text-right"
+                              value={linkSearch}
+                              onChange={(e) => setLinkSearch(e.target.value)}
+                              autoFocus
+                            />
+                          </div>
+                        </div>
+                        <ScrollArea className="max-h-48">
+                          <div className="p-1">
+                            {filteredLinks.length === 0 ? (
+                              <p className="p-4 text-center text-[10px] font-bold text-muted-foreground">لا توجد نتائج</p>
+                            ) : (
+                              filteredLinks.map((item) => (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData({ ...formData, linkId: item.id });
+                                    setIsLinkPickerOpen(false);
+                                  }}
+                                  className={cn(
+                                    "w-full text-right px-3 py-2.5 text-[11px] font-bold rounded-md hover:bg-primary/5",
+                                    formData.linkId === item.id && "bg-primary/10 text-primary"
+                                  )}
+                                >
+                                  {item.name_ar}
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -436,7 +513,7 @@ export default function AdminBanners() {
                       {banner.linkType !== 'none' ? (
                         <div className="flex items-center gap-1.5 text-primary">
                           {banner.linkType === 'category' ? <Grid className="w-3 h-3 opacity-60" /> : <ShoppingBag className="w-3 h-3 opacity-60" />}
-                          <span className="text-[9px] font-bold">
+                          <span className="text-[9px] font-bold truncate">
                             مرتبط {banner.linkType === 'category' ? 'بقسم' : 'بمنتج'}: 
                             {banner.linkType === 'category' 
                               ? categories?.find(c => c.id === banner.linkId)?.name_ar 
