@@ -290,160 +290,162 @@ export default function AdminBanners() {
             e.preventDefault();
             forceUnlockBody();
           }}
-          className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] outline-none"
+          className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col outline-none"
           dir="rtl"
         >
-          <div className="p-6 space-y-6">
-            <DialogHeader className="border-b border-border/10 pb-4 mb-2">
-              <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
-                <ImageIcon className="w-4 h-4" />
-                {editingId ? 'تعديل بيانات البنر' : 'إضافة بنر جديد'}
-              </DialogTitle>
-            </DialogHeader>
+          <ScrollArea className="flex-grow p-6">
+            <div className="space-y-6 pb-12" dir="rtl">
+              <DialogHeader className="border-b border-border/10 pb-4 mb-2">
+                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4" />
+                  {editingId ? 'تعديل بيانات البنر' : 'إضافة بنر جديد'}
+                </DialogTitle>
+              </DialogHeader>
 
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto px-1 no-scrollbar">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">عنوان توضيحي (إعلان / عرض ..إلخ)</label>
-                <div className="relative">
-                   <Type className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
-                   <Input 
-                    value={formData.title} 
-                    onChange={e => setFormData({ ...formData, title: e.target.value })} 
-                    className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
-                    placeholder="مثال: عرض نهاية الأسبوع"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
-                <div className="relative">
-                  <ListOrdered className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
-                  <Input 
-                    type="number" 
-                    value={formData.order} 
-                    onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })} 
-                    className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">نوع الارتباط عند الضغط</label>
-                <Select value={formData.linkType} onValueChange={(val) => {
-                  setFormData({ ...formData, linkType: val, linkId: '' });
-                  setLinkSearch('');
-                  setIsLinkPickerOpen(false);
-                }}>
-                  <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
-                    <SelectValue placeholder="اختر نوع الرابط" />
-                  </SelectTrigger>
-                  <SelectContent className="font-tajawal" dir="rtl">
-                    <SelectItem value="none">بدون رابط (صورة فقط)</SelectItem>
-                    <SelectItem value="category">رابط لفتح قسم معين</SelectItem>
-                    <SelectItem value="product">رابط لفتح منتج معين</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {formData.linkType !== 'none' && (
-                <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">
-                    {formData.linkType === 'category' ? 'ابحثي عن قسم' : 'ابحثي عن منتج'}
-                  </label>
-                  
+              <div className="space-y-5 px-1">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">عنوان توضيحي (إعلان / عرض ..إلخ)</label>
                   <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setIsLinkPickerOpen(!isLinkPickerOpen)}
-                      className="w-full h-12 flex items-center justify-between px-4 bg-white border border-border/40 rounded-md text-[12px] font-bold text-right"
-                    >
-                      <span className={cn(!formData.linkId && "text-muted-foreground")}>{selectedLinkName}</span>
-                      <ChevronDown className={cn("w-4 h-4 transition-transform", isLinkPickerOpen && "rotate-180")} />
-                    </button>
-
-                    {isLinkPickerOpen && (
-                      <div className="absolute top-full right-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                        <div className="p-2 border-b border-border/40 bg-secondary/5">
-                          <div className="relative" dir="rtl">
-                            <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
-                            <input
-                              placeholder={formData.linkType === 'category' ? "ابحثي عن قسم..." : "ابحثي عن منتج..."}
-                              className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none text-right"
-                              value={linkSearch}
-                              onChange={(e) => setLinkSearch(e.target.value)}
-                              autoFocus
-                            />
-                          </div>
-                        </div>
-                        <ScrollArea className="max-h-48">
-                          <div className="p-1">
-                            {filteredLinks.length === 0 ? (
-                              <p className="p-4 text-center text-[10px] font-bold text-muted-foreground">لا توجد نتائج</p>
-                            ) : (
-                              filteredLinks.map((item) => (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setFormData({ ...formData, linkId: item.id });
-                                    setIsLinkPickerOpen(false);
-                                  }}
-                                  className={cn(
-                                    "w-full text-right px-3 py-2.5 text-[11px] font-bold rounded-md hover:bg-primary/5",
-                                    formData.linkId === item.id && "bg-primary/10 text-primary"
-                                  )}
-                                >
-                                  {item.name_ar}
-                                </button>
-                              ))
-                            )}
-                          </div>
-                        </ScrollArea>
-                      </div>
-                    )}
+                     <Type className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+                     <Input 
+                      value={formData.title} 
+                      onChange={e => setFormData({ ...formData, title: e.target.value })} 
+                      className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
+                      placeholder="مثال: عرض نهاية الأسبوع"
+                    />
                   </div>
                 </div>
-              )}
 
-              <div className="space-y-3 pt-2">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة البنر (يفضل أن تكون عريضة)</label>
-                <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
-                  {formData.image ? (
-                    <div className="relative w-full aspect-[16/8] rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
-                      <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
-                      <button type="button" onClick={() => setFormData({ ...formData, image: '' })} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full">
-                        <X className="w-3.5 h-3.5" />
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
+                  <div className="relative">
+                    <ListOrdered className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+                    <Input 
+                      type="number" 
+                      value={formData.order} 
+                      onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) || 1 })} 
+                      className="h-12 pr-10 text-[12px] font-bold bg-white border-border/40 text-right" 
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">نوع الارتباط عند الضغط</label>
+                  <Select value={formData.linkType} onValueChange={(val) => {
+                    setFormData({ ...formData, linkType: val, linkId: '' });
+                    setLinkSearch('');
+                    setIsLinkPickerOpen(false);
+                  }}>
+                    <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
+                      <SelectValue placeholder="اختر نوع الرابط" />
+                    </SelectTrigger>
+                    <SelectContent className="font-tajawal" dir="rtl">
+                      <SelectItem value="none">بدون رابط (صورة فقط)</SelectItem>
+                      <SelectItem value="category">رابط لفتح قسم معين</SelectItem>
+                      <SelectItem value="product">رابط لفتح منتج معين</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {formData.linkType !== 'none' && (
+                  <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">
+                      {formData.linkType === 'category' ? 'ابحثي عن قسم' : 'ابحثي عن منتج'}
+                    </label>
+                    
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setIsLinkPickerOpen(!isLinkPickerOpen)}
+                        className="w-full h-12 flex items-center justify-between px-4 bg-white border border-border/40 rounded-md text-[12px] font-bold text-right"
+                      >
+                        <span className={cn(!formData.linkId && "text-muted-foreground")}>{selectedLinkName}</span>
+                        <ChevronDown className={cn("w-4 h-4 transition-transform", isLinkPickerOpen && "rotate-180")} />
                       </button>
+
+                      {isLinkPickerOpen && (
+                        <div className="absolute top-full right-0 w-full mt-1 bg-white border border-border shadow-xl rounded-md z-[150] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                          <div className="p-2 border-b border-border/40 bg-secondary/5">
+                            <div className="relative" dir="rtl">
+                              <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary/40" />
+                              <input
+                                placeholder={formData.linkType === 'category' ? "ابحثي عن قسم..." : "ابحثي عن منتج..."}
+                                className="w-full h-9 pr-8 pl-2 bg-background border border-border/40 rounded-md text-[11px] font-bold outline-none text-right"
+                                value={linkSearch}
+                                onChange={(e) => setLinkSearch(e.target.value)}
+                                autoFocus
+                              />
+                            </div>
+                          </div>
+                          <ScrollArea className="max-h-48">
+                            <div className="p-1">
+                              {filteredLinks.length === 0 ? (
+                                <p className="p-4 text-center text-[10px] font-bold text-muted-foreground">لا توجد نتائج</p>
+                              ) : (
+                                filteredLinks.map((item) => (
+                                  <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setFormData({ ...formData, linkId: item.id });
+                                      setIsLinkPickerOpen(false);
+                                    }}
+                                    className={cn(
+                                      "w-full text-right px-3 py-2.5 text-[11px] font-bold rounded-md hover:bg-primary/5",
+                                      formData.linkId === item.id && "bg-primary/10 text-primary"
+                                    )}
+                                  >
+                                    {item.name_ar}
+                                  </button>
+                                ))
+                              )}
+                            </div>
+                          </ScrollArea>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-3 py-4 text-muted-foreground">
-                      {isProcessingImage ? <Loader2 className="w-10 h-10 animate-spin text-primary/60" /> : <Upload className="w-10 h-10 opacity-20" />}
-                      <p className="text-[10px] font-bold uppercase tracking-tight">ارفعي صورة للبنر</p>
-                    </div>
-                  )}
-                  <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleImageUpload} disabled={isProcessingImage} />
+                  </div>
+                )}
+
+                <div className="space-y-3 pt-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة البنر (يفضل أن تكون عريضة)</label>
+                  <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
+                    {formData.image ? (
+                      <div className="relative w-full aspect-[16/8] rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
+                        <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                        <button type="button" onClick={() => setFormData({ ...formData, image: '' })} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full">
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-3 py-4 text-muted-foreground">
+                        {isProcessingImage ? <Loader2 className="w-10 h-10 animate-spin text-primary/60" /> : <Upload className="w-10 h-10 opacity-20" />}
+                        <p className="text-[10px] font-bold uppercase tracking-tight">ارفعي صورة للبنر</p>
+                      </div>
+                    )}
+                    <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleImageUpload} disabled={isProcessingImage} />
+                  </div>
                 </div>
               </div>
             </div>
+          </ScrollArea>
 
-            <div className="flex gap-3 pt-4 border-t border-border/10">
-              <Button type="button" onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary hover:bg-accent text-white text-[12px] font-black h-14 shadow-md gap-3">
-                {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-                <span>حفظ البنر</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setIsDialogOpen(false);
-                  forceUnlockBody();
-                }}
-                className="h-14 text-[12px] font-black border-border/40 px-8"
-              >
-                إلغاء
-              </Button>
-            </div>
+          <div className="p-4 border-t border-border/10 bg-white flex gap-3 shrink-0" dir="rtl">
+            <Button type="button" onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary hover:bg-accent text-white text-[12px] font-black h-14 shadow-md gap-3">
+              {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+              <span>حفظ البنر</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsDialogOpen(false);
+                forceUnlockBody();
+              }}
+              className="h-14 text-[12px] font-black border-border/40 px-8"
+            >
+              إلغاء
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
