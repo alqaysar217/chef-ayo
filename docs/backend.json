@@ -44,6 +44,9 @@
         "userName": { "type": "string" },
         "rating": { "type": "number" },
         "comment": { "type": "string" },
+        "image": { "type": "string" },
+        "order": { "type": "number" },
+        "productId": { "type": "string" },
         "approved": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
