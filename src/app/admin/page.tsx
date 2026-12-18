@@ -1,14 +1,17 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Users, 
   ShoppingBag, 
   Star, 
-  TrendingUp, 
+  Grid,
+  ImageIcon,
   Clock,
-  ChevronLeft
+  ChevronLeft,
+  LayoutDashboard,
+  ArrowUpRight,
+  Plus
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from 'next/link';
@@ -21,7 +24,7 @@ export default function AdminDashboard() {
   const firestore = useFirestore();
 
   useEffect(() => {
-    // Arabic names with English numerals
+    // Arabic date formatting
     setCurrentDate(new Date().toLocaleDateString('ar-EG-u-nu-latn', { 
       weekday: 'long', 
       year: 'numeric', 
@@ -30,73 +33,126 @@ export default function AdminDashboard() {
     }));
   }, []);
 
-  const productsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'products');
-  }, [firestore]);
-  const { data: products } = useCollection(productsQuery);
+  // Fetch Real Data for Stats
+  const productsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
+  const { data: allProducts } = useCollection(productsQuery);
+  const activeProductsCount = useMemo(() => allProducts?.filter(p => !p.isDeleted && p.available).length || 0, [allProducts]);
 
-  const reviewsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'reviews');
-  }, [firestore]);
-  const { data: reviews } = useCollection(reviewsQuery);
+  const categoriesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'categories') : null, [firestore]);
+  const { data: allCategories } = useCollection(categoriesQuery);
+  const activeCategoriesCount = useMemo(() => allCategories?.filter(c => !c.isDeleted && c.active).length || 0, [allCategories]);
+
+  const reviewsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'reviews') : null, [firestore]);
+  const { data: allReviews } = useCollection(reviewsQuery);
+  const approvedReviewsCount = useMemo(() => allReviews?.filter(r => !r.isDeleted && r.approved).length || 0, [allReviews]);
+
+  const bannersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'banners') : null, [firestore]);
+  const { data: allBanners } = useCollection(bannersQuery);
+  const activeBannersCount = useMemo(() => allBanners?.filter(b => !b.isDeleted && b.active).length || 0, [allBanners]);
 
   const stats = [
-    { label: 'إجمالي المنتجات', value: (products?.length || 0).toString(), icon: ShoppingBag, color: 'text-primary bg-primary/5' },
-    { label: 'آراء العملاء', value: (reviews?.length || 0).toString(), icon: Star, color: 'text-accent bg-accent/5' },
-    { label: 'نسبة النمو', value: '12%', icon: TrendingUp, color: 'text-primary bg-primary/5' },
-    { label: 'المستخدمين النشطين', value: '24', icon: Users, color: 'text-emerald-600 bg-emerald-50' },
+    { label: 'المنتجات النشطة', value: activeProductsCount, icon: ShoppingBag, color: 'text-primary bg-primary/10', sub: 'طبق في المنيو' },
+    { label: 'أقسام المنيو', value: activeCategoriesCount, icon: Grid, color: 'text-amber-600 bg-amber-50', sub: 'تصنيف رئيسي' },
+    { label: 'آراء العملاء', value: approvedReviewsCount, icon: Star, color: 'text-emerald-600 bg-emerald-50', sub: 'رأي منشور' },
+    { label: 'عروض البنرات', value: activeBannersCount, icon: ImageIcon, color: 'text-blue-600 bg-blue-50', sub: 'إعلان نشط' },
   ];
 
   return (
-    <div className="space-y-6 relative min-h-[80vh]">
-      <div className="space-y-1.5 text-right">
-        <h1 className="text-xl font-black text-foreground">أهلاً بكِ في الإدارة</h1>
-        <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20 shadow-sm">
-          <Clock className="w-3.5 h-3.5 text-primary" />
-          <span className="text-[10px] font-black uppercase tracking-wider">
+    <div className="space-y-8 animate-in fade-in duration-700 relative min-h-[80vh]" dir="rtl">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-primary/5 pb-6">
+        <div className="space-y-1.5 text-right">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center text-primary">
+              <LayoutDashboard className="w-4 h-4" />
+            </div>
+            <h1 className="text-2xl font-black text-foreground tracking-tight">نظرة عامة</h1>
+          </div>
+          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest opacity-60">مرحباً بكِ مجدداً في لوحة التحكم</p>
+        </div>
+
+        <div className="flex items-center justify-start gap-2.5 text-muted-foreground bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg border border-border/30 shadow-sm self-start">
+          <Clock className="w-4 h-4 text-primary/60" />
+          <span className="text-[11px] font-bold text-foreground">
             {currentDate || "جاري التحميل..."}
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      {/* Real Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {stats.map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden ring-1 ring-border/30">
-            <CardContent className="p-4 space-y-3">
-              <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", stat.color)}>
-                <stat.icon className="w-5 h-5" />
+          <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 hover:ring-primary/20 transition-all group">
+            <CardContent className="p-5 space-y-4">
+              <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500", stat.color)}>
+                <stat.icon className="w-6 h-6" />
               </div>
-              <div className="space-y-0.5">
-                <p className="text-muted-foreground text-[9px] font-black uppercase tracking-widest">{stat.label}</p>
-                <h3 className="text-lg font-black text-foreground">{stat.value}</h3>
+              <div className="space-y-1">
+                <p className="text-muted-foreground text-[10px] font-black uppercase tracking-tighter opacity-70">{stat.label}</p>
+                <div className="flex items-baseline gap-1.5">
+                  <h3 className="text-2xl font-black text-foreground tracking-tighter">{stat.value}</h3>
+                  <span className="text-[9px] font-bold text-muted-foreground/50">{stat.sub}</span>
+                </div>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Card className="border-none shadow-md bg-white/90 backdrop-blur-sm ring-1 ring-border/30">
-        <CardHeader className="pb-2 border-b border-border/20">
-          <CardTitle className="text-[10px] font-black uppercase text-primary tracking-widest">إجراءات سريعة</CardTitle>
-        </CardHeader>
-        <CardContent className="p-3 space-y-2">
-          {[
-            { label: 'إضافة منتج جديد', href: '/admin/products', color: 'text-primary bg-primary/5' },
-            { label: 'تحديث المنيو', href: '/admin/categories', color: 'text-accent bg-accent/5' },
-            { label: 'مراجعة التقييمات', href: '/admin/reviews', color: 'text-primary bg-primary/5' },
-            { label: 'تعديل ردود الذكاء', href: '/admin/ai', color: 'text-accent bg-accent/5' },
-          ].map((action, i) => (
-            <Link key={i} href={action.href}>
-              <div className={cn("flex items-center justify-between p-4 rounded-md active:scale-[0.98] transition-all border border-transparent hover:border-primary/20 shadow-sm", action.color)}>
-                <span className="text-[11px] font-black">{action.label}</span>
-                <ChevronLeft className="w-4 h-4 opacity-40" />
-              </div>
-            </Link>
-          ))}
-        </CardContent>
-      </Card>
+      {/* Quick Actions & Navigation */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
+          <CardHeader className="pb-3 border-b border-border/10 bg-primary/5">
+            <CardTitle className="text-[11px] font-black uppercase text-primary tracking-[0.2em] flex items-center gap-2">
+              <Plus className="w-3.5 h-3.5" />
+              إدارة سريعة للمحتوى
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {[
+              { label: 'إضافة منتج جديد للمنيو', href: '/admin/products', color: 'text-primary bg-primary/5 hover:bg-primary/10' },
+              { label: 'تحديث أقسام الأطباق', href: '/admin/categories', color: 'text-amber-700 bg-amber-50 hover:bg-amber-100' },
+              { label: 'مراجعة آراء العميلات', href: '/admin/reviews', color: 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' },
+              { label: 'تزويد المساعد بمعلومات', href: '/admin/ai', color: 'text-blue-700 bg-blue-50 hover:bg-blue-100' },
+            ].map((action, i) => (
+              <Link key={i} href={action.href}>
+                <div className={cn("flex items-center justify-between p-4 rounded-xl active:scale-[0.98] transition-all border border-transparent shadow-sm", action.color)}>
+                  <span className="text-[12px] font-black">{action.label}</span>
+                  <ChevronLeft className="w-4 h-4 opacity-40 group-hover:opacity-100" />
+                </div>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-md bg-white/95 backdrop-blur-sm ring-1 ring-border/20 overflow-hidden">
+          <CardHeader className="pb-3 border-b border-border/10 bg-secondary/10">
+            <CardTitle className="text-[11px] font-black uppercase text-foreground/70 tracking-[0.2em] flex items-center gap-2">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              روابط الوصول المباشر
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 flex flex-col justify-center h-full min-h-[200px] text-center space-y-4">
+             <div className="w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-2 border border-primary/10 shadow-inner">
+               <ShoppingBag className="w-7 h-7 text-primary/40" />
+             </div>
+             <p className="text-[11px] font-bold text-muted-foreground leading-relaxed px-4">
+               يمكنكِ دائماً معاينة كيف يظهر المتجر للعميلات من خلال زر العين في الأعلى أو الرابط أدناه.
+             </p>
+             <Link href="/" target="_blank">
+               <Button variant="outline" className="h-12 border-primary/20 text-primary font-black text-xs gap-2 px-8 rounded-full hover:bg-primary/5 shadow-sm">
+                 فتح المتجر للعملاء
+                 <ArrowUpRight className="w-3.5 h-3.5" />
+               </Button>
+             </Link>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Bottom Footer Info */}
+      <p className="text-center text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] pt-4">
+        نظام إدارة بوتيك شيف آية - الإصدار 1.0
+      </p>
     </div>
   );
 }
