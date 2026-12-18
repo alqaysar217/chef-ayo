@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
@@ -64,7 +65,7 @@ export default function AdminCategories() {
   const [sortField, setSortField] = useState<SortField>('order');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   
-  // Custom Modal States
+  // Dialog States for Actions (to prevent freezing)
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
@@ -83,10 +84,8 @@ export default function AdminCategories() {
   const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
   const { data: allProducts } = useCollection(productsQuery);
 
-  // Filter out soft-deleted items
   const categories = useMemo(() => allCategories?.filter(cat => !cat.isDeleted) || [], [allCategories]);
 
-  // Sort and Filter Logic
   const processedCategories = useMemo(() => {
     let filtered = categories.filter(c => 
       c.name_ar.includes(searchQuery) || c.name_en.toLowerCase().includes(searchQuery.toLowerCase())
@@ -152,15 +151,6 @@ export default function AdminCategories() {
   const handleSave = () => {
     if (!formData.name_ar || !formData.name_en) {
       toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى ملء الاسم بالعربي والإنجليزي.' });
-      return;
-    }
-
-    const isOrderDuplicate = categories?.some(cat => 
-      Number(cat.order) === Number(formData.order) && cat.id !== editingId
-    );
-
-    if (isOrderDuplicate) {
-      toast({ variant: 'destructive', title: 'رقم الترتيب موجود مسبقاً', description: `الرقم ${formData.order} مستخدم بالفعل.` });
       return;
     }
 
@@ -240,21 +230,21 @@ export default function AdminCategories() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-primary/5 pb-6">
+      <div className="flex items-center justify-between border-b border-primary/5 pb-6">
         <div>
           <h1 className="text-2xl font-black text-foreground tracking-tight">إدارة الأقسام</h1>
-          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">تنظيم وتصنيف المنيو لراحة العملاء</p>
+          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mt-1 opacity-70">تنظيم وتصنيف المنيو</p>
         </div>
         <Button 
           onClick={() => { resetForm(); setIsDialogOpen(true); }}
           className="bg-primary hover:bg-accent text-white h-12 px-6 rounded-md shadow-lg shadow-primary/20 active:scale-95 transition-all gap-2 font-black text-xs"
         >
           <Plus className="w-5 h-5" />
-          <span>إضافة قسم جديد</span>
+          <span>إضافة قسم</span>
         </Button>
       </div>
 
-      {/* Compact Search & Sort Row */}
+      {/* Row Search/Filter */}
       <div className="flex items-center gap-2">
         <div className="relative flex-grow">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
@@ -270,7 +260,6 @@ export default function AdminCategories() {
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="h-14 px-4 bg-white/80 border-border/40 text-primary gap-2 font-black text-[10px] uppercase shadow-sm">
               <Filter className="w-4 h-4" />
-              <span className="hidden sm:inline">خيارات الفرز</span>
               <ArrowUpDown className="w-3 h-3 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
@@ -286,93 +275,57 @@ export default function AdminCategories() {
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border/10" />
             <DropdownMenuItem onClick={() => setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc')} className="gap-2 text-[11px] font-black text-primary cursor-pointer py-3">
-              <ArrowUpDown className="w-4 h-4" /> {sortDirection === 'asc' ? 'تبديل لتنازلي' : 'تبديل لتصاعدي'}
+              <ArrowUpDown className="w-4 h-4" /> تبديل اتجاه الفرز
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      {/* Add/Edit Dialog */}
+      {/* Main Add/Edit Category Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if(!open) resetForm(); }}>
-        <DialogContent className="p-0 border-none bg-white overflow-hidden rounded-xl animate-in zoom-in-95 duration-300">
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
           <div className="p-6 space-y-6">
             <DialogHeader className="border-b border-border/10 pb-4 mb-2">
                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
                 <Grid className="w-4 h-4" />
-                {editingId ? 'تعديل بيانات القسم' : 'إضافة قسم جديد للمنيو'}
+                {editingId ? 'تعديل بيانات القسم' : 'إضافة قسم جديد'}
               </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-5">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <Type className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الاسم بالعربي</label>
-                  </div>
-                  <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="h-12 text-[12px] font-bold bg-background border-border/40" placeholder="مثال: الحلويات" />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <Type className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الاسم بالإنجليزي</label>
-                  </div>
-                  <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="h-12 text-[12px] font-bold bg-background border-border/40" placeholder="e.g. Desserts" />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
-                  </div>
-                  <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} className="h-12 text-[12px] font-bold bg-background border-border/40" />
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 px-1">
-                    <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">صورة القسم</label>
-                  </div>
-                  
-                  <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-secondary/5 group hover:border-primary/40 transition-colors relative">
-                    {formData.image ? (
-                      <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
-                        <img src={formData.image} alt="Preview" className="w-full h-full object-contain" />
-                        <button 
-                          onClick={() => setFormData({...formData, image: ''})}
-                          className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full hover:bg-destructive transition-colors"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-3 text-muted-foreground py-4">
-                        {isProcessingImage ? <Loader2 className="w-10 h-10 animate-spin text-primary/60" /> : <Upload className="w-10 h-10 opacity-20" />}
-                        <p className="text-[10px] font-bold uppercase tracking-tight text-center">
-                          {isProcessingImage ? 'جاري التحويل...' : 'انقري لرفع صورة'}
-                        </p>
-                      </div>
-                    )}
-                    <input 
-                      type="file" 
-                      ref={fileInputRef}
-                      className="absolute inset-0 opacity-0 cursor-pointer" 
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      disabled={isProcessingImage}
-                    />
-                  </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">الاسم بالعربي</label>
+                <Input value={formData.name_ar} onChange={e => setFormData({...formData, name_ar: e.target.value})} className="h-12 text-[12px] font-bold bg-white border-border/40" placeholder="مثال: الحلويات" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">الاسم بالإنجليزي</label>
+                <Input value={formData.name_en} onChange={e => setFormData({...formData, name_en: e.target.value})} className="h-12 text-[12px] font-bold bg-white border-border/40" placeholder="e.g. Desserts" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رقم الترتيب</label>
+                <Input type="number" value={formData.order} onChange={e => setFormData({...formData, order: parseInt(e.target.value) || 1})} className="h-12 text-[12px] font-bold bg-white border-border/40" />
+              </div>
+              <div className="space-y-3">
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">صورة القسم</label>
+                <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-white relative">
+                  {formData.image ? (
+                    <div className="relative w-32 h-32 rounded-md overflow-hidden shadow-md ring-2 ring-primary/20 bg-white">
+                      <img src={formData.image} alt="Preview" className="w-full h-full object-contain" />
+                      <button onClick={() => setFormData({...formData, image: ''})} className="absolute top-1 right-1 bg-black/60 text-white p-1.5 rounded-full"><X className="w-3.5 h-3.5" /></button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 py-4 text-muted-foreground">
+                      {isProcessingImage ? <Loader2 className="w-10 h-10 animate-spin text-primary/60" /> : <Upload className="w-10 h-10 opacity-20" />}
+                      <p className="text-[10px] font-bold uppercase tracking-tight">ارفعي صورة للقسم</p>
+                    </div>
+                  )}
+                  <input type="file" ref={fileInputRef} className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleImageUpload} disabled={isProcessingImage} />
                 </div>
               </div>
             </div>
 
             <div className="flex gap-3 pt-4 border-t border-border/10">
-              <Button 
-                onClick={handleSave} 
-                disabled={isProcessingImage}
-                className="flex-grow bg-primary hover:bg-accent text-white text-[12px] font-black h-14 shadow-md gap-3"
-              >
+              <Button onClick={handleSave} disabled={isProcessingImage} className="flex-grow bg-primary hover:bg-accent text-white text-[12px] font-black h-14 shadow-md gap-3">
                 {isProcessingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                 <span>حفظ البيانات</span>
               </Button>
@@ -382,7 +335,65 @@ export default function AdminCategories() {
         </DialogContent>
       </Dialog>
 
-      {/* List */}
+      {/* Confirmation Dialogs for Category Actions */}
+      <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center shadow-inner bg-rose-50 text-primary">
+                  <AlertTriangle className="w-10 h-10" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black text-foreground">تأكيد النقل للمحذوفات؟</h3>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    هل أنتِ متأكدة من نقل القسم "{itemToConfirm?.name_ar}" للمحذوفات؟
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button onClick={confirmDelete} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
+                  تأكيد العملية
+                </Button>
+                <Button variant="ghost" onClick={() => setShowConfirmModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
+                  تراجع
+                </Button>
+              </div>
+           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showActivateModal} onOpenChange={setShowConfirmActivateModal}>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className={cn(
+                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
+                  itemToConfirm?.active ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"
+                )}>
+                  {itemToConfirm?.active ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />}
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black text-foreground">
+                    {itemToConfirm?.active ? 'إيقاف تنشيط القسم؟' : 'تنشيط القسم؟'}
+                  </h3>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    هل تودين {itemToConfirm?.active ? 'إخفاء' : 'إظهار'} قسم "{itemToConfirm?.name_ar}" للعملاء في المنيو؟
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button onClick={confirmToggleActive} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
+                  تأكيد العملية
+                </Button>
+                <Button variant="ghost" onClick={() => setShowConfirmActivateModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
+                  تراجع
+                </Button>
+              </div>
+           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Categories List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
           [1,2,3].map(i => <div key={i} className="h-24 bg-white/50 animate-pulse rounded-md" />)
@@ -428,29 +439,14 @@ export default function AdminCategories() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl">
                     <DropdownMenuItem onClick={() => handleEdit(cat)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
-                      <Edit className="w-4 h-4 text-primary" />
-                      تعديل البيانات
+                      <Edit className="w-4 h-4 text-primary" /> تعديل القسم
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => openActivateConfirm(cat)} className="gap-3 py-3 text-[11px] font-black cursor-pointer">
-                      {cat.active ? (
-                        <>
-                          <EyeOff className="w-4 h-4 text-amber-500" />
-                          إيقاف التنشيط
-                        </>
-                      ) : (
-                        <>
-                          <Eye className="w-4 h-4 text-emerald-500" />
-                          تنشيط القسم
-                        </>
-                      )}
+                      {cat.active ? <><EyeOff className="w-4 h-4 text-amber-500" /> إيقاف التنشيط</> : <><Eye className="w-4 h-4 text-emerald-500" /> تنشيط القسم</>}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-border/20" />
-                    <DropdownMenuItem 
-                      onClick={() => openDeleteModal(cat)} 
-                      className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      نقل للمحذوفات
+                    <DropdownMenuItem onClick={() => openDeleteModal(cat)} className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5">
+                      <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -459,55 +455,6 @@ export default function AdminCategories() {
           ))
         )}
       </div>
-
-      {/* Unified Confirmation Modal for Actions */}
-      {(showConfirmModal || showActivateModal) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-5 animate-in fade-in duration-300">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }} />
-          <div className="relative bg-white w-full max-w-[400px] rounded-xl shadow-2xl overflow-hidden border border-primary/10 animate-in zoom-in-95 duration-300">
-            <div className="relative z-10 p-8 space-y-6">
-              <div className="flex flex-col items-center text-center space-y-4">
-                <div className={cn(
-                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
-                  showConfirmModal ? "bg-rose-50 text-primary" : "bg-amber-50 text-amber-500"
-                )}>
-                  {showConfirmModal ? <AlertTriangle className="w-10 h-10" /> : (itemToConfirm?.active ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />)}
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-black text-foreground">
-                    {showConfirmModal ? 'تأكيد النقل للمحذوفات؟' : (itemToConfirm?.active ? 'إيقاف تنشيط القسم؟' : 'تنشيط القسم؟')}
-                  </h3>
-                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
-                    {showConfirmModal 
-                      ? `هل أنتِ متأكدة من نقل "${itemToConfirm?.name_ar}" للمحذوفات؟`
-                      : `هل تودين ${itemToConfirm?.active ? 'إخفاء' : 'إظهار'} قسم "${itemToConfirm?.name_ar}" للعملاء في المنيو؟`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <Button 
-                  onClick={showConfirmModal ? confirmDelete : confirmToggleActive}
-                  className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all"
-                >
-                  تأكيد العملية
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }}
-                  className="w-full h-12 text-muted-foreground font-bold text-xs"
-                >
-                  تراجع
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      
-      <p className="text-center text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] pt-8">
-        الأرقام بالإنجليزية لضمان دقة التنظيم
-      </p>
     </div>
   );
 }

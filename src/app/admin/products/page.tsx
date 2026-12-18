@@ -79,7 +79,7 @@ export default function AdminProducts() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
   
-  // Confirmation Modal States
+  // Modals States using official Dialog components to prevent freezing
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
@@ -239,7 +239,7 @@ export default function AdminProducts() {
     setIsDialogOpen(true);
   };
 
-  // Actions with Confirmation
+  // Actions with Confirmation Modals (Dialog based)
   const openActivateConfirm = (product: any) => {
     setItemToConfirm(product);
     setShowConfirmActivateModal(true);
@@ -338,7 +338,7 @@ export default function AdminProducts() {
         </Select>
       </div>
 
-      {/* Dialog for Add/Edit */}
+      {/* Main Dialog for Add/Edit - Fixed to support scrolling and outside click */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => { if(!open) resetForm(); setIsDialogOpen(open); }}>
         <DialogContent className="p-0 border-none bg-background shadow-2xl max-w-[92vw] sm:max-w-[500px] h-[90vh] flex flex-col rounded-xl overflow-hidden" dir="rtl">
           <ScrollArea className="flex-grow p-6">
@@ -465,11 +465,13 @@ export default function AdminProducts() {
                     value={formData.rating} 
                     onChange={e => {
                       const val = e.target.value;
+                      // Allow digits and one decimal point for fluid typing
                       if (val === '' || /^[0-5]?(\.\d?)?$/.test(val)) {
                         setFormData({...formData, rating: val as any});
                       }
                     }} 
                     onBlur={() => {
+                      // Final validation on blur
                       let val = parseFloat(formData.rating as any);
                       if (isNaN(val)) val = 0;
                       if (val > 5) val = 5.0;
@@ -674,50 +676,63 @@ export default function AdminProducts() {
         )}
       </div>
 
-      {/* Unified Confirmation Modal for Actions */}
-      {(showConfirmModal || showActivateModal) && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-5 animate-in fade-in duration-300">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }} />
-          <div className="relative bg-white w-full max-w-[400px] rounded-xl shadow-2xl overflow-hidden border border-primary/10 animate-in zoom-in-95 duration-300">
-            <div className="relative z-10 p-8 space-y-6">
+      {/* Confirmation Modals - Re-implemented using official Dialog to prevent UI freezing */}
+      <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
               <div className="flex flex-col items-center text-center space-y-4">
-                <div className={cn(
-                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
-                  showConfirmModal ? "bg-rose-50 text-primary" : "bg-amber-50 text-amber-500"
-                )}>
-                  {showConfirmModal ? <AlertTriangle className="w-10 h-10" /> : (itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />)}
+                <div className="w-20 h-20 rounded-full flex items-center justify-center shadow-inner bg-rose-50 text-primary">
+                  <AlertTriangle className="w-10 h-10" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-lg font-black text-foreground">
-                    {showConfirmModal ? 'تأكيد النقل للمحذوفات؟' : (itemToConfirm?.available ? 'إخفاء المنتج؟' : 'تنشيط المنتج؟')}
-                  </h3>
+                  <h3 className="text-lg font-black text-foreground">تأكيد النقل للمحذوفات؟</h3>
                   <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
-                    {showConfirmModal 
-                      ? `هل أنتِ متأكدة من نقل "${itemToConfirm?.name_ar}" للمحذوفات؟`
-                      : `هل تودين ${itemToConfirm?.available ? 'إخفاء' : 'إظهار'} المنتج "${itemToConfirm?.name_ar}" للعملاء في المنيو؟`}
+                    هل أنتِ متأكدة من نقل المنتج "{itemToConfirm?.name_ar}" للمحذوفات؟
                   </p>
                 </div>
               </div>
-
               <div className="flex flex-col gap-3">
-                <Button 
-                  onClick={showConfirmModal ? confirmDelete : confirmToggleAvailable}
-                  className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all"
-                >
+                <Button onClick={confirmDelete} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
                   تأكيد العملية
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  onClick={() => { setShowConfirmModal(false); setShowConfirmActivateModal(false); }}
-                  className="w-full h-12 text-muted-foreground font-bold text-xs"
-                >
+                <Button variant="ghost" onClick={() => setShowConfirmModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
                   تراجع
                 </Button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showActivateModal} onOpenChange={setShowConfirmActivateModal}>
+        <DialogContent className="p-0 border-none bg-background shadow-2xl rounded-xl overflow-hidden" dir="rtl">
+           <div className="p-8 space-y-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className={cn(
+                  "w-20 h-20 rounded-full flex items-center justify-center shadow-inner",
+                  itemToConfirm?.available ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"
+                )}>
+                  {itemToConfirm?.available ? <EyeOff className="w-10 h-10" /> : <Eye className="w-10 h-10" />}
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black text-foreground">
+                    {itemToConfirm?.available ? 'إخفاء المنتج؟' : 'تنشيط المنتج؟'}
+                  </h3>
+                  <p className="text-[12px] font-bold text-muted-foreground leading-relaxed">
+                    هل تودين {itemToConfirm?.available ? 'إخفاء' : 'إظهار'} المنتج "{itemToConfirm?.name_ar}" للعملاء في المنيو؟
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button onClick={confirmToggleAvailable} className="w-full h-14 bg-primary hover:bg-accent text-white font-black text-sm shadow-lg active:scale-95 transition-all">
+                  تأكيد العملية
+                </Button>
+                <Button variant="ghost" onClick={() => setShowConfirmActivateModal(false)} className="w-full h-12 text-muted-foreground font-bold text-xs">
+                  تراجع
+                </Button>
+              </div>
+           </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
