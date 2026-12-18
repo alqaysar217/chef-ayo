@@ -60,7 +60,7 @@ export default function AdminSettings() {
 
     setIsLoading(true);
     try {
-      // 1. Re-authenticate user for security
+      // 1. Re-authenticate user for security before changing password
       const credential = EmailAuthProvider.credential(user.email, passwords.current);
       await reauthenticateWithCredential(user as User, credential);
 
@@ -89,6 +89,7 @@ export default function AdminSettings() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 relative z-10" dir="rtl">
+      {/* Background Pattern Section - Internal Pattern */}
       <div className="flex items-center gap-3 border-b border-border/10 pb-6">
         <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center text-primary shadow-sm border border-primary/5">
           <Settings className="w-6 h-6" />
@@ -172,7 +173,7 @@ export default function AdminSettings() {
             <div className="bg-amber-50/50 border border-amber-200/50 p-4 rounded-md flex gap-4 text-right">
                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                <p className="text-[10px] font-bold text-amber-800 leading-relaxed">
-                 عند تغيير كلمة المرور، سيتم التحقق من هويتكِ لضمان أمان حسابكِ.
+                 للحفاظ على أمان حسابكِ، سيطلب النظام التحقق من كلمة المرور الحالية قبل السماح بتعيين كلمة مرور جديدة.
                </p>
             </div>
 

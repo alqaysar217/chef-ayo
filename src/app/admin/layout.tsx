@@ -63,6 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  // لصفحة تسجيل الدخول، لا نعرض القائمة الجانبية أو الهيدر الإداري
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
@@ -86,6 +87,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-tajawal relative overflow-hidden" dir="rtl">
+      {/* Geometric Background Pattern for the whole layout */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -187,7 +189,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      {/* Spacer to prevent content from going under the fixed header */}
+      {/* Content Spacer */}
       <div className="h-4" />
 
       <main className="flex-grow p-5 pb-20 relative z-10">

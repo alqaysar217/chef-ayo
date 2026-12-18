@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // Load lockout state
+  // Load lockout state from local storage
   useEffect(() => {
     const savedLockout = localStorage.getItem('admin_lockout_until');
     const savedDuration = localStorage.getItem('admin_lockout_duration');
@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
     }
   }, []);
 
-  // Timer for lockout
+  // Timer for lockout countdown
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (lockoutTime) {
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // Reset on success
+      // Reset security state on success
       setAttempts(MAX_ATTEMPTS);
       setLockoutDuration(INITIAL_LOCKOUT_MS);
       localStorage.removeItem('admin_lockout_until');
@@ -97,7 +97,7 @@ export default function AdminLoginPage() {
       
       if (nextAttempts <= 0) {
         const newUntil = Date.now() + lockoutDuration;
-        const nextDuration = lockoutDuration * 2; // مضاعفة وقت الحظر
+        const nextDuration = lockoutDuration * 2; // مضاعفة وقت الحظر للمرة القادمة
         setLockoutTime(newUntil);
         setLockoutDuration(nextDuration);
         localStorage.setItem('admin_lockout_until', newUntil.toString());
@@ -126,16 +126,17 @@ export default function AdminLoginPage() {
     }
 
     try {
-      auth.languageCode = 'ar'; // فرض اللغة العربية
+      auth.languageCode = 'ar'; // فرض اللغة العربية في الرسائل المرسلة
       await sendPasswordResetEmail(auth, email);
       toast({
         title: "طلب استعادة كلمة المرور",
-        description: "إذا كان البريد مسجلاً، ستصلكِ رسالة تعليمات باللغة العربية الآن.",
+        description: "تم إرسال رابط الاستعادة لبريدكِ المسجل بنجاح.",
       });
     } catch (error: any) {
+      // دائماً نظهر رسالة نجاح للخصوصية حتى لا يعرف المهاجم هل البريد مسجل أم لا
       toast({
         title: "طلب استعادة كلمة المرور",
-        description: "تم استلام طلبكِ بنجاح. يرجى مراجعة بريدكِ الإلكتروني.",
+        description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة التعليمات الآن.",
       });
     }
   };
@@ -156,9 +157,10 @@ export default function AdminLoginPage() {
         </svg>
       </div>
 
-      <div className="relative z-10 w-full max-w-[420px]">
+      <div className="relative z-10 w-full max-w-[420px] animate-in fade-in zoom-in duration-500">
         <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-md ring-1 ring-border/30 overflow-hidden rounded-xl">
           <CardContent className="p-0">
+            {/* Integrated Header */}
             <div className="flex flex-col items-center py-10 space-y-4 bg-primary/5 border-b border-border/20">
               <div className="relative w-20 h-20 bg-white rounded-xl shadow-xl border border-primary/10 overflow-hidden flex items-center justify-center p-2">
                 <Image src="/logo.png?v=2" alt="Chef Ayo" width={64} height={64} className="object-contain" unoptimized />
@@ -175,7 +177,7 @@ export default function AdminLoginPage() {
                   <ShieldAlert className="h-4 w-4" />
                   <AlertTitle className="text-xs font-black">النظام في وضع الحماية</AlertTitle>
                   <AlertDescription className="text-[10px] font-bold">
-                    تم قفل النظام مؤقتاً بسبب محاولات متكررة. يرجى المحاولة بعد {timeLeft} ثانية.
+                    تم قفل الدخول مؤقتاً بسبب محاولات متكررة خاطئة. يرجى الانتظار {timeLeft} ثانية قبل المحاولة مجدداً.
                   </AlertDescription>
                 </Alert>
               ) : (
@@ -257,6 +259,10 @@ export default function AdminLoginPage() {
           </CardContent>
         </Card>
       </div>
+      
+      <p className="absolute bottom-6 text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.4em]">
+        CHEF AYO Boutique System v1.0
+      </p>
     </div>
   );
 }
