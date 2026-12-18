@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -16,7 +17,8 @@ import {
   X,
   Eye,
   Loader2,
-  Trash2
+  Trash2,
+  Image as ImageIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -73,6 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin', label: 'الرئيسية', icon: LayoutDashboard },
     { href: '/admin/categories', label: 'الأقسام', icon: Grid },
     { href: '/admin/products', label: 'المنتجات', icon: ShoppingBag },
+    { href: '/admin/banners', label: 'البنرات المتحركة', icon: ImageIcon },
     { href: '/admin/reviews', label: 'الآراء', icon: Star },
     { href: '/admin/ai', label: 'ذكاء الشيف', icon: BrainCircuit },
     { href: '/admin/trash', label: 'المحذوفات', icon: Trash2 },

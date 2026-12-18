@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
@@ -85,10 +86,16 @@ export default function AdminCategories() {
     active: true
   });
 
-  const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
   const { data: allCategories, isLoading } = useCollection(categoriesQuery);
 
-  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
   const { data: allProducts } = useCollection(productsQuery);
 
   const categories = useMemo(() => allCategories?.filter(cat => !cat.isDeleted) || [], [allCategories]);

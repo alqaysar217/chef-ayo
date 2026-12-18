@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
@@ -21,10 +22,13 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function HomePage() {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
   const { toast } = useToast();
+  const firestore = useFirestore();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
@@ -33,17 +37,33 @@ export default function HomePage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
 
-  const banners = [
-    '/paner-1.png',
-    '/paner-2.png',
-    '/paner-3.png',
-    '/paner-4.png',
-    '/paner-5.png',
-    '/paner-6.png',
-    '/paner-7.png',
-    '/paner-8.png',
-    '/paner-9.png',
-  ];
+  // Fetch Banners from Firestore with safety check
+  const bannersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'banners');
+  }, [firestore]);
+  const { data: dbBanners, isLoading: bannersLoading } = useCollection(bannersQuery);
+
+  const banners = useMemo(() => {
+    if (!dbBanners || dbBanners.length === 0) {
+      // Fallback to hardcoded banners if DB is empty or loading
+      return [
+        '/paner-1.png',
+        '/paner-2.png',
+        '/paner-3.png',
+        '/paner-4.png',
+        '/paner-5.png',
+        '/paner-6.png',
+        '/paner-7.png',
+        '/paner-8.png',
+        '/paner-9.png',
+      ];
+    }
+    return dbBanners
+      .filter(b => b.active)
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map(b => b.image);
+  }, [dbBanners]);
 
   useEffect(() => {
     setMounted(true);
@@ -85,8 +105,7 @@ export default function HomePage() {
       images: ['/dept-1.png', '/dept-2.png', '/dept-5.png'],
       rating: 4.8,
       reviews: [
-        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' },
-        { name: 'زينب علي', comment: 'أفضل كيكة جربتها، خفيفة جداً ولذيذة.' }
+        { name: 'فاطمة الزهراء', comment: 'الطعم خيالي والتغليف يجنن، شكراً شيف آية!' }
       ],
       categoryId: 'cakes',
       category_name: t('cakes')
@@ -103,38 +122,6 @@ export default function HomePage() {
       rating: 4.9,
       reviews: [
         { name: 'مريم جاسم', comment: 'ورق عنب حامض ونفس اللي أحبه بالضبط.' }
-      ],
-      categoryId: 'main',
-      category_name: t('mainDishes')
-    },
-    {
-      id: 'p3',
-      name_ar: 'فتة ورق عنب',
-      name_en: 'Grape Leaves Fatteh',
-      description_ar: 'فتة ورق العنب اللذيذة مع الصوص الخاص والرمان والخبز المقرمش واللبن.',
-      description_en: 'Delicious grape leaves fatteh with special sauce, pomegranate, and crispy bread.',
-      price: 8500,
-      priceOnRequest: false,
-      images: ['/dept-3.png', '/dept-4.png'],
-      rating: 4.7,
-      reviews: [
-        { name: 'سارة خالد', comment: 'منعشة جداً والرمان يضيف نكهة رهيبة.' }
-      ],
-      categoryId: 'appetizers',
-      category_name: t('appetizers')
-    },
-    {
-      id: 'p4',
-      name_ar: 'مندي',
-      name_en: 'Mandi',
-      description_ar: 'طبق المندي التقليدي المطهو بعناية مع الأرز المتبل واللحم أو الدجاج المحمر.',
-      description_en: 'Traditional Mandi dish carefully cooked with seasoned rice and roasted chicken.',
-      price: 13000,
-      priceOnRequest: false,
-      images: ['/dept-4.png', '/dept-6.png'],
-      rating: 4.6,
-      reviews: [
-        { name: 'نور الهدى', comment: 'مناسبة جداً للعزائم والتقديم مرتب.' }
       ],
       categoryId: 'main',
       category_name: t('mainDishes')
@@ -171,7 +158,7 @@ export default function HomePage() {
     addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
     toast({
       title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
-      description: language === 'ar' ? `تمت إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
+      description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
     });
   };
 
@@ -182,15 +169,10 @@ export default function HomePage() {
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="thin-line-pattern-home" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
-              {/* Thin Triangles */}
               <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
               <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
-              
-              {/* Thin Circles */}
               <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
               <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
-              
-              {/* Intersecting Thin Lines */}
               <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
             </pattern>
           </defs>
@@ -200,7 +182,7 @@ export default function HomePage() {
 
       <div className="relative z-10 w-full">
         <section className="px-4 pt-6 space-y-4 relative group">
-          {!mounted ? (
+          {!mounted || bannersLoading ? (
             <div className="w-full aspect-[16/8] rounded-md bg-secondary/10 animate-pulse flex items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
@@ -235,16 +217,20 @@ export default function HomePage() {
                     </CarouselItem>
                   ))}
                 </CarouselContent>
-                <div className="hidden md:block">
-                  <button onClick={() => api?.scrollPrev()} className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronLeft className="h-6 w-6" /></button>
-                  <button onClick={() => api?.scrollNext()} className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronRight className="h-6 w-6" /></button>
-                </div>
+                {banners.length > 1 && (
+                  <div className="hidden md:block">
+                    <button onClick={() => api?.scrollPrev()} className="absolute left-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronLeft className="h-6 w-6" /></button>
+                    <button onClick={() => api?.scrollNext()} className="absolute right-6 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10"><ChevronRight className="h-6 w-6" /></button>
+                  </div>
+                )}
               </Carousel>
-              <div className="flex justify-center items-center gap-1.5 pb-2">
-                {banners.map((_, i) => (
-                  <button key={`dot-${i}`} onClick={() => api?.scrollTo(i)} className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} />
-                ))}
-              </div>
+              {banners.length > 1 && (
+                <div className="flex justify-center items-center gap-1.5 pb-2">
+                  {banners.map((_, i) => (
+                    <button key={`dot-${i}`} onClick={() => api?.scrollTo(i)} className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} />
+                  ))}
+                </div>
+              )}
             </>
           )}
         </section>
@@ -405,7 +391,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
             isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
           )}
         >
-          <Heart className={cn("w-3.5 h-3.5", isFav && "fill-current")} />
+          <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
       

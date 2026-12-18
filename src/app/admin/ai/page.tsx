@@ -37,7 +37,10 @@ export default function AdminAIKnowledge() {
     category: 'عام'
   });
 
-  const knowledgeQuery = useMemoFirebase(() => collection(firestore, 'knowledge_base'), [firestore]);
+  const knowledgeQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'knowledge_base');
+  }, [firestore]);
   const { data: knowledge, isLoading } = useCollection(knowledgeQuery);
 
   const handleSave = () => {

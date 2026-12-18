@@ -30,10 +30,16 @@ export default function AdminDashboard() {
     }));
   }, []);
 
-  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
   const { data: products } = useCollection(productsQuery);
 
-  const reviewsQuery = useMemoFirebase(() => collection(firestore, 'reviews'), [firestore]);
+  const reviewsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'reviews');
+  }, [firestore]);
   const { data: reviews } = useCollection(reviewsQuery);
 
   const stats = [

@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Category": {
@@ -76,6 +77,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "content"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Hero section slide banners",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "image": { "type": "string" },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["image", "active"]
     }
   },
   "firestore": {
@@ -98,6 +112,10 @@
     "/knowledge_base/{infoId}": {
       "schema": "KnowledgeBase",
       "description": "Knowledge entries for AI assistant"
+    },
+    "/banners/{bannerId}": {
+      "schema": "Banner",
+      "description": "Collection of home page slider banners"
     }
   },
   "auth": {

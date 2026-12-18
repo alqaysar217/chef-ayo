@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -30,12 +31,18 @@ export default function AdminTrash() {
   const [showHardDeleteModal, setShowHardDeleteModal] = useState(false);
   const [itemToHardDelete, setItemToHardDelete] = useState<any>(null);
 
-  // Queries for soft-deleted items
-  const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
+  // Queries for soft-deleted items with safety check
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
   const { data: allCategories, isLoading: catLoading } = useCollection(categoriesQuery);
   const deletedCategories = allCategories?.filter(cat => cat.isDeleted);
 
-  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
   const { data: allProducts, isLoading: prodLoading } = useCollection(productsQuery);
   const deletedProducts = allProducts?.filter(prod => prod.isDeleted);
 

@@ -26,7 +26,10 @@ export default function AdminReviews() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const reviewsQuery = useMemoFirebase(() => collection(firestore, 'reviews'), [firestore]);
+  const reviewsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'reviews');
+  }, [firestore]);
   const { data: reviews, isLoading } = useCollection(reviewsQuery);
 
   const handleApprove = (id: string, currentStatus: boolean) => {
