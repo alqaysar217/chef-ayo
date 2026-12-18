@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   const firestore = useFirestore();
 
   useEffect(() => {
-    // Ensure English numerals for dates
+    // English numerals for dates
     setCurrentDate(new Date().toLocaleDateString('en-US', { 
       weekday: 'long', 
       year: 'numeric', 
@@ -45,7 +45,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6 relative min-h-[80vh]">
       <div className="space-y-1.5 text-right">
-        <h1 className="text-xl font-black text-foreground">مرحباً شيف آية</h1>
+        <h1 className="text-xl font-black text-foreground">أهلاً بكِ في الإدارة</h1>
         <div className="flex items-center justify-start gap-2 text-muted-foreground bg-white/50 backdrop-blur-sm w-fit px-3 py-1 rounded-md border border-border/20 shadow-sm">
           <Clock className="w-3.5 h-3.5 text-primary" />
           <span className="text-[10px] font-black uppercase tracking-wider">
