@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -57,23 +58,31 @@ export default function HomePage() {
   }, [firestore]);
   const { data: productsData } = useCollection(productsQuery);
 
+  // منطق معالجة البنرات: عرض البيانات الحقيقية إذا وجدت، أو العودة للافتراضي عند الضرورة القصوى
   const banners = useMemo(() => {
-    if (!dbBanners || dbBanners.length === 0) {
+    if (dbBanners && dbBanners.length > 0) {
+      const realBanners = dbBanners
+        .filter(b => b.active !== false && !b.isDeleted)
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      
+      if (realBanners.length > 0) return realBanners;
+    }
+    
+    // صور افتراضية فقط إذا كانت قاعدة البيانات فارغة تماماً ولم تعد في حالة تحميل
+    if (!bannersLoading) {
       return [
-        { image: '/paner-1.png', linkType: 'none' },
-        { image: '/paner-2.png', linkType: 'none' },
-        { image: '/paner-3.png', linkType: 'none' },
+        { id: 'p1', image: '/paner-1.png', linkType: 'none' },
+        { id: 'p2', image: '/paner-2.png', linkType: 'none' },
+        { id: 'p3', image: '/paner-3.png', linkType: 'none' },
       ];
     }
-    return dbBanners
-      .filter(b => b.active && !b.isDeleted)
-      .sort((a, b) => (a.order || 0) - (b.order || 0));
-  }, [dbBanners]);
+    return [];
+  }, [dbBanners, bannersLoading]);
 
   const categories = useMemo(() => {
     if (!dbCategories || dbCategories.length === 0) return [];
     return dbCategories
-      .filter(c => c.active && !c.isDeleted)
+      .filter(c => c.active !== false && !c.isDeleted)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [dbCategories]);
 
@@ -157,25 +166,37 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 w-full">
-        <section className="px-4 pt-6 space-y-4 relative group">
+        {/* Banner Section - Optimized with Fixed Height Basis */}
+        <section className="px-4 pt-6 space-y-4 relative group min-h-[160px]">
           {!mounted || bannersLoading ? (
-            <div className="w-full aspect-[16/8] rounded-md bg-transparent animate-pulse flex items-center justify-center">
+            <div className="w-full aspect-[16/8] rounded-md bg-white/40 animate-pulse flex items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
             </div>
-          ) : (
+          ) : banners.length > 0 ? (
             <>
               <Carousel 
-                key={banners.length}
+                key={`banner-carousel-${banners.length}`}
                 setApi={setApi}
                 plugins={[Autoplay({ delay: 4000, stopOnInteraction: false })]}
                 opts={{ align: "start", loop: true }}
-                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-transparent"
+                className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-white/10"
               >
                 <CarouselContent className="-ml-0">
                   {banners.map((banner: any, index) => (
-                    <CarouselItem key={`banner-${index}`} className="pl-0 basis-full">
-                      <div onClick={() => handleBannerClick(banner)} className={cn("relative aspect-[16/8] w-full bg-transparent transition-opacity active:opacity-80 cursor-pointer", banner.linkType === 'none' && "cursor-default active:opacity-100")}>
-                        <img src={banner.image} alt={banner.title || `Chef Ayo Banner ${index + 1}`} className="absolute inset-0 w-full h-full object-cover" loading={index === 0 ? "eager" : "lazy"} />
+                    <CarouselItem key={banner.id || `banner-${index}`} className="pl-0 basis-full">
+                      <div 
+                        onClick={() => handleBannerClick(banner)} 
+                        className={cn(
+                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden rounded-md", 
+                          banner.linkType === 'none' && "cursor-default active:opacity-100"
+                        )}
+                      >
+                        <img 
+                          src={banner.image} 
+                          alt="" 
+                          className="w-full h-full object-cover" 
+                          loading={index === 0 ? "eager" : "lazy"} 
+                        />
                       </div>
                     </CarouselItem>
                   ))}
@@ -184,14 +205,19 @@ export default function HomePage() {
               {banners.length > 1 && (
                 <div className="flex justify-center items-center gap-1.5 pb-2">
                   {banners.map((_, i) => (
-                    <button key={`dot-${i}`} onClick={() => api?.scrollTo(i)} className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} />
+                    <button 
+                      key={`dot-${i}`} 
+                      onClick={() => api?.scrollTo(i)} 
+                      className={cn("h-1 rounded-full transition-all duration-300", current === i ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/40")} 
+                    />
                   ))}
                 </div>
               )}
             </>
-          )}
+          ) : null}
         </section>
 
+        {/* Categories Section */}
         <section className="mt-4 px-4">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -232,6 +258,7 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Featured Products */}
         <section className="mt-4 px-4 py-4">
           <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
             <h2 className="text-xl font-black text-foreground">{t('featuredTitle')}</h2>
@@ -254,6 +281,7 @@ export default function HomePage() {
         </section>
       </div>
 
+      {/* Product Detail Modal */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col" dir="rtl">
           {selectedProduct && (
