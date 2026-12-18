@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -59,19 +58,19 @@ export default function HomePage() {
   }, [firestore]);
   const { data: productsData } = useCollection(productsQuery);
 
+  // تصفية وتجهيز البنرات الحقيقية مع استبعاد أي بيانات غير صالحة
   const banners = useMemo(() => {
-    if (dbBanners && dbBanners.length > 0) {
-      const realBanners = dbBanners
-        .filter(b => b.active !== false && !b.isDeleted)
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
-      
-      if (realBanners.length > 0) return realBanners;
+    const validBanners = dbBanners?.filter(b => b.active !== false && !b.isDeleted && b.image) || [];
+    
+    if (validBanners.length > 0) {
+      return validBanners.sort((a, b) => (a.order || 0) - (b.order || 0));
     }
     
+    // بيانات تجريبية في حالة عدم وجود بنرات (لأغراض التشخيص)
     if (!bannersLoading && mounted) {
       return [
-        { id: 'p1', image: 'https://picsum.photos/seed/1/800/400', linkType: 'none' },
-        { id: 'p2', image: 'https://picsum.photos/seed/2/800/400', linkType: 'none' },
+        { id: 'diag-1', image: 'https://picsum.photos/seed/diag1/800/400', title: 'Diagnostic 1', linkType: 'none' },
+        { id: 'diag-2', image: 'https://picsum.photos/seed/diag2/800/400', title: 'Diagnostic 2', linkType: 'none' },
       ];
     }
     return [];
@@ -97,12 +96,16 @@ export default function HomePage() {
     if (!api) return;
     setCount(api.scrollSnapList().length);
     setCurrent(api.selectedScrollSnap());
+    
+    // إعادة التهيئة لضمان حساب الأبعاد بشكل صحيح في وضع RTL
+    api.reInit();
+    
     api.on("select", onSelect);
     api.on("reInit", onSelect);
     return () => {
       api.off("select", onSelect);
     };
-  }, [api, onSelect]);
+  }, [api, onSelect, banners]); // التحديث عند تغير البنرات ضروري جداً
 
   const featuredProducts = useMemo(() => {
     if (productsData && productsData.length > 0) {
@@ -164,7 +167,7 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 w-full">
-        {/* Banner Section */}
+        {/* Banner Section - Diagnostic Implementation */}
         <section className="px-4 pt-6 min-h-[180px] relative">
           {!mounted || bannersLoading ? (
             <div className="w-full aspect-[16/8] rounded-md bg-white/40 animate-pulse flex items-center justify-center">
@@ -173,27 +176,35 @@ export default function HomePage() {
           ) : banners.length > 0 ? (
             <div className="space-y-3">
               <Carousel 
-                key={`banners-main-${banners.map(b => b.id).join('-')}`}
+                key={`banners-v2-${banners.length}-${language}`} // مفتاح فريد لضمان إعادة البناء عند تغير اللغة أو البيانات
                 setApi={setApi}
-                plugins={[Autoplay({ delay: 4000, stopOnInteraction: false })]}
-                opts={{ align: "start", loop: true }}
+                plugins={[Autoplay({ delay: 5000, stopOnInteraction: false })]}
+                opts={{ 
+                  align: "start", 
+                  loop: true,
+                  direction: language === 'ar' ? 'rtl' : 'ltr' // إصلاح السبب الجذري: تحديد اتجاه الحركة
+                }}
                 className="w-full overflow-hidden rounded-md shadow-lg border border-border/30 bg-primary/5"
               >
                 <CarouselContent className="-ml-0">
-                  {banners.map((banner: any, index) => (
-                    <CarouselItem key={banner.id} className="pl-0 basis-full">
+                  {banners.map((banner: any) => (
+                    <CarouselItem key={banner.id} className="pl-0 basis-full flex-shrink-0">
                       <div 
                         onClick={() => handleBannerClick(banner)} 
                         className={cn(
-                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden", 
+                          "relative w-full aspect-[16/8] transition-opacity active:opacity-90 cursor-pointer overflow-hidden bg-muted/20", 
                           banner.linkType === 'none' && "cursor-default active:opacity-100"
                         )}
                       >
-                        <img 
+                        <Image 
                           src={banner.image} 
-                          alt="" 
-                          className="w-full h-full object-cover block"
-                          style={{ minHeight: '100%' }}
+                          alt={banner.title || "Chef Ayo Banner"} 
+                          fill
+                          priority // تحميل فوري للصورة الأولى
+                          loading="eager" // لضمان عدم ظهور الشريحة فارغة
+                          decoding="async"
+                          unoptimized={banner.image.startsWith('data:')} // دعم Base64
+                          className="object-cover w-full h-full"
                         />
                       </div>
                     </CarouselItem>
@@ -212,7 +223,11 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-          ) : null}
+          ) : (
+             <div className="w-full aspect-[16/8] rounded-md bg-secondary/10 flex items-center justify-center border border-dashed border-primary/20">
+               <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest">No Active Banners</p>
+             </div>
+          )}
         </section>
 
         {/* Categories Section */}
@@ -239,9 +254,9 @@ export default function HomePage() {
                   <div className="flex flex-col items-center gap-2">
                     <div className="relative w-16 h-16 active:scale-95 transition-all">
                       {cat.image ? (
-                        <img src={cat.image} alt={cat.name_ar} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                        <Image src={cat.image} alt={cat.name_ar} width={64} height={64} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" unoptimized />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-transparent rounded-md">
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 bg-transparent rounded-md border border-primary/5">
                           <ShoppingBag className="w-5 h-5" />
                         </div>
                       )}
@@ -286,7 +301,7 @@ export default function HomePage() {
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
                 <div className="relative aspect-square w-full flex items-center justify-center bg-primary/5">
-                  <img src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
+                  <Image src={selectedProduct.image || selectedProduct.images?.[0]} alt={selectedProduct.name_en} fill className="object-contain transition-opacity duration-300" unoptimized />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
                     <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-md transition-all", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
@@ -361,9 +376,9 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
     <div onClick={onClick} className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent">
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm flex items-center justify-center bg-primary/5">
         {product.image ? (
-          <img src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
+          <Image src={product.image} alt={language === 'ar' ? product.name_ar : product.name_en} fill className="object-contain transition-transform duration-700 hover:scale-110" unoptimized />
         ) : product.images && product.images.length > 0 ? (
-          <img src={product.images[0]} alt={language === 'ar' ? product.name_ar : product.name_en} className="w-full h-full object-contain transition-transform duration-700 hover:scale-110" />
+          <Image src={product.images[0]} alt={language === 'ar' ? product.name_ar : product.name_en} fill className="object-contain transition-transform duration-700 hover:scale-110" unoptimized />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
             <ShoppingBag className="w-6 h-6" />

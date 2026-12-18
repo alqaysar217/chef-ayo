@@ -58,6 +58,7 @@ const Carousel = React.forwardRef<
     },
     ref
   ) => {
+    // التحقق من اتجاه الصفحة لضمان دعم RTL
     const [carouselRef, api] = useEmblaCarousel(
       {
         ...opts,
