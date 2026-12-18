@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
@@ -98,18 +97,25 @@ function MenuContent() {
     const price = product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`;
     const total = product.priceOnRequest ? '' : `\n*الإجمالي:* ${(product.price * qty).toLocaleString()} ${t('currency')}`;
     const message = `*طلب مباشر من شيف آية*\n\n*المنتج:* ${name}\n*السعر:* ${price}\n*الكمية:* ${qty}${total}`;
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
   const handleToggleFavorite = (product: any) => {
     toggleFavorite(product);
-    const isNowFav = !isFavorite(product.id);
-    toast({ title: isNowFav ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites') });
+    const isNowFavorite = !isFavorite(product.id);
+    toast({
+      title: isNowFavorite ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+      description: isNowFavorite ? (language === 'ar' ? `أصبح ${product.name_ar} ضمن أطباقك المختارة.` : `${product.name_en} is now in your picks.`) : undefined,
+    });
   };
 
   const handleAddToCartModal = () => {
-    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images[0] || '' });
-    toast({ title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️' });
+    addToCart({ ...selectedProduct, quantity: modalQty, image: selectedProduct.images?.[0] || '' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
+      description: language === 'ar' ? `تم إضافة ${modalQty} من ${selectedProduct.name_ar} بنجاح.` : `${modalQty} of ${selectedProduct.name_en} added successfully.`,
+    });
   };
 
   const GeometricBackground = () => (
@@ -118,7 +124,9 @@ function MenuContent() {
         <defs>
           <pattern id="thin-line-pattern-menu" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
             <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
+            <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
             <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
+            <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
             <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
           </pattern>
         </defs>
@@ -196,14 +204,24 @@ function MenuContent() {
       </div>
 
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
-        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col" dir="rtl">
+        <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
             <div className="flex flex-col overflow-y-auto">
               <div className="relative w-full">
-                <div className="relative aspect-square w-full bg-transparent flex items-center justify-center">
-                  <img src={selectedProduct.images[activeImageIdx]} alt={selectedProduct.name_en} className="w-full h-full object-contain transition-opacity duration-300" />
+                <div className="relative aspect-square w-full bg-secondary/10">
+                  <img 
+                    src={selectedProduct.images[activeImageIdx]} 
+                    alt={selectedProduct.name_en} 
+                    className="w-full h-full object-contain transition-opacity duration-300" 
+                  />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                    <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
+                    <button 
+                      onClick={() => handleToggleFavorite(selectedProduct)}
+                      className={cn(
+                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
+                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
+                      )}
+                    >
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
@@ -230,7 +248,7 @@ function MenuContent() {
               </div>
               
               <div className="p-5 md:p-8 space-y-6">
-                <div className="flex justify-between items-start gap-4 text-right">
+                <div className="flex justify-between items-start gap-4">
                   <div className="space-y-1.5">
                     <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit px-2 py-0.5 rounded-md">
                       <Tag className="w-2.5 h-2.5" />
@@ -240,7 +258,7 @@ function MenuContent() {
                       {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
                     </DialogTitle>
                   </div>
-                  <div className="text-left">
+                  <div className="text-right">
                     <p className="text-lg md:text-xl font-black text-primary mb-1">
                       {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
                     </p>
@@ -253,7 +271,7 @@ function MenuContent() {
                   </div>
                 </div>
 
-                <div className="space-y-2 text-right">
+                <div className="space-y-2">
                   <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">وصف الوجبة</h4>
                   <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">
                     {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
@@ -304,15 +322,18 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: product.image || (product.gallery?.[0] || '') });
-    toast({ title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️' });
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
+      description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
+    });
   };
 
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-transparent"
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-transparent">
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
         {product.image ? (
           <img
             src={product.image}
@@ -320,8 +341,8 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
             className="w-full h-full object-contain transition-transform duration-700 hover:scale-110"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
-            <ShoppingBag className="w-6 h-6" />
+          <div className="w-full h-full flex items-center justify-center">
+            <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
           </div>
         )}
         
@@ -336,15 +357,21 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
         </button>
       </div>
       
-      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
-        <div className="flex items-center justify-end gap-1 mb-0.5">
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
+        <div className="flex items-center gap-1 mb-0.5">
           <Tag className="w-2 h-2 text-primary/70" />
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
+          <div className="flex items-center gap-1 min-w-0">
+            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
+            <span className="text-[9px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+          </div>
           <Button 
             onClick={handleAddToCart}
             className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
@@ -352,12 +379,6 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
-          <div className="flex items-center gap-1 min-w-0">
-            <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-            </span>
-            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
-          </div>
         </div>
       </div>
     </div>
@@ -366,7 +387,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle, categoryName }: { p
 
 export default function MenuPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin text-primary/40" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin" /></div>}>
       <MenuContent />
     </Suspense>
   );

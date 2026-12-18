@@ -62,7 +62,8 @@ export default function FavoritesPage() {
   }, [favorites, selectedCategory, searchQuery, language]);
 
   const openProduct = (product: any) => {
-    setSelectedProduct(product);
+    const images = [product.image, ...(product.gallery || [])].filter(img => !!img);
+    setSelectedProduct({ ...product, images });
     setModalQty(1);
     setActiveImageIdx(0);
   };
@@ -120,35 +121,23 @@ export default function FavoritesPage() {
         <GeometricBackground />
         
         <div className="relative z-10 w-full max-w-sm flex flex-col items-center text-center space-y-10 animate-in fade-in zoom-in duration-1000">
-          {/* Main Visual */}
           <div className="relative">
             <div className="w-32 h-32 bg-primary/5 rounded-[40px] flex items-center justify-center rotate-3 border border-primary/10 shadow-inner">
               <Heart className="w-14 h-14 text-primary/40 animate-pulse" />
             </div>
           </div>
-
-          {/* Text Content */}
           <div className="space-y-3">
-            <h1 className="text-2xl font-black text-primary tracking-tight">
-              {t('navFavorites')}
-            </h1>
+            <h1 className="text-2xl font-black text-primary tracking-tight">{t('navFavorites')}</h1>
             <div className="h-1 w-10 bg-primary/20 mx-auto rounded-full" />
-            <p className="text-muted-foreground text-[11px] font-bold uppercase tracking-[0.2em] max-w-[240px] leading-relaxed">
-              {t('favoritesEmpty')}
-            </p>
+            <p className="text-muted-foreground text-[11px] font-bold uppercase tracking-[0.2em] max-w-[240px] leading-relaxed">{t('favoritesEmpty')}</p>
           </div>
-
-          {/* Action Button */}
           <Link href="/menu" className="w-full">
             <Button size="lg" className="w-full rounded-xl bg-primary hover:bg-accent text-white h-14 font-black px-10 shadow-xl shadow-primary/20 active:scale-95 transition-all group gap-3">
               <span>{language === 'ar' ? 'اكتشاف أطباقنا الشهية' : 'Explore Our Menu'}</span>
               <ArrowLeft className={cn("w-4 h-4 transition-transform group-hover:-translate-x-1", language === 'en' && "rotate-180")} />
             </Button>
           </Link>
-          
-          <p className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.3em]">
-            Chef Ayo Boutique
-          </p>
+          <p className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.3em]">Chef Ayo Boutique</p>
         </div>
       </div>
     );
@@ -157,16 +146,12 @@ export default function FavoritesPage() {
   return (
     <div className="relative w-full min-h-screen bg-background overflow-hidden pb-12">
       <GeometricBackground />
-      
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4">
-        {/* Header - Attractive Centered Phrase */}
         <div className="py-6 text-center border-b border-border/30 relative">
           <h1 className="text-lg md:text-xl font-black text-foreground tracking-tight px-10">
             {language === 'ar' ? 'أطباقكِ المفضلة.. منتقاة بكل حب' : 'Your favorite dishes.. selected with love'}
           </h1>
         </div>
-
-        {/* Search & Filter Row */}
         <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-md py-4 flex items-center gap-2">
           <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -178,7 +163,6 @@ export default function FavoritesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-
           <Select onValueChange={(val) => setSelectedCategory(val)} defaultValue="all">
             <SelectTrigger className="w-32 h-11 rounded-md border-border bg-white text-[10px] font-black uppercase tracking-tighter">
               <div className="flex items-center gap-2">
@@ -188,15 +172,11 @@ export default function FavoritesPage() {
             </SelectTrigger>
             <SelectContent className="rounded-md">
               {categories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">
-                  {cat.name}
-                </SelectItem>
+                <SelectItem key={cat.id} value={cat.id} className="text-[11px] font-bold">{cat.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-
-        {/* Grid */}
         <div className="mt-2 pb-20">
           {filteredFavorites.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
@@ -222,7 +202,6 @@ export default function FavoritesPage() {
         </div>
       </div>
 
-      {/* Product Detail Dialog */}
       <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="max-w-[95vw] md:max-w-2xl rounded-md p-0 overflow-hidden border-none bg-background max-h-[92vh] flex flex-col">
           {selectedProduct && (
@@ -232,16 +211,10 @@ export default function FavoritesPage() {
                   <img 
                     src={selectedProduct.images[activeImageIdx]} 
                     alt={selectedProduct.name_en} 
-                    className="w-full h-full object-cover transition-opacity duration-300" 
+                    className="w-full h-full object-contain transition-opacity duration-300" 
                   />
                   <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                    <button 
-                      onClick={() => handleToggleFavorite(selectedProduct)}
-                      className={cn(
-                        "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
-                        isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
-                      )}
-                    >
+                    <button onClick={() => handleToggleFavorite(selectedProduct)} className={cn("h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20", isFavorite(selectedProduct.id) ? "bg-primary text-white" : "bg-white/90 text-primary")}>
                       <Heart className={cn("w-3.5 h-3.5", isFavorite(selectedProduct.id) && "fill-current")} />
                     </button>
                     <button className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20">
@@ -266,7 +239,6 @@ export default function FavoritesPage() {
                   </div>
                 )}
               </div>
-              
               <div className="p-5 md:p-8 space-y-6">
                 <div className="flex justify-between items-start gap-4">
                   <div className="space-y-1.5">
@@ -274,14 +246,10 @@ export default function FavoritesPage() {
                       <Tag className="w-2.5 h-2.5" />
                       {selectedProduct.category_name}
                     </span>
-                    <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">
-                      {language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}
-                    </DialogTitle>
+                    <DialogTitle className="text-lg md:text-2xl font-black text-foreground leading-tight">{language === 'ar' ? selectedProduct.name_ar : selectedProduct.name_en}</DialogTitle>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg md:text-xl font-black text-primary mb-1">
-                      {selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}
-                    </p>
+                    <p className="text-lg md:text-xl font-black text-primary mb-1">{selectedProduct.priceOnRequest ? t('priceOnRequest') : `${selectedProduct.price.toLocaleString()} ${t('currency')}`}</p>
                     <div className="flex items-center justify-end gap-2 text-muted-foreground">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
                         <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
@@ -290,38 +258,23 @@ export default function FavoritesPage() {
                     </div>
                   </div>
                 </div>
-
                 <div className="space-y-2">
                   <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-1.5">وصف الوجبة</h4>
-                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">
-                    {language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}
-                  </DialogDescription>
+                  <DialogDescription className="text-xs md:text-sm font-medium text-muted-foreground leading-relaxed">{language === 'ar' ? selectedProduct.description_ar : selectedProduct.description_en}</DialogDescription>
                 </div>
-
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center bg-white p-0.5 rounded-md border border-border/40 shadow-sm">
-                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all">
-                        <Minus className="w-3 h-3" />
-                      </button>
+                      <button onClick={() => setModalQty(Math.max(1, modalQty - 1))} className="w-8 h-8 rounded-md bg-secondary/10 flex items-center justify-center text-primary active:scale-90 transition-all"><Minus className="w-3 h-3" /></button>
                       <span className="text-xs font-black min-w-[28px] text-center">{modalQty}</span>
-                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
-                        <Plus className="w-3 h-3" />
-                      </button>
+                      <button onClick={() => setModalQty(modalQty + 1)} className="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shadow-md active:scale-90 transition-all"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <Button 
-                      onClick={handleAddToCartModal} 
-                      variant="outline" 
-                      className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0"
-                    >
+                    <Button onClick={handleAddToCartModal} variant="outline" className="flex-1 h-9 rounded-md border-primary border-2 text-primary font-black gap-1 px-2 text-[10px] min-w-0">
                       <ShoppingBag className="w-3 h-3" />
                       <span className="truncate">إضافة للسلة</span>
                     </Button>
                   </div>
-                  <Button 
-                    onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} 
-                    className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md"
-                  >
+                  <Button onClick={() => handleOrderWhatsApp(selectedProduct, modalQty)} className="w-full h-11 rounded-md bg-[#25D366] hover:bg-[#1fb355] text-white font-black gap-2 text-xs shadow-md">
                     <MessageCircle className="w-4 h-4" />
                     <span>اطلب الآن عبر واتساب</span>
                   </Button>
@@ -341,7 +294,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart({ ...product, quantity: 1, image: product.images?.[0] || '' });
+    addToCart({ ...product, quantity: 1, image: product.image || (product.gallery?.[0] || '') });
     toast({
       title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
       description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
@@ -351,21 +304,20 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
   return (
     <div 
       onClick={onClick}
-      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-[0.98] transition-all bg-white"
+      className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
-        {product.images && product.images.length > 0 ? (
+        {product.image ? (
           <img
-            src={product.images[0]}
+            src={product.image}
             alt={language === 'ar' ? product.name_ar : product.name_en}
-            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+            className="w-full h-full object-contain transition-transform duration-700 hover:scale-110"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ShoppingBag className="w-5 h-5 text-muted-foreground opacity-20" />
+            <ShoppingBag className="w-6 h-6 text-muted-foreground opacity-20" />
           </div>
         )}
-        
         <button 
           onClick={onFavToggle}
           className={cn(
@@ -376,13 +328,10 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
           <Heart className={cn("w-3 h-3", isFav && "fill-current")} />
         </button>
       </div>
-      
-      <div className="px-2.5 pt-0 pb-2.5 flex flex-col flex-grow">
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
         <div className="flex items-center gap-1 mb-0.5">
           <Tag className="w-2 h-2 text-primary/70" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">
-            {product.category_name}
-          </span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{product.category_name}</span>
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
@@ -396,7 +345,7 @@ function ProductCard({ product, onClick, isFav, onFavToggle }: { product: any, o
           </div>
           <Button 
             onClick={handleAddToCart}
-            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[8px] font-black px-1.5 flex gap-1 shrink-0"
+            className="h-7 rounded-md bg-primary text-white shadow-sm active:scale-90 transition-all hover:bg-accent text-[9px] font-black px-2 flex gap-1 shrink-0"
           >
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
