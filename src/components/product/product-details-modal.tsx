@@ -1,7 +1,9 @@
 'use client';
+
 import React, { useState, useEffect } from 'react';
 import { 
-  ShoppingBag, Heart, Star, Tag, MessageCircle, Plus, Minus, Share2, Quote, X 
+  ShoppingBag, Heart, Star, Tag, MessageCircle, Plus, Minus, Share2, 
+  Quote, X, Sparkles 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -15,17 +17,19 @@ import { Button } from '@/components/ui/button';
 import { useApp } from '@/context/AppContext';
 import { useToast } from "@/hooks/use-toast";
 
+interface ProductDetailsModalProps {
+  product: any;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  productReviews?: any[];
+}
+
 export function ProductDetailsModal({ 
   product, 
   isOpen, 
   onOpenChange,
   productReviews = []
-}: { 
-  product: any, 
-  isOpen: boolean, 
-  onOpenChange: (open: boolean) => void,
-  productReviews?: any[]
-}) {
+}: ProductDetailsModalProps) {
   const { t, language, addToCart, toggleFavorite, isFavorite } = useApp();
   const { toast } = useToast();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -54,15 +58,34 @@ export function ProductDetailsModal({
     toggleFavorite(product);
     const isNowFavorite = !isFavorite(product.id);
     toast({
-      title: isNowFavorite ? (language === 'ar' ? 'تم الحفظ في المفضلة ✨' : 'Saved to favorites ✨') : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites'),
+      title: (
+        <span className="inline-flex items-center gap-1.5">
+          {isNowFavorite && <Sparkles className="w-3.5 h-3.5 text-primary" />}
+          <span>
+            {isNowFavorite
+              ? (language === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved to favorites')
+              : (language === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from favorites')}
+          </span>
+        </span>
+      ),
+      description: isNowFavorite
+        ? (language === 'ar' ? `أصبح ${product.name_ar} ضمن أطباقك المختارة.` : `${product.name_en} is now in your picks.`)
+        : undefined,
     });
   };
 
   const handleAddToCartModal = () => {
     addToCart({ ...product, quantity: modalQty, image: product.images?.[0] || product.image || '' });
     toast({
-      title: language === 'ar' ? 'تمت الإضافة للسلة 🛍️' : 'Added to cart 🛍️',
-      description: language === 'ar' ? `تمت إضافة ${modalQty} من ${product.name_ar} بنجاح.` : `${modalQty} of ${product.name_en} added successfully.`,
+      title: (
+        <span className="inline-flex items-center gap-1.5">
+          <ShoppingBag className="w-3.5 h-3.5 text-primary" />
+          <span>{language === 'ar' ? 'تمت الإضافة للسلة' : 'Added to cart'}</span>
+        </span>
+      ),
+      description: language === 'ar'
+        ? `تم إضافة ${modalQty} من ${product.name_ar} بنجاح.`
+        : `${modalQty} of ${product.name_en} added successfully.`,
     });
   };
 
@@ -146,7 +169,7 @@ export function ProductDetailsModal({
                 <div className="flex items-center justify-end gap-2 text-muted-foreground">
                   <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
                     <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
-                    <span className="text-[9px] font-black text-amber-700">{product.rating}</span>
+                    <span className="text-[9px] font-black text-amber-700">{product.rating ?? 5.0}</span>
                   </div>
                 </div>
               </div>
@@ -192,7 +215,7 @@ export function ProductDetailsModal({
 
             {productReviews.length > 0 && (
               <div className="pt-4 border-t border-border/20 space-y-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 justify-end">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
                   <Quote className="w-3 h-3" />
                   آراء العميلات عن هذا المنتج
                 </h4>
@@ -202,16 +225,16 @@ export function ProductDetailsModal({
                     return (
                       <div key={review.id} className="bg-secondary/5 p-3 rounded-lg border border-border/10 space-y-2">
                         <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary">
+                              {reviewerName.charAt(0)}
+                            </div>
+                            <span className="text-[10px] font-black text-foreground">{reviewerName}</span>
+                          </div>
                           <div className="flex gap-0.5">
                             {[...Array(5)].map((_, i) => (
                               <Star key={i} className={cn("w-2 h-2", i < (review.rating || 5) ? "fill-amber-400 text-amber-400" : "text-border")} />
                             ))}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-black text-foreground">{reviewerName}</span>
-                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary">
-                              {reviewerName.charAt(0)}
-                            </div>
                           </div>
                         </div>
                         <p className="text-[10px] font-bold text-muted-foreground leading-relaxed text-right">"{review.comment}"</p>

@@ -244,15 +244,15 @@ export default function HomePage() {
                   onClick={() => setActiveCategory(cat.id)}
                   className="flex-shrink-0 group text-center outline-none"
                 >
-                  <div className="flex flex-col items-center gap-2">
+                  <div className="flex flex-col items-center gap-2 px-1">
                     <div className={cn(
-                      "relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300",
-                      activeCategory === cat.id ? "scale-105 shadow-lg ring-2 ring-primary ring-offset-2" : "active:scale-95"
+                      "relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300",
+                      activeCategory === cat.id ? "scale-95 shadow-lg ring-2 ring-primary ring-offset-2" : "active:scale-90"
                     )}>
                       {cat.image ? (
-                        <Image src={cat.image} alt={cat.name_ar} width={50} height={50} className="object-contain" unoptimized />
+                        <Image src={cat.image} alt={cat.name_ar} width={40} height={40} className="object-contain" unoptimized />
                       ) : (
-                        <ShoppingBag className="w-6 h-6 text-primary/30" />
+                        <ShoppingBag className="w-5 h-5 text-primary/30" />
                       )}
                     </div>
                     <span className={cn(
