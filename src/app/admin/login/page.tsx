@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -126,13 +127,15 @@ export default function AdminLoginPage() {
     }
 
     try {
+      // فرض اللغة العربية لبريد الاستعادة
+      auth.languageCode = 'ar';
       await sendPasswordResetEmail(auth, email);
       toast({
         title: "طلب استعادة كلمة المرور",
-        description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة تعليمات تغيير كلمة المرور.",
+        description: "إذا كان البريد مسجلاً لدينا، ستصلكِ رسالة تعليمات تغيير كلمة المرور باللغة العربية.",
       });
     } catch (error: any) {
-      // Always show success to prevent email enumeration for security
+      // نُظهر رسالة نجاح دائماً لأسباب أمنية لمنع اكتشاف البريد
       toast({
         title: "طلب استعادة كلمة المرور",
         description: "تم استلام طلبكِ بنجاح. يرجى مراجعة بريدكِ الإلكتروني.",
@@ -142,7 +145,6 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background relative overflow-hidden font-tajawal px-6" dir="rtl">
-      {/* Agreed-upon Geometric Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.05] z-0 overflow-hidden">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -159,7 +161,6 @@ export default function AdminLoginPage() {
       <div className="relative z-10 w-full max-w-[420px]">
         <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-md ring-1 ring-border/30 overflow-hidden rounded-xl">
           <CardContent className="p-0">
-            {/* Integrated Header Section inside the Card */}
             <div className="flex flex-col items-center py-10 space-y-4 bg-primary/5 border-b border-border/20">
               <div className="relative w-20 h-20 bg-white rounded-xl shadow-xl border border-primary/10 overflow-hidden flex items-center justify-center p-2">
                 <Image src="/logo.png?v=2" alt="Chef Ayo" width={64} height={64} className="object-contain" unoptimized />
