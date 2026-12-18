@@ -11,7 +11,7 @@ import {
   LayoutDashboard,
   Plus
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-700 relative min-h-[85vh] pb-16" dir="rtl">
+    <div className="space-y-8 animate-in fade-in duration-700 relative min-h-[85vh] pb-16" dir="rtl">
       {/* قسم الهيدر */}
       <div className="flex flex-col gap-4 border-b border-primary/10 pb-6">
         <div className="space-y-1 text-right">
@@ -79,17 +79,17 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* شبكة الإحصائيات - بطاقتان في الصف مع حجم أكبر */}
-      <div className="grid grid-cols-2 gap-4">
+      {/* شبكة الإحصائيات - حجم مصغر ومحتوى أفقي */}
+      <div className="grid grid-cols-2 gap-3">
         {stats.map((stat, i) => (
-          <Card key={i} className="border-none shadow-md bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/30 group active:scale-95 transition-all">
-            <CardContent className="p-5 flex flex-col gap-3">
-              <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-500 shadow-sm", stat.color)}>
-                <stat.icon className="w-6 h-6" />
+          <Card key={i} className="border-none shadow-sm bg-white/95 backdrop-blur-sm overflow-hidden ring-1 ring-border/20 group active:scale-95 transition-all">
+            <CardContent className="p-3 flex items-center gap-3">
+              <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-500 shadow-sm", stat.color)}>
+                <stat.icon className="w-4.5 h-4.5" />
               </div>
-              <div className="min-w-0 text-right space-y-0.5">
-                <p className="text-muted-foreground text-[10px] font-black uppercase tracking-tighter opacity-80 truncate">{stat.label}</p>
-                <h3 className="text-3xl font-black text-foreground tracking-tighter leading-none">{stat.value}</h3>
+              <div className="min-w-0 text-right">
+                <p className="text-muted-foreground text-[9px] font-black uppercase tracking-tighter opacity-70 truncate mb-0.5">{stat.label}</p>
+                <h3 className="text-xl font-black text-foreground tracking-tighter leading-none">{stat.value}</h3>
               </div>
             </CardContent>
           </Card>
@@ -105,7 +105,7 @@ export default function AdminDashboard() {
           </h2>
         </div>
         
-        <div className="grid grid-cols-1 gap-3.5">
+        <div className="grid grid-cols-1 gap-3">
           {[
             { label: 'إضافة منتج جديد للمنيو', href: '/admin/products' },
             { label: 'تحديث أقسام الأطباق', href: '/admin/categories' },
