@@ -623,7 +623,7 @@ export default function AdminProducts() {
         </DialogContent>
       </Dialog>
 
-      {/* Confirm Delete Dialog */}
+      {/* Confirm Delete Dialog - Updated to match Categories style */}
       <Dialog
         open={showConfirmModal}
         onOpenChange={(open) => {
@@ -658,7 +658,7 @@ export default function AdminProducts() {
         </DialogContent>
       </Dialog>
 
-      {/* Confirm Activate / Deactivate Dialog */}
+      {/* Confirm Activate / Deactivate Dialog - Updated to match Categories style */}
       <Dialog
         open={showActivateModal}
         onOpenChange={(open) => {
