@@ -17,7 +17,6 @@ import {
   Type,
   ListOrdered,
   Star,
-  User,
   X,
   Upload,
   Loader2,
@@ -27,8 +26,8 @@ import {
   EyeOff,
   PlusCircle,
   ChevronDown,
-  Camera,
-  AlertTriangle
+  AlertTriangle,
+  MessageSquare
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,13 +46,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   addDocumentNonBlocking,
@@ -63,13 +55,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 import { ConfirmActionDialog } from '@/components/admin/confirm-action-dialog';
 import { compressImageFile } from '@/lib/image-compression';
-
-interface ProductReview {
-  userName: string;
-  comment: string;
-  image?: string;
-  order: number;
-}
+import Link from 'next/link';
 
 function forceUnlockBody() {
   if (typeof document === 'undefined') return;
@@ -90,12 +76,10 @@ export default function AdminProducts() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCatFilter, setSelectedCatFilter] = useState('all');
 
-  // Modals States
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
-  // Custom Category Selector State
   const [isCatPickerOpen, setIsCatPickerOpen] = useState(false);
   const [catSearch, setCatSearch] = useState('');
 
@@ -108,8 +92,8 @@ export default function AdminProducts() {
     categoryId: '',
     image: '',
     gallery: [] as string[],
-    reviews: [] as ProductReview[],
-    available: true
+    available: true,
+    featured: false
   });
 
   const categoriesQuery = useMemoFirebase(() => {
@@ -144,8 +128,8 @@ export default function AdminProducts() {
       categoryId: '',
       image: '',
       gallery: [],
-      reviews: [],
-      available: true
+      available: true,
+      featured: false
     });
     setEditingId(null);
     setCatSearch('');
@@ -178,22 +162,17 @@ export default function AdminProducts() {
     );
   }, [categories, catSearch]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'main' | 'gallery' | 'review', reviewIndex?: number) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'main' | 'gallery') => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsProcessingImage(true);
     try {
-      const base64 = await compressImageFile(file, type === 'review' ? 200 : 500, 0.6);
-
+      const base64 = await compressImageFile(file, 600, 0.6);
       if (type === 'main') {
         setFormData(prev => ({ ...prev, image: base64 }));
       } else if (type === 'gallery') {
         setFormData(prev => ({ ...prev, gallery: [...prev.gallery, base64] }));
-      } else if (type === 'review' && reviewIndex !== undefined) {
-        const newReviews = [...formData.reviews];
-        newReviews[reviewIndex].image = base64;
-        setFormData(prev => ({ ...prev, reviews: newReviews }));
       }
     } catch (err) {
       console.error("Image upload error", err);
@@ -219,7 +198,7 @@ export default function AdminProducts() {
       toast({ 
         variant: 'destructive', 
         title: 'خطأ في الترتيب', 
-        description: 'رقم الترتيب هذا مستخدم بالفعل في منتج آخر. يرجى اختيار رقم فريد.' 
+        description: `رقم الترتيب (${targetOrder}) مستخدم بالفعل في منتج آخر. يرجى اختيار رقم فريد.` 
       });
       return;
     }
@@ -228,12 +207,7 @@ export default function AdminProducts() {
       ...formData,
       price: parseFloat(formData.price) || 0,
       rating: parseFloat(formData.rating) || 0,
-      order: targetOrder,
-      reviews: formData.reviews.map(r => ({
-        ...r,
-        userName: r.userName || 'أحد عملائنا ✨',
-        order: parseInt(r.order as any) || 1
-      }))
+      order: targetOrder
     };
 
     if (editingId) {
@@ -262,8 +236,8 @@ export default function AdminProducts() {
       categoryId: product.categoryId || '',
       image: product.image || '',
       gallery: product.gallery || [],
-      reviews: product.reviews || [],
-      available: product.available ?? true
+      available: product.available ?? true,
+      featured: product.featured ?? false
     });
     setIsDialogOpen(true);
   };
@@ -288,26 +262,6 @@ export default function AdminProducts() {
     toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
     setItemToConfirm(null);
     forceUnlockBody();
-  };
-
-  const addReviewField = () => {
-    setFormData(prev => ({
-      ...prev,
-      reviews: [...prev.reviews, { userName: '', comment: '', image: '', order: prev.reviews.length + 1 }]
-    }));
-  };
-
-  const updateReview = (index: number, field: string, value: any) => {
-    const newReviews = [...formData.reviews];
-    (newReviews[index] as any)[field] = value;
-    setFormData({ ...formData, reviews: newReviews });
-  };
-
-  const removeReview = (index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      reviews: prev.reviews.filter((_, i) => i !== index)
-    }));
   };
 
   const selectedCategoryName = categories.find(c => c.id === formData.categoryId)?.name_ar || 'اختر القسم المناسب';
@@ -358,7 +312,7 @@ export default function AdminProducts() {
         </Select>
       </div>
 
-      {/* Main Dialog for Add/Edit */}
+      {/* Main Dialog */}
       <Dialog 
         open={isDialogOpen} 
         onOpenChange={(open) => {
@@ -387,7 +341,6 @@ export default function AdminProducts() {
               </DialogHeader>
 
               <div className="space-y-5 text-right">
-                {/* Name */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <Type className="w-3.5 h-3.5 text-primary/60" />
@@ -401,7 +354,6 @@ export default function AdminProducts() {
                   />
                 </div>
 
-                {/* Category Custom Selector */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <Tag className="w-3.5 h-3.5 text-primary/60" />
@@ -524,7 +476,6 @@ export default function AdminProducts() {
                   <Textarea value={formData.description_ar} onChange={e => setFormData({ ...formData, description_ar: e.target.value })} className="min-h-[100px] text-[12px] font-bold bg-white border-border/40 text-right" placeholder="اكتبي تفاصيل المنتج هنا..." />
                 </div>
 
-                {/* Images */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
@@ -546,7 +497,6 @@ export default function AdminProducts() {
                   </div>
                 </div>
 
-                {/* Gallery */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <PlusCircle className="w-3.5 h-3.5 text-primary/60" />
@@ -566,68 +516,14 @@ export default function AdminProducts() {
                   </div>
                 </div>
 
-                {/* Reviews */}
-                <div className="space-y-4 pt-4 border-t border-border/10">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center justify-start gap-2">
-                      <User className="w-3.5 h-3.5 text-primary/60" />
-                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">آراء الناس</label>
-                    </div>
-                    <Button type="button" variant="ghost" size="sm" onClick={addReviewField} className="h-7 text-[9px] font-black text-primary">إضافة رأي</Button>
+                <div className="p-4 bg-primary/5 rounded-md border border-primary/10 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4 text-primary" />
+                    <p className="text-[10px] font-bold text-primary-foreground/80">إدارة آراء العملاء لهذا المنتج تتم عبر التبويب المخصص.</p>
                   </div>
-
-                  {formData.reviews.map((rev, idx) => (
-                    <div key={idx} className="p-5 bg-white rounded-xl border border-border/40 space-y-4 relative text-right shadow-sm group">
-                      <button type="button" onClick={() => removeReview(idx)} className="absolute top-3 left-3 text-muted-foreground/30 hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
-
-                      <div className="flex items-start gap-4">
-                        <div className="relative w-16 h-16 rounded-full overflow-hidden bg-secondary/10 shrink-0 border border-border/40 group/img">
-                          {rev.image ? (
-                            <img src={rev.image} className="w-full h-full object-cover" alt="" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center"><User className="w-8 h-8 text-muted-foreground/20" /></div>
-                          )}
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-                            <Camera className="w-5 h-5 text-white" />
-                            <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'review', idx)} />
-                          </div>
-                        </div>
-
-                        <div className="flex-grow space-y-3">
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-1">
-                              <label className="text-[8px] font-black text-primary uppercase px-1">اسم العميل</label>
-                              <Input
-                                value={rev.userName}
-                                onChange={e => updateReview(idx, 'userName', e.target.value)}
-                                placeholder="أحد عملائنا ✨"
-                                className="h-10 text-[11px] text-right font-bold"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <label className="text-[8px] font-black text-primary uppercase px-1">الترتيب</label>
-                              <Input
-                                type="number"
-                                value={rev.order}
-                                onChange={e => updateReview(idx, 'order', e.target.value)}
-                                className="h-10 text-[11px] text-right font-bold"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[8px] font-black text-primary uppercase px-1">الرأي / التعليق</label>
-                        <Textarea
-                          value={rev.comment}
-                          onChange={e => updateReview(idx, 'comment', e.target.value)}
-                          placeholder="اكتبي تعليق العميل هنا..."
-                          className="min-h-[70px] text-[11px] text-right font-medium leading-relaxed"
-                        />
-                      </div>
-                    </div>
-                  ))}
+                  <Link href="/admin/reviews">
+                    <Button variant="ghost" className="h-8 text-[9px] font-black text-primary hover:bg-primary/10 uppercase tracking-widest">انتقال للآراء</Button>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -653,7 +549,6 @@ export default function AdminProducts() {
         </DialogContent>
       </Dialog>
 
-      {/* Shared Confirmation Dialogs */}
       <ConfirmActionDialog
         open={showConfirmModal}
         onOpenChange={(open) => {
@@ -680,7 +575,6 @@ export default function AdminProducts() {
         onConfirm={confirmToggleAvailable}
       />
 
-      {/* Product List */}
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
           [1, 2, 3].map(i => <div key={i} className="h-28 bg-white/50 animate-pulse rounded-md" />)
@@ -735,7 +629,7 @@ export default function AdminProducts() {
                             e.preventDefault();
                             runAfterMenuClose(() => handleEdit(product));
                           }}
-                          className="gap-3 py-3 text-[11px] font-black cursor-pointer"
+                          className="gap-3 py-3 text-[11px] font-black cursor-pointer text-right"
                         >
                           <Edit className="w-4 h-4 text-primary" /> تعديل المنتج
                         </DropdownMenuItem>
@@ -747,7 +641,7 @@ export default function AdminProducts() {
                               setShowConfirmActivateModal(true);
                             });
                           }}
-                          className="gap-3 py-3 text-[11px] font-black cursor-pointer"
+                          className="gap-3 py-3 text-[11px] font-black cursor-pointer text-right"
                         >
                           {product.available ? (
                             <>
@@ -768,7 +662,7 @@ export default function AdminProducts() {
                               setShowConfirmModal(true);
                             });
                           }}
-                          className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer"
+                          className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer text-right"
                         >
                           <Trash2 className="w-4 h-4" /> نقل للمحذوفات
                         </DropdownMenuItem>

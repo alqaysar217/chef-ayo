@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -79,16 +80,13 @@ export default function AdminReviews() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sorting State
   const [sortField, setSortField] = useState<SortField>('order');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
-  // Confirmation States
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
-  // Product Picker State
   const [isProdPickerOpen, setIsProdPickerOpen] = useState(false);
   const [prodSearch, setProdSearch] = useState('');
 
@@ -98,18 +96,16 @@ export default function AdminReviews() {
     rating: '5.0' as any,
     order: 1,
     image: '',
-    productId: 'general', // 'general' means Chef review
+    productId: 'general',
     approved: true
   });
 
-  // Fetch Reviews
   const reviewsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'reviews');
   }, [firestore]);
   const { data: reviews, isLoading } = useCollection(reviewsQuery);
 
-  // Fetch Products for linking
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'products');
@@ -152,23 +148,17 @@ export default function AdminReviews() {
 
   const processedReviews = useMemo(() => {
     if (!reviews) return [];
-    
-    // Filter
     let filtered = reviews.filter(r => 
       (r.userName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (r.comment || '').toLowerCase().includes(searchQuery.toLowerCase())
     );
-
-    // Sort
     return filtered.sort((a, b) => {
       let valA = a[sortField];
       let valB = b[sortField];
-
       if (sortField === 'order' || sortField === 'rating') {
         valA = Number(valA) || 0;
         valB = Number(valB) || 0;
       }
-
       if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
       if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
       return 0;
@@ -204,19 +194,24 @@ export default function AdminReviews() {
       return;
     }
 
+    const targetOrder = parseInt(formData.order as any) || 1;
     const isOrderDuplicate = reviews?.some(r => 
-      Number(r.order) === Number(formData.order) && r.id !== editingId
+      Number(r.order) === targetOrder && r.id !== editingId
     );
 
     if (isOrderDuplicate) {
-      toast({ variant: 'destructive', title: 'خطأ في الترتيب', description: 'رقم الترتيب هذا مستخدم بالفعل في مراجعة أخرى.' });
+      toast({ 
+        variant: 'destructive', 
+        title: 'خطأ في الترتيب', 
+        description: `رقم الترتيب (${targetOrder}) مستخدم بالفعل في مراجعة أخرى.` 
+      });
       return;
     }
 
     const finalData = {
       ...formData,
       rating: parseFloat(formData.rating) || 5.0,
-      order: parseInt(formData.order as any) || 1
+      order: targetOrder
     };
 
     if (editingId) {
@@ -332,7 +327,7 @@ export default function AdminReviews() {
         </DropdownMenu>
       </div>
 
-      {/* Main Add/Edit Dialog */}
+      {/* Main Dialog */}
       <Dialog
         open={isDialogOpen}
         onOpenChange={(open) => {
@@ -537,7 +532,6 @@ export default function AdminReviews() {
         </DialogContent>
       </Dialog>
 
-      {/* Confirmation Dialogs */}
       <ConfirmActionDialog
         open={showConfirmModal}
         onOpenChange={(open) => {
@@ -564,7 +558,6 @@ export default function AdminReviews() {
         onConfirm={confirmToggleApprove}
       />
 
-      {/* Reviews List */}
       <div className="grid grid-cols-1 gap-4 pb-20 mt-2">
         {isLoading ? (
           [1, 2, 3].map(i => <div key={i} className="h-32 bg-white/50 animate-pulse rounded-md" />)
@@ -591,22 +584,16 @@ export default function AdminReviews() {
                       ) : (
                         <User className="w-6 h-6" />
                       )}
-                      <span className="absolute -top-1 -right-1 bg-primary text-white text-[8px] font-black w-4.5 h-4.5 flex items-center justify-center rounded-full shadow-md border border-white">
-                        {review.order || 1}
-                      </span>
                     </div>
                     <div className="min-w-0 space-y-0.5 text-right">
                       <div className="flex items-center justify-start gap-2">
                         <h3 className="text-[13px] font-black text-foreground truncate">{review.userName}</h3>
-                        {!review.approved && (
-                          <span className="text-[7px] font-black bg-muted text-muted-foreground px-1.5 py-0.5 rounded uppercase tracking-widest">غير منشور</span>
-                        )}
+                        <span className="text-[7px] font-black bg-primary text-white px-1.5 py-0.5 rounded-full">#{review.order}</span>
                       </div>
                       <div className="flex items-center justify-start gap-3">
-                        <div className="flex gap-0.5">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className={cn("w-2.5 h-2.5", i < review.rating ? "fill-amber-400 text-amber-400" : "text-border")} />
-                          ))}
+                        <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md">
+                          <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                          <span className="text-[9px] font-black text-amber-700">{Number(review.rating).toFixed(1)}</span>
                         </div>
                         <div className="flex items-center gap-1 text-primary">
                           {review.productId === 'general' ? <UserCheck className="w-2.5 h-2.5" /> : <ShoppingBag className="w-2.5 h-2.5" />}
@@ -637,7 +624,7 @@ export default function AdminReviews() {
                         }}
                         className="gap-3 py-3 text-[11px] font-black cursor-pointer text-right"
                       >
-                        <Clock className="w-4 h-4 text-primary" /> تعديل البيانات
+                        <Edit className="w-4 h-4 text-primary" /> تعديل البيانات
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={(e) => {
@@ -668,7 +655,7 @@ export default function AdminReviews() {
                             setShowConfirmModal(true);
                           });
                         }}
-                        className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer hover:bg-destructive/5 text-right"
+                        className="gap-3 py-3 text-[11px] font-black text-destructive cursor-pointer text-right"
                       >
                         <Trash2 className="w-4 h-4" /> حذف نهائي
                       </DropdownMenuItem>
@@ -677,7 +664,7 @@ export default function AdminReviews() {
                 </div>
 
                 <div className="bg-secondary/5 p-3 rounded-md border border-border/10 italic text-right">
-                  <p className="text-[11px] text-muted-foreground leading-relaxed leading-[1.8]">
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
                     "{review.comment}"
                   </p>
                 </div>
