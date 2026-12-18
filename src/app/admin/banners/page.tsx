@@ -23,7 +23,10 @@ import {
   Link2,
   ShoppingBag,
   Grid,
-  ChevronDown
+  ChevronDown,
+  Filter,
+  ArrowUpDown,
+  Calendar
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +62,9 @@ import { cn } from '@/lib/utils';
 import { ConfirmActionDialog } from '@/components/admin/confirm-action-dialog';
 import { compressImageFile } from '@/lib/image-compression';
 
+type SortField = 'order' | 'title' | 'createdAt';
+type SortDirection = 'asc' | 'desc';
+
 function forceUnlockBody() {
   if (typeof document === 'undefined') return;
   document.body.style.pointerEvents = '';
@@ -75,12 +81,17 @@ export default function AdminBanners() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Sorting State
+  const [sortField, setSortField] = useState<SortField>('order');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
   const [itemToConfirm, setItemToConfirm] = useState<any>(null);
 
-  // Search and Picker States
+  // Search and Picker States for Dialog
   const [isLinkPickerOpen, setIsLinkPickerOpen] = useState(false);
   const [linkSearch, setLinkSearch] = useState('');
 
@@ -149,8 +160,27 @@ export default function AdminBanners() {
 
   const processedBanners = useMemo(() => {
     if (!banners) return [];
-    return [...banners].sort((a, b) => (a.order || 0) - (b.order || 0));
-  }, [banners]);
+    
+    // Filter
+    let filtered = banners.filter(b => 
+      (b.title || '').toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    // Sort
+    return filtered.sort((a, b) => {
+      let valA = a[sortField];
+      let valB = b[sortField];
+
+      if (sortField === 'order') {
+        valA = Number(valA) || 0;
+        valB = Number(valB) || 0;
+      }
+
+      if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+      if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [banners, searchQuery, sortField, sortDirection]);
 
   const filteredLinks = useMemo(() => {
     if (formData.linkType === 'category') {
@@ -274,6 +304,43 @@ export default function AdminBanners() {
         </Button>
       </div>
 
+      {/* Row Search/Filter */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-grow">
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
+          <Input
+            placeholder="ابحثي عن بنر..."
+            className="pr-12 h-14 bg-white/80 border-border/40 text-[12px] font-bold shadow-sm rounded-md focus:ring-primary/20 text-right"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="outline" className="h-14 px-4 bg-white/80 border-border/40 text-primary gap-2 font-black text-[10px] uppercase shadow-sm">
+              <Filter className="w-4 h-4" />
+              <ArrowUpDown className="w-3 h-3 opacity-50" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 font-tajawal rounded-md border-border/40 shadow-xl z-[120]">
+            <DropdownMenuItem onClick={() => setSortField('order')} className={cn('gap-2 text-[11px] font-black cursor-pointer py-3 text-right', sortField === 'order' && 'text-primary bg-primary/5')}>
+              <ListOrdered className="w-4 h-4" /> الترتيب {sortField === 'order' && (sortDirection === 'asc' ? '↑' : '↓')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSortField('title')} className={cn('gap-2 text-[11px] font-black cursor-pointer py-3 text-right', sortField === 'title' && 'text-primary bg-primary/5')}>
+              <Type className="w-4 h-4" /> العنوان {sortField === 'title' && (sortDirection === 'asc' ? '↑' : '↓')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSortField('createdAt')} className={cn('gap-2 text-[11px] font-black cursor-pointer py-3 text-right', sortField === 'createdAt' && 'text-primary bg-primary/5')}>
+              <Calendar className="w-4 h-4" /> التاريخ {sortField === 'createdAt' && (sortDirection === 'asc' ? '↑' : '↓')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-border/10" />
+            <DropdownMenuItem onClick={() => setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc')} className="gap-2 text-[11px] font-black text-primary cursor-pointer py-3 text-right">
+              <ArrowUpDown className="w-4 h-4" /> تبديل اتجاه الفرز
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
       {/* Main Add/Edit Dialog */}
       <Dialog
         open={isDialogOpen}
@@ -295,14 +362,14 @@ export default function AdminBanners() {
         >
           <ScrollArea className="flex-grow p-6">
             <div className="space-y-6 pb-12" dir="rtl">
-              <DialogHeader className="border-b border-border/10 pb-4 mb-2">
-                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+              <DialogHeader className="border-b border-border/10 pb-4 mb-2 text-right">
+                <DialogTitle className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center justify-start gap-2">
                   <ImageIcon className="w-4 h-4" />
                   {editingId ? 'تعديل بيانات البنر' : 'إضافة بنر جديد'}
                 </DialogTitle>
               </DialogHeader>
 
-              <div className="space-y-5 px-1">
+              <div className="space-y-5 px-1 text-right">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">عنوان توضيحي (إعلان / عرض ..إلخ)</label>
                   <div className="relative">
@@ -339,10 +406,10 @@ export default function AdminBanners() {
                     <SelectTrigger className="h-12 bg-white border-border/40 text-[12px] font-bold" dir="rtl">
                       <SelectValue placeholder="اختر نوع الرابط" />
                     </SelectTrigger>
-                    <SelectContent className="font-tajawal" dir="rtl">
-                      <SelectItem value="none">بدون رابط (صورة فقط)</SelectItem>
-                      <SelectItem value="category">رابط لفتح قسم معين</SelectItem>
-                      <SelectItem value="product">رابط لفتح منتج معين</SelectItem>
+                    <SelectContent className="font-tajawal z-[150]" dir="rtl">
+                      <SelectItem value="none" className="text-[11px] font-bold">بدون رابط (صورة فقط)</SelectItem>
+                      <SelectItem value="category" className="text-[11px] font-bold">رابط لفتح قسم معين</SelectItem>
+                      <SelectItem value="product" className="text-[11px] font-bold">رابط لفتح منتج معين</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -484,7 +551,7 @@ export default function AdminBanners() {
         ) : processedBanners.length === 0 ? (
           <div className="py-24 text-center opacity-30 flex flex-col items-center gap-4 bg-white/50 rounded-xl border border-dashed border-primary/20">
             <ImageIcon className="w-16 h-16 text-primary" />
-            <p className="text-[12px] font-black uppercase tracking-[0.3em]">لا توجد بنرات مضافة</p>
+            <p className="text-[12px] font-black uppercase tracking-[0.3em]">لا توجد بنرات مطابقة</p>
           </div>
         ) : (
           processedBanners.map((banner) => (
@@ -503,8 +570,8 @@ export default function AdminBanners() {
                       {banner.order || 1}
                     </span>
                   </div>
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 space-y-1 text-right">
+                    <div className="flex items-center justify-start gap-2">
                        <h3 className="text-[12px] font-black text-foreground truncate">{banner.title || `البنر رقم ${banner.order}`}</h3>
                        {!banner.active && (
                         <span className="text-[7px] font-black bg-muted text-muted-foreground px-1.5 py-0.5 rounded uppercase tracking-widest">غير نشط</span>
@@ -513,7 +580,7 @@ export default function AdminBanners() {
                     
                     <div className="flex flex-col gap-1">
                       {banner.linkType !== 'none' ? (
-                        <div className="flex items-center gap-1.5 text-primary">
+                        <div className="flex items-center justify-start gap-1.5 text-primary">
                           {banner.linkType === 'category' ? <Grid className="w-3 h-3 opacity-60" /> : <ShoppingBag className="w-3 h-3 opacity-60" />}
                           <span className="text-[9px] font-bold truncate">
                             مرتبط {banner.linkType === 'category' ? 'بقسم' : 'بمنتج'}: 
@@ -523,7 +590,7 @@ export default function AdminBanners() {
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-muted-foreground/40">
+                        <div className="flex items-center justify-start gap-1.5 text-muted-foreground/40">
                           <Link2 className="w-3 h-3" />
                           <span className="text-[9px] font-bold">بدون رابط مباشر</span>
                         </div>
