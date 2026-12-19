@@ -11,7 +11,7 @@ interface MessageFormatterProps {
 }
 
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  if (!isAI) return <p className="whitespace-pre-wrap">{text}</p>;
+  if (!isAI) return <p className="whitespace-pre-wrap text-black">{text}</p>;
 
   const cleaned = cleanAIResponse(text);
   const paragraphs = cleaned.split(/\n\n+/);
@@ -28,20 +28,20 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // 1. كشف الشعار - يظهر بخط أسود عريض جداً مع لون الشيف لتمييزه
+  // 1. كشف الشعار
   const signatureRegex = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
   if (signatureRegex.test(block)) {
     return (
-      <p className="text-[13px] font-black text-primary italic py-1 border-r-2 border-primary/20 pr-2">
+      <p className="text-[13px] font-black text-black italic py-1 border-r-2 border-primary/20 pr-2">
         {formatTextContent(block)}
       </p>
     );
   }
 
-  // 2. كشف معلومات التوصيل - نستخدم الخط العريض والأسود مع أيقونة ملونة للانتباه
+  // 2. كشف معلومات التوصيل
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1.5 text-foreground font-black">
+      <div className="flex items-start gap-2 py-1.5 text-black font-black">
         <Truck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
         <p className="text-[12px] leading-relaxed">
           {formatTextContent(block)}
@@ -77,38 +77,23 @@ function renderBlock(block: string) {
     }
   }
 
-  // 4. معالجة القوائم - نص أسود عريض
-  if (block.startsWith('•') || block.includes('\n•')) {
-    return (
-      <ul className="space-y-2 py-1">
-        {block.split('\n').map((line, i) => (
-          <li key={i} className="flex items-start gap-2 text-[12px] font-black text-foreground">
-            <span className="text-primary mt-2 w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-            <span>{formatTextContent(line.replace('•', '').trim())}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  // 5. النص العادي بالأسود الواضح مع وزن خط متوسط/ثقيل للقراءة
+  // 4. النص العادي بالأسود الواضح
   return (
-    <p className="text-[12px] font-bold leading-[1.8] text-foreground">
+    <p className="text-[12px] font-bold leading-[1.8] text-black">
       {formatTextContent(block)}
     </p>
   );
 }
 
 function formatTextContent(text: string) {
+  // استخدام الفلتر الصارم لضمان عدم ظهور إيموجيات غير (😊🤍)
   const filtered = applyEmojiStrictFilter(text);
-  // تقسيم النص لإبراز المبالغ والكلمات المفتاحية
   const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
-    // تمييز السعر باللون والسمك
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
-      return <span key={i} className="font-black text-primary text-[13px] underline decoration-primary/20">{part}</span>;
+      return <span key={i} className="font-black text-primary text-[13px] underline decoration-primary/10">{part}</span>;
     }
     if (part === ' د.ع' || part === 'د.ع') {
       return <span key={i} className="font-black text-primary/80 text-[10px] mr-0.5">{part}</span>;

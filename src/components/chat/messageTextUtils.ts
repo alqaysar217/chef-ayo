@@ -17,10 +17,8 @@ export const cleanAIResponse = (text: string): string => {
                    .replace(/&lt;/g, '<')
                    .replace(/&gt;/g, '>');
 
-  // 3. تنظيف رموز الماركدون الخام والمكسورة
-  cleaned = cleaned.replace(/[#*~`_=]{2,}/g, ' ') // إزالة الرموز المتكررة مثل *** --- ###
-                   .replace(/\|[- :]*\|/g, '')     // إزالة فواصل الجداول الماركدون
-                   .replace(/^[-*]\s+/gm, '• ');   // توحيد منقطات القوائم
+  // 3. تنظيف الرموز المتكررة
+  cleaned = cleaned.replace(/[#*~`_=]{2,}/g, ' ');
 
   // 4. تنظيف المسافات والأسطر الزائدة
   cleaned = cleaned.replace(/\n{3,}/g, '\n\n').trim();
@@ -29,14 +27,14 @@ export const cleanAIResponse = (text: string): string => {
 };
 
 /**
- * فلتر الإيموجيات الصارم
- * يسمح فقط بـ 😊 💛 🌸 🤍
+ * فلتر الإيموجيات الصارم جداً
+ * يسمح فقط بـ 😊🤍
  */
-export const applyEmojiStrictFilter = (text: string, preserveAll: boolean = false): string => {
-  if (preserveAll) return text;
+export const applyEmojiStrictFilter = (text: string): string => {
+  if (!text) return '';
   
-  // الاحتفاظ بالنص العربي والإنجليزي والأرقام وعلامات الترقيم الأساسية مع الإيموجيات المسموحة فقط
-  const allowedPattern = /[\u0600-\u06FF\s0-9a-zA-Z\.,!؟\(\):\/\-😊💛🌸🤍]/gu;
+  // الاحتفاظ بالنص العربي والإنجليزي والأرقام وعلامات الترقيم الأساسية مع الزوج (😊🤍) فقط
+  const allowedPattern = /[\u0600-\u06FF\s0-9a-zA-Z\.,!؟\(\):\/\-😊🤍]/gu;
   const matches = text.match(allowedPattern);
   
   return matches ? matches.join('') : text;
