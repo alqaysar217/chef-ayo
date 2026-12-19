@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * @fileOverview منسق رسائل ذكي يدعم الجداول، تمييز الشعارات، والروابط التفاعلية.
- */
-
 import React from 'react';
 import { Truck, MessageCircle, Instagram, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -43,7 +39,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // كشف الجداول وتحويلها لأسطر نظيفة (تجنب مشاكل عرض الجداول المعقدة على الموبايل)
+  // كشف الجداول وتحويلها لأسطر نظيفة لضمان الوضوح على الموبايل
   if (block.includes('|') && block.includes('---')) {
     return renderTableAsList(block);
   }
@@ -51,7 +47,7 @@ function renderBlock(block: string) {
   const urls = extractUrls(block);
   let displayableText = block;
   
-  // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً لضمان عدم بتر الكلام
+  // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
   });
@@ -99,7 +95,7 @@ function renderBlock(block: string) {
         </div>
       )}
 
-      {/(ديالى|توصيل|محافظة)/i.test(block) && (
+      {/ديالى|توصيل|محافظة/i.test(block) && (
         <div className="flex items-start gap-2 py-1 text-foreground/80">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
@@ -110,7 +106,6 @@ function renderBlock(block: string) {
 }
 
 function renderTableAsList(tableText: string) {
-  // تحويل الجداول إلى أسطر نصية مرتبة لضمان الوضوح
   const rows = tableText.trim().split('\n')
     .filter(r => !r.includes('---') && r.includes('|'));
   
@@ -137,9 +132,7 @@ function renderTableAsList(tableText: string) {
 function formatTextHighlights(text: string) {
   if (!text) return null;
   
-  // صيغة مرنة للعبارة الشهيرة (دعم الهاء والتاء المربوطة)
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها|كل مشكله والها اكله تحلها)/gi;
-  // الأسعار والكلمات المفتاحية
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/gi;
 
   let parts: (string | JSX.Element)[] = [text];

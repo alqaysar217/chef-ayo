@@ -26,17 +26,19 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = (input.query || input.message || '').trim();
   
-  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
+  // استخدام الموديلات المجانية الأكثر استقراراً حالياً
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
   const models = [
     requestedModel,
-    'google/gemini-2.0-flash-lite-preview-02-05:free',
-    'meta-llama/llama-3.3-70b-instruct:free',
     'openrouter/free',
+    'meta-llama/llama-3.3-70b-instruct:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    'z-ai/glm-5.3:free',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
+  // تنظيم سياق المنيو
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
@@ -60,7 +62,7 @@ export async function chefAyoAssistant(input: {
 3. التوصيل داخل ديالى فقط.
 
 تنسيق البيانات:
-- استخدمي أسطر نصية واضحة أو جداول Markdown لعرض قوائم الطعام والأسعار.
+- استخدمي الجداول (Markdown) لعرض قوائم الطعام والأسعار عند الطلب لتكون البيانات مرتبة.
 
 قاعدة الإيموجيات الصارمة:
 - الإيموجيات المسموح بها فقط هي: 😊🤍 (يجب أن يظهرا معاً كزوج).
@@ -115,7 +117,7 @@ ${faqContext}
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول والزوج 😊🤍
           .trim();
         return { message: cleaned };
       }

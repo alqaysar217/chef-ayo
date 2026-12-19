@@ -60,7 +60,6 @@ export default function AIAssistantPage() {
     setMounted(true);
   }, []);
 
-  // تهيئة الرسالة الترحيبية مرة واحدة فقط عند جاهزية الإعدادات
   useEffect(() => {
     if (mounted && !isSettingsLoading && messages.length === 0) {
       setMessages([
