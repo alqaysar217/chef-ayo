@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Truck, MessageCircle, Instagram, ExternalLink } from 'lucide-react';
+import { Truck, MessageCircle, Instagram, ExternalLink, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * @fileOverview منسق رسائل ذكي يعرض النصوص، الجداول، والروابط بشكل احترافي.
+ * @fileOverview منسق رسائل ذكي يدعم الجداول والروابط والفقرات بأسلوب احترافي.
  */
 
 interface MessageFormatterProps {
@@ -25,7 +25,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
-  // تنظيف النص من أي علامات تفكير أو رموز غريبة
+  // تنظيف النص من أي علامات تفكير
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
   // تقسيم النص إلى كتل (فقرات أو جداول)
@@ -44,14 +44,14 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 
 function renderBlock(block: string) {
   // كشف الجداول وتحويلها لتنسيق مرتب
-  if (block.includes('|') && (block.includes('---') || block.includes(':-'))) {
+  const hasTableMarkers = block.includes('|') && (block.includes('---') || block.includes(':-'));
+  if (hasTableMarkers) {
     return renderTableAsList(block);
   }
 
   const urls = extractUrls(block);
   let displayableText = block;
   
-  // إزالة الروابط من النص لعرضها كأزرار في الأسفل
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
   });
@@ -78,13 +78,13 @@ function renderBlock(block: string) {
                   href={cleanUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3 rounded-md border border-border/60 transition-all active:scale-[0.98] shadow-sm bg-white/50 text-foreground hover:bg-secondary/10"
+                  className="flex items-center justify-between p-3 rounded-md border border-primary/10 transition-all active:scale-[0.98] shadow-sm bg-primary/5 text-foreground hover:bg-primary/10"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {isWhatsapp ? (
                       <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" />
                     ) : (
-                      <Instagram className="w-4 h-4 shrink-0 text-foreground" />
+                      <Instagram className="w-4 h-4 shrink-0 text-primary" />
                     )}
                     <span className="text-[11px] font-black truncate">
                       {isWhatsapp ? 'تواصل واتساب للحجز' : 'تابعينا على إنستغرام'}
@@ -100,7 +100,7 @@ function renderBlock(block: string) {
       )}
 
       {/ديالى|توصيل|محافظة/i.test(block) && (
-        <div className="flex items-start gap-2 py-1 text-foreground/80 border-t border-border/10 mt-2">
+        <div className="flex items-start gap-2 py-1 text-primary/80 border-t border-border/10 mt-2">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60 text-primary" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
         </div>
@@ -116,17 +116,28 @@ function renderTableAsList(tableText: string) {
   if (rows.length < 1) return null;
 
   return (
-    <div className="my-2 space-y-2 bg-secondary/5 p-3 rounded-md border border-border/40 shadow-inner">
+    <div className="my-2 space-y-2 bg-secondary/10 p-3 rounded-md border border-border/40 shadow-inner overflow-hidden">
+      <div className="flex items-center gap-2 mb-3 border-b border-border/20 pb-2">
+        <List className="w-3.5 h-3.5 text-primary" />
+        <span className="text-[10px] font-black text-primary uppercase tracking-widest">قائمة الأسعار</span>
+      </div>
       {rows.map((row, i) => {
         const cells = row.split('|').map(c => c.trim()).filter(Boolean);
         if (cells.length < 1) return null;
+        
+        const isHeader = i === 0;
+
         return (
           <div key={i} className={cn(
-            "flex justify-between items-center gap-4 text-[11px]",
-            i === 0 ? "font-black text-primary border-b border-border/20 pb-2 mb-2" : "font-bold text-muted-foreground border-b border-border/5 pb-1 last:border-0"
+            "flex justify-between items-center gap-4 text-[11px] py-1.5",
+            isHeader ? "hidden" : "border-b border-border/5 last:border-0"
           )}>
-            <span className="text-right">{cells[0]}</span>
-            {cells[1] && <span className="text-foreground shrink-0 font-black">{cells[1]}</span>}
+            <span className="text-right font-bold text-foreground/80">{cells[0]}</span>
+            {cells[1] && (
+              <span className="text-primary shrink-0 font-black bg-white px-2 py-0.5 rounded-md shadow-sm border border-primary/5">
+                {cells[1]}
+              </span>
+            )}
           </div>
         );
       })}
@@ -137,7 +148,6 @@ function renderTableAsList(tableText: string) {
 function formatHighlights(text: string) {
   if (!text) return null;
   
-  // أنماط التمييز: الشعار والأسعار
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها|كل مشكلة ولها حل)/i;
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/i;
 
@@ -148,9 +158,6 @@ function formatHighlights(text: string) {
     currentParts.forEach(part => {
       if (typeof part === 'string') {
         const split = part.split(pattern);
-        const matches = part.match(new RegExp(pattern, 'i')); // No 'g' here to keep logic clean
-        
-        // Manual match extraction since we're using split/match combo
         const globalMatches = part.match(new RegExp(pattern, 'gi')) || [];
         
         let matchIdx = 0;

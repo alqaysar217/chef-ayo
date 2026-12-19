@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * نسخة محسنة: أسرع في الرد، وأكثر رقياً في التعامل (إتيكيت بنت ديالى).
+ * نسخة محسنة: أسرع في الرد، تدعم الجداول، وأكثر رقياً في التعامل.
  */
 
 export async function chefAyoAssistant(input: {
@@ -41,7 +41,7 @@ export async function chefAyoAssistant(input: {
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
-        .slice(0, 15) // نرسل أهم 15 منتجاً فقط إذا كان المنيو ضخماً
+        .slice(0, 20) // نرسل أهم 20 منتجاً فقط لضمان سرعة الرد
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
         .join('\n')
     : 'المنيو متوفر في صفحة القائمة.';
@@ -54,15 +54,13 @@ export async function chefAyoAssistant(input: {
 - شعاركِ: "كل مشكلة والها اكله تحلها" (يُذكر فقط عند اقتراح أكلة).
 
 قواعد الإتيكيت والرد (مهم جداً):
-1. لا تفترضي أبداً أن العميلة "تعبانة" أو "خاطرها مكسور"؛ رحبي بها كضيفة كريمة.
-2. إذا قالت "هلا" أو "سلام": رحبي بها بحرارة واسأليها: "شلون أكدر أساعدج اليوم؟" أو "شنو مشتهية تطلبين؟".
-3. كوني مستمعة جيدة: إذا هي ذكرت أنها متعبة أو لديها مناسبة، هنا فقط كوني متعاطفة واقترحي ما يناسبها.
-4. عرض المنيو: استخدمي جداول Markdown بسيطة للأسعار والأسماء لتكون واضحة.
-5. اللغة: العربية (العراقية) فقط. ممنوع استخدام كلمات إنجليزية (مثل Cake, Price)؛ استبدليها بـ (كيك، سعر/قيمة).
-6. قاعدة الإيموجي: الزوج (😊🤍) مرة واحدة فقط في نهاية الرد بالكامل.
+1. لا تفترضي أبداً أن العميلة متعبة أو حزينة؛ رحبي بها كضيفة عزيزة.
+2. إذا سألت عن المنيو أو القائمة: اعرضي الأصناف والأسعار في "جدول Markdown" مرتب (العمود الأول: الصنف، العمود الثاني: السعر).
+3. اللغة: العربية (العراقية) فقط. ممنوع استخدام كلمات إنجليزية تماماً.
+4. قاعدة الإيموجي: الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل.
 
 المعلومات المتاحة:
-[المنيو والأسعار]:
+[قائمة الطعام والأسعار]:
 ${productsContext}
 
 [معلومات عامة]:
@@ -70,7 +68,7 @@ ${productsContext}
 - الطلب: عبر واتساب فقط.
 - الرابط: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
 
-أجيبي بذكاء، اختصار، ورقي عراقي.`;
+أجيبي بذكاء، اختصار، وجداول مرتبة عند الحاجة.`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -83,7 +81,7 @@ ${productsContext}
 
   for (const model of models) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000); // تقليل وقت الانتظار لـ 20 ثانية لزيادة سرعة التحول لموديل آخر
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -94,7 +92,7 @@ ${productsContext}
           'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
           'X-Title': 'Chef Ayo Boutique',
         },
-        body: JSON.stringify({ model, messages, temperature: 0.5, max_tokens: 600 }),
+        body: JSON.stringify({ model, messages, temperature: 0.5, max_tokens: 800 }),
         signal: controller.signal,
       });
 
@@ -107,6 +105,7 @@ ${productsContext}
       if (aiResponse) {
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
+          // السماح برموز الجداول (| و - و :) لضمان ظهور التنسيق
           .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '')
           .trim();
         return { message: cleaned };
