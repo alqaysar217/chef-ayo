@@ -27,7 +27,6 @@ export default function AIAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // 1. تفعيل الكاش لإعدادات الـ AI
   const settingsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'ai_config');
@@ -114,7 +113,7 @@ export default function AIAssistantPage() {
     } catch (error) {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
-        text: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
+        text: 'يا غالية عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -181,19 +180,18 @@ export default function AIAssistantPage() {
                 </div>
               </div>
 
-              {/* أسئلة شائعة تظهر بعد الرسالة الأولى فقط لمساعدة العميل */}
               {isAI && index === 0 && messages.length === 1 && activeFaqs.length > 0 && (
                 <div className="flex flex-col gap-2 mt-2 animate-in fade-in slide-in-from-bottom-2 duration-700">
                   <div className="flex items-center gap-2 px-1">
                     <HelpCircle className="w-3 h-3 text-muted-foreground/50" />
                     <p className="text-[9px] font-black text-muted-foreground/60 uppercase tracking-widest">أسئلة قد تهمكِ:</p>
                   </div>
-                  <div className="flex flex-col gap-2 items-start w-[85%]">
+                  <div className="flex flex-col gap-2 items-start w-full">
                     {activeFaqs.slice(0, 5).map((faq) => (
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
-                        className="bg-white border border-border/40 px-4 py-2.5 rounded-md text-[10px] font-black text-[#5c4a48] hover:bg-secondary/10 active:scale-95 transition-all text-right shadow-sm w-full"
+                        className="bg-white border border-border/40 px-4 py-3 rounded-md text-[11px] font-black text-[#5c4a48] hover:bg-secondary/10 active:scale-95 transition-all text-right shadow-sm w-full"
                       >
                         {faq.question}
                       </button>

@@ -12,7 +12,7 @@ interface MessageFormatterProps {
 
 /**
  * مكوّن عرض وتنسيق ردود المساعد الذكي.
- * تم تحديثه لضمان عدم ضياع النص المحيط بالروابط.
+ * تم تحسينه لضمان عدم ضياع النص المحيط بالروابط وتقديم الروابط كأزرار أنيقة.
  */
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
   if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
@@ -35,49 +35,57 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // الكشف عن الروابط مع الحفاظ على النص المحيط بها
   const urlPattern = /(https?:\/\/[^\s)]+)/g;
-  const parts = block.split(urlPattern);
   const hasUrl = urlPattern.test(block);
 
   if (hasUrl) {
+    // نقسم النص إلى أجزاء (نص عادي وروابط)
+    const parts = block.split(urlPattern);
+    const urls = block.match(urlPattern) || [];
+
     return (
-      <div className="space-y-2">
-        {/* عرض النص الأصلي مع تمييز العبارات المهمة */}
+      <div className="space-y-3">
+        {/* عرض النص بالكامل مع تمييز العبارات وبدون ضياع كلمات */}
         <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
-          {formatTextHighlights(block.replace(urlPattern, '').trim())}
+          {parts.map((part, i) => {
+            // إذا كان الجزء عبارة عن رابط، لا نعرضه نصياً لأنه سيظهر كزر
+            if (urlPattern.test(part)) return null;
+            return <React.Fragment key={i}>{formatTextHighlights(part)}</React.Fragment>;
+          })}
         </p>
         
-        {/* عرض الروابط كأزرار تفاعلية أسفل النص مباشرة */}
-        {block.match(urlPattern)?.map((url, i) => {
-          const cleanUrl = url.replace(/[.,!?;:]+$/, '');
-          const isWhatsapp = cleanUrl.includes('wa.me') || cleanUrl.includes('whatsapp.com');
-          const isInstagram = cleanUrl.includes('instagram.com');
+        {/* عرض الروابط كأزرار تفاعلية تحت النص مباشرة */}
+        <div className="flex flex-col gap-2">
+          {urls.map((url, i) => {
+            const cleanUrl = url.replace(/[.,!?;:]+$/, '');
+            const isWhatsapp = cleanUrl.includes('wa.me') || cleanUrl.includes('whatsapp.com');
+            const isInstagram = cleanUrl.includes('instagram.com');
 
-          if (isWhatsapp || isInstagram) {
-            return (
-              <a 
-                key={i}
-                href={cleanUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={cn(
-                  "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] shadow-sm bg-secondary/5",
-                  "text-[#403332] hover:bg-secondary/10"
-                )}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" /> : <Instagram className="w-4 h-4 shrink-0 text-accent" />}
-                  <span className="text-[11px] font-black truncate">
-                    {isWhatsapp ? 'تواصل واتساب للطلب' : 'تابعينا على إنستغرام'}
-                  </span>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 opacity-40 shrink-0" />
-              </a>
-            );
-          }
-          return null;
-        })}
+            if (isWhatsapp || isInstagram) {
+              return (
+                <a 
+                  key={i}
+                  href={cleanUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] shadow-sm bg-secondary/5",
+                    "text-[#403332] hover:bg-secondary/10"
+                  )}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" /> : <Instagram className="w-4 h-4 shrink-0 text-accent" />}
+                    <span className="text-[11px] font-black truncate">
+                      {isWhatsapp ? 'تواصل واتساب للطلب' : 'تابعينا على إنستغرام'}
+                    </span>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-40 shrink-0" />
+                </a>
+              );
+            }
+            return null;
+          })}
+        </div>
       </div>
     );
   }
@@ -103,11 +111,11 @@ function renderBlock(block: string) {
 }
 
 /**
- * تمييز الشعار والأسعار بالخط العريض
+ * تمييز الشعار والأسعار بالخط العريض فقط (بدون ألوان مشتتة)
  */
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  const highlightPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل|(\d+,?\d*)\s+د\.ع|حسب الطلب)/gi;
+  const highlightPattern = /(كل مشكلة والها اكله تحلها|(\d+,?\d*)\s+د\.ع|حسب الطلب)/gi;
   const parts = text.split(highlightPattern);
   
   return parts.map((part, i) => {

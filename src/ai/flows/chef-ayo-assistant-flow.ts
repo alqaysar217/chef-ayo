@@ -16,7 +16,7 @@ export async function chefAyoAssistant(input: {
 }) {
   const userQuery = (input.query || input.message || '').trim();
   
-  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching) بلهجة عراقية
+  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching) بلهجة عراقية دافئة
   const localResponse = findLocalResponse(userQuery, input.faq || []);
   if (localResponse) return { message: localResponse };
 
@@ -27,18 +27,17 @@ export async function chefAyoAssistant(input: {
     return { message: 'يا غالية عيوني، نظام الرد عندي بي مشكلة تقنية بسيطة، تكدرين تتواصلين وي الشيف مباشرة 😊🤍' };
   }
 
-  // استخدام نماذج أكثر استقراراً وسرعة
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
   const models = [
     requestedModel,
     'google/gemini-2.0-flash-lite-preview-02-05:free',
     'mistralai/mistral-7b-instruct:free',
-    'openrouter/auto', // محاولة أخيرة تلقائية
+    'openrouter/auto',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // 2. تقليم السياق (Context Pruning)
+  // 2. تقليم السياق لسرعة الاستجابة
   const productsContext = input.products
     ?.filter(p => !p.isDeleted && p.available)
     .slice(0, 12) 
@@ -52,12 +51,13 @@ export async function chefAyoAssistant(input: {
 المنتجات المتاحة: ${productsContext}
 
 قواعد صارمة جداً:
-1. الرد يجب أن يكون بلهجة عراقية بيضاء مفهومة وودودة.
+1. الرد يجب أن يكون بلهجة عراقية بيضاء مفهومة وودودة جداً.
 2. ممنوع استخدام الجداول نهائياً.
-3. الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في نهاية الرد الإيجابي).
-4. الروابط لا ترسل ناشفة أبداً! دائماً اكتبي قبل الرابط أو بعده كلام عراقي ودود يوضح للعميلة شنو هذا الرابط (مثلاً: "تدللين عيوني، هذا رابط الواتساب تكدرين تحجزين منه..").
-5. عبارة "كل مشكلة والها اكله تحلها" تظهر بخط عريض (Bold).
-6. روابطنا الرسمية:
+3. الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في نهاية الرد).
+4. الروابط لا ترسل ناشفة أبداً! دائماً اكتبي قبلها نص عراقي ودود يوضح للعميلة شنو هذا الرابط.
+5. عند السؤال عن التواصل، قدمي رابط الواتساب والإنستغرام معاً في نفس الرد.
+6. عبارة "كل مشكلة والها اكله تحلها" تظهر دائماً بخط عريض (Bold).
+7. روابطنا الرسمية:
 واتساب: https://api.whatsapp.com/send/?phone=9647767060752
 إنستغرام: https://www.instagram.com/chef__ayo/`;
 
@@ -72,7 +72,7 @@ export async function chefAyoAssistant(input: {
 
   for (const model of uniqueModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000); // زيادة المهلة قليلاً للاستقرار
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -104,7 +104,7 @@ export async function chefAyoAssistant(input: {
 }
 
 /**
- * دالة للرد الفوري على الأسئلة الشائعة بلهجة عراقية
+ * دالة للرد الفوري على الأسئلة الشائعة بلهجة عراقية شاملة
  */
 function findLocalResponse(query: string, faqs: any[]): string | null {
   const q = query.toLowerCase();
@@ -113,15 +113,10 @@ function findLocalResponse(query: string, faqs: any[]): string | null {
     return 'يا هلا بيج عيوني! التوصيل عدنا حالياً داخل محافظة ديالى فقط، ويوصلج الطلب حار ومنعش وبأسرع وقت 😊🤍';
   }
   
-  if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل') || q.includes('احجز')) {
-    return 'تدللين يا غالية! تكدرين تتواصلين وي الشيف مباشرة وتثبتين حجزج عبر واتساب من هذا الرابط: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
+  if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل') || q.includes('احجز') || q.includes('حساب') || q.includes('انستغرام') || q.includes('إنستغرام')) {
+    return 'تدللين يا غالية! نورتينا. تكدرين تتواصلين وي الشيف مباشرة وتثبتين حجزج عبر واتساب من هذا الرابط: https://api.whatsapp.com/send/?phone=9647767060752 \n\n وهم تكدرين تتابعينا وتشوفين كل جديد على حسابنا بالإنستغرام من هالحساب: https://www.instagram.com/chef__ayo/ 😊🤍';
   }
 
-  if (q.includes('انستغرام') || q.includes('حساب')) {
-    return 'نورتينا عيوني! هذا حسابنا الرسمي على إنستغرام، تابعينا حتى تشوفين كل جديد: https://www.instagram.com/chef__ayo/ 😊🤍';
-  }
-
-  // مطابقة مع الأسئلة من قاعدة البيانات
   const match = faqs.find(f => q.includes(f.question.toLowerCase()) || f.question.toLowerCase().includes(q));
   return match ? match.answer + ' 😊🤍' : null;
 }
