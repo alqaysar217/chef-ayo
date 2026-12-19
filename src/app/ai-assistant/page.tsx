@@ -202,7 +202,9 @@ export default function AIAssistantPage() {
             <div 
               className={cn(
                 "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
-                msg.sender === 'ai' ? "mr-0 ml-auto items-end text-right" : "ml-0 mr-auto items-start text-left"
+                msg.sender === 'ai' 
+                  ? "mr-0 ml-auto items-start text-right" // Changed items-end to items-start for flush right in RTL
+                  : "ml-0 mr-auto items-end text-left"   // Changed items-start to items-end for flush left in RTL
               )}
               dir={msg.sender === 'ai' ? 'rtl' : 'ltr'}
             >
@@ -242,7 +244,7 @@ export default function AIAssistantPage() {
           </React.Fragment>
         ))}
         {isLoading && (
-          <div className="flex flex-col max-w-[85%] mr-0 ml-auto items-end animate-in fade-in duration-300 relative z-10">
+          <div className="flex flex-col max-w-[85%] mr-0 ml-auto items-start animate-in fade-in duration-300 relative z-10">
             <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
               <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
