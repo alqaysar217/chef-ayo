@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Truck, MessageCircle, Instagram, ExternalLink, Heart } from 'lucide-react';
+import { Truck, MessageCircle, Instagram, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { cleanAIResponse, applyStrictEmojiRule } from './messageTextUtils';
 
@@ -12,6 +12,7 @@ interface MessageFormatterProps {
 
 /**
  * مكوّن عرض وتنسيق ردود المساعد الذكي بشكل بسيط ونظيف.
+ * يتميز النص المساعد باللون البني المعتمد (foreground) مع إبراز الشعار والأسعار بالخط العريض.
  */
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
   if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
@@ -34,30 +35,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // 1. التعامل مع الشعار - نص عادي غامق بدون خلفيات ملونة
-  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
-  if (sloganPattern.test(block)) {
-    return (
-      <p className="text-[12px] font-black text-foreground flex items-center justify-start gap-2 my-1">
-        <Heart className="w-3.5 h-3.5 text-foreground/40" />
-        {block}
-      </p>
-    );
-  }
-
-  // 2. الكشف عن معلومات التوصيل وديالى
-  if (/(ديالى|توصيل|محافظة)/gi.test(block)) {
-    return (
-      <div className="flex items-start gap-2 py-1 font-bold text-foreground">
-        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-foreground/60" />
-        <p className="text-[12px] leading-relaxed">
-          {formatTextHighlights(block)}
-        </p>
-      </div>
-    );
-  }
-
-  // 3. الكشف عن روابط التواصل وتحويلها لأزرار بسيطة
+  // 1. الكشف عن روابط التواصل وتحويلها لأزرار بسيطة (ذات أولوية)
   if (block.includes('http')) {
     const isWhatsapp = block.includes('wa.me') || block.includes('whatsapp.com');
     const isInstagram = block.includes('instagram.com');
@@ -87,7 +65,19 @@ function renderBlock(block: string) {
     }
   }
 
-  // 4. النص العادي بلون أسود/داكن
+  // 2. الكشف عن معلومات التوصيل وديالى
+  if (/(ديالى|توصيل|محافظة)/gi.test(block)) {
+    return (
+      <div className="flex items-start gap-2 py-1 font-bold text-foreground">
+        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-foreground/60" />
+        <p className="text-[12px] leading-relaxed">
+          {formatTextHighlights(block)}
+        </p>
+      </div>
+    );
+  }
+
+  // 3. النص العادي مع إبراز الشعار والأسعار داخله
   return (
     <p className="text-[12px] font-medium leading-relaxed break-words text-foreground">
       {formatTextHighlights(block)}
@@ -96,19 +86,21 @@ function renderBlock(block: string) {
 }
 
 /**
- * تمييز النصوص الهامة (الأسعار) بالخط العريض فقط دون تغيير اللون
+ * تمييز الشعار والأسعار بالخط العريض فقط دون تغيير اللون
  */
 function formatTextHighlights(text: string) {
-  const parts = text.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
+  // Regex يشمل الشعار والأسعار
+  const highlightPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل|(\d+,?\d*)\s+د\.ع|حسب الطلب)/gi;
+  const parts = text.split(highlightPattern);
+  
   return parts.map((part, i) => {
     if (!part) return null;
-    // تمييز الأرقام المتبوعة بـ د.ع أو كلمة حسب الطلب
-    if (part.match(/\d/) && text.includes(part + ' د.ع')) {
+    
+    // إذا كان الجزء يطابق أي من الكلمات المفتاحية للهدم
+    if (highlightPattern.test(part)) {
       return <span key={i} className="font-black text-foreground">{part}</span>;
     }
-    if (part === ' د.ع' || part === 'حسب الطلب') {
-      return <span key={i} className="font-black text-foreground mx-0.5">{part}</span>;
-    }
+    
     return part;
   });
 }

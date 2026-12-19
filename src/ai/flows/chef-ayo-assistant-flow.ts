@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً.
+ * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً مع الالتزام بقواعد التنسيق الجديدة.
  */
 
 export async function chefAyoAssistant(input: {
@@ -16,7 +16,7 @@ export async function chefAyoAssistant(input: {
 }) {
   const userQuery = (input.query || input.message || '').trim();
   
-  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching) لتجنب تأخير الذكاء الاصطناعي
+  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching)
   const localResponse = findLocalResponse(userQuery, input.faq || []);
   if (localResponse) return { message: localResponse };
 
@@ -38,29 +38,29 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // 2. تقليم السياق (Context Pruning): إرسال البيانات الأساسية فقط لتسريع الاستجابة
+  // 2. تقليم السياق (Context Pruning)
   const productsContext = input.products
     ?.filter(p => !p.isDeleted && p.available)
-    .slice(0, 15) // إرسال أهم 15 منتج فقط لتقليل الـ tokens
+    .slice(0, 15) 
     .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
     .join('\n') || 'لا توجد منتجات متوفرة حالياً.';
 
   const systemPrompt = `أنتِ "المساعد الذكي" لشيف آية (Chef Ayo Boutique).
-الشخصية: بنت عراقية ودودة بلهجة بيضاء محببة (هلا بيج، عيوني، فدوة).
+الشخصية: بنت عراقية ودودة بلهجة بيضاء محببة (هلا بيج، عيوني، فدوة، نورتينا).
 الشعار: "كل مشكلة والها اكله تحلها".
 التوصيل: داخل محافظة ديالى فقط.
 المنتجات: ${productsContext}
 
 قواعد صارمة:
 - لا تستخدمي الجداول نهائياً.
-- الإيموجيات المسموحة فقط: 😋 أو 🤍 (بحد أقصى مرة واحدة في الرد، وحسب الموقف).
-- إذا كان هناك غضب أو شكوى، لا تستخدمي أي إيموجي.
-- الرد يجب أن يكون كاملاً بنصوص توضيحية قبل الروابط.
+- الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في الرد إذا كان السياق ودوداً).
+- النص يجب أن يكون طبيعياً وغير غامق، باستثناء عبارة "كل مشكلة والها اكله تحلها" التي تظهر بخط عريض.
+- الرد يجب أن يكون كاملاً بنصوص توضيحية بلهجة عراقية قبل الروابط.
 - روابطنا: واتساب (https://api.whatsapp.com/send/?phone=9647767060752) إنستغرام (https://www.instagram.com/chef__ayo/)`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
-    ...(input.history || []).slice(-4).map(h => ({ // إرسال آخر 4 رسائل فقط للحفاظ على السرعة
+    ...(input.history || []).slice(-4).map(h => ({ 
       role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
       content: h.content,
     })),
@@ -69,7 +69,7 @@ export async function chefAyoAssistant(input: {
 
   for (const model of uniqueModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000); // تقليل المهلة لـ 12 ثانية للانتقال السريع للبديل
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -107,14 +107,14 @@ function findLocalResponse(query: string, faqs: any[]): string | null {
   const q = query.toLowerCase();
   
   if (q.includes('توصيل') || q.includes('ديالى')) {
-    return 'عيوني التوصيل عدنا حالياً داخل محافظة ديالى فقط، وبأسرع وقت يوصلج الطلب حار ولذيذ 😊🤍';
+    return 'نورتينا عيوني! التوصيل عدنا حالياً داخل محافظة ديالى فقط، وبأسرع وقت يوصلج الطلب حار ولذيذ 😊🤍';
   }
   
   if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل')) {
-    return 'نورتينا عيوني! تكدرين تتواصلين وي الشيف مباشرة للطلب والاستفسار عبر واتساب من هنا: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
+    return 'تدللين عيوني! تكدرين تتواصلين وي الشيف مباشرة للطلب والاستفسار عبر واتساب من هنا: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
   }
 
   // مطابقة مع الأسئلة الشائعة من قاعدة البيانات
   const match = faqs.find(f => q.includes(f.question.toLowerCase()) || f.question.toLowerCase().includes(q));
-  return match ? match.answer : null;
+  return match ? match.answer + ' 😊🤍' : null;
 }

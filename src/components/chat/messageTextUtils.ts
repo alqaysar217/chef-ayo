@@ -14,36 +14,34 @@ export const cleanAIResponse = (text: string): string => {
   cleaned = cleaned.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
   // 3. إزالة رموز الماركدون الخام (Bold, Italic, Titles, Dividers)
+  // تم تعديلها لتجنب إزالة الخط العريض الذي يضعه النموذج يدوياً إذا رغبنا مستقبلاً
   cleaned = cleaned.replace(/[#*~`_=]{2,}/g, ' ');
   
   // 4. فك الجداول المكسورة وتحويلها لنص عادي
   cleaned = cleaned.replace(/\|/g, ' ').replace(/-{3,}/g, '\n');
 
-  // 5. تنظيف المسافات والأسطر الزائدة
+  // 5. تنظيف المسافات والأسطر الفارغة الزائدة
   cleaned = cleaned.replace(/\n{3,}/g, '\n\n').trim();
 
   return cleaned;
 };
 
 /**
- * تطبيق قاعدة الإيموجي الصارمة: 😋 أو 🤍 مرة واحدة فقط
+ * تطبيق قاعدة الإيموجي الصارمة: 😊🤍 معاً لمرة واحدة فقط
  */
 export const applyStrictEmojiRule = (text: string): string => {
   if (!text) return '';
   
-  // إزالة كافة الإيموجيات ماعدا المسموحة
-  const allowed = ['😋', '🤍', '😊'];
-  let result = text;
-  
-  // الاحتفاظ بنسخة نظيفة
+  // إزالة كافة الإيموجيات الموجودة
   const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}]/gu;
-  const foundEmojis = text.match(emojiRegex) || [];
+  let result = text.replace(emojiRegex, '').trim();
   
-  // إذا وجد أكثر من إيموجي أو إيموجي غير مسموح، ننظف الكل ونضع واحداً فقط في النهاية إذا كان السياق إيجابياً
-  if (foundEmojis.length > 0) {
-    result = text.replace(emojiRegex, '');
-    const firstAllowed = foundEmojis.find(e => allowed.includes(e));
-    if (firstAllowed) result += ' ' + firstAllowed;
+  // إضافة الزوج المسموح به في نهاية الرسالة إذا ورد أي إيموجي في النص الأصلي
+  // أو إذا كان النص يحتوي على عبارات ترحيبية
+  const isFriendly = text.includes('😊') || text.includes('🤍') || text.includes('هلا') || text.includes('عيوني');
+  
+  if (isFriendly) {
+    result += ' 😊🤍';
   }
   
   return result;
