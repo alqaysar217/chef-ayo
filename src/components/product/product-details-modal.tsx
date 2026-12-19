@@ -74,6 +74,32 @@ export function ProductDetailsModal({
     });
   };
 
+  const handleShare = async () => {
+    const shareData = {
+      title: language === 'ar' ? product.name_ar : product.name_en,
+      text: language === 'ar' ? product.description_ar : product.description_en,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.log('Error sharing', err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: language === 'ar' ? 'تم نسخ الرابط' : 'Link copied',
+          description: language === 'ar' ? 'يمكنكِ الآن مشاركة رابط المنتج مع من تحبين.' : 'Product link copied to clipboard.',
+        });
+      } catch (err) {
+        console.error('Failed to copy', err);
+      }
+    }
+  };
+
   const handleAddToCartModal = () => {
     const image = product.images?.[0] || product.image || '';
     addToCart({ ...product, quantity: modalQty, image });
@@ -129,6 +155,7 @@ export function ProductDetailsModal({
                 </button>
                 <button
                   type="button"
+                  onClick={handleShare}
                   className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -155,9 +182,9 @@ export function ProductDetailsModal({
           </div>
           
           <div className="p-5 md:p-8 space-y-6">
-            <div className="flex justify-between items-start gap-4">
-              <div className="space-y-1.5 text-right">
-                <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit ml-auto px-2 py-0.5 rounded-md">
+            <div className="flex justify-between items-start gap-4 text-right">
+              <div className="space-y-1.5">
+                <span className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-1 bg-primary/5 w-fit px-2 py-0.5 rounded-md">
                   <Tag className="w-2.5 h-2.5" />
                   {product.category_name}
                 </span>
@@ -217,8 +244,8 @@ export function ProductDetailsModal({
             </div>
 
             {productReviews.length > 0 && (
-              <div className="pt-4 border-t border-border/20 space-y-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
+              <div className="pt-4 border-t border-border/20 space-y-4 text-right">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 justify-end">
                   <Quote className="w-3 h-3" />
                   آراء العميلات عن هذا المنتج
                 </h4>

@@ -45,7 +45,6 @@ export function ProductCard({
       onClick={onClick}
       className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      {/* Image Container with padding and object-contain to prevent edge cropping */}
       <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10 p-2">
         {coverImage ? (
           <img
@@ -72,21 +71,15 @@ export function ProductCard({
         </button>
       </div>
       
-      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
-        <div className="flex items-center gap-1 mb-0.5">
-          <Tag className="w-2 h-2 text-primary/70" />
+      <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow text-right">
+        <div className="flex items-center justify-end gap-1 mb-0.5">
           <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
+          <Tag className="w-2 h-2 text-primary/70" />
         </div>
-        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
+        <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1 mb-2">
           {language === 'ar' ? product.name_ar : product.name_en}
         </h3>
         <div className="mt-auto pt-2 flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 min-w-0">
-            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
-            <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
-            </span>
-          </div>
           <Button 
             type="button"
             onClick={handleAddToCart}
@@ -95,6 +88,12 @@ export function ProductCard({
             <ShoppingBag className="h-3 w-3" />
             <span>{language === 'ar' ? 'إضافة' : 'Add'}</span>
           </Button>
+          <div className="flex items-center justify-end gap-1 min-w-0">
+            <span className="text-[9px] font-black text-foreground truncate">
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
+            </span>
+            <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
+          </div>
         </div>
       </div>
     </div>
