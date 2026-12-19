@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle, HelpCircle } from 'lucide-react';
+import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 import { MessageFormatter } from '@/components/chat/MessageFormatter';
@@ -41,12 +41,6 @@ export default function AIAssistantPage() {
     if (dbSettings) saveToCache('ai_config', dbSettings);
   }, [dbSettings]);
 
-  const knowledgeQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'knowledge_base');
-  }, [firestore]);
-  const { data: knowledge } = useCollection(knowledgeQuery);
-
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'products');
@@ -69,13 +63,13 @@ export default function AIAssistantPage() {
       setMessages([
         {
           id: '1',
-          text: 'هلا بيج عيوني بمطبخ شيف آية 😊🤍 كل مشكلة والها اكله تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
+          text: 'هلا بيج عيوني بمطبخ شيف آية كل مشكلة والها اكله تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج 😊',
           sender: 'ai',
           timestamp: new Date()
         }
       ]);
     }
-  }, [isSettingsLoading, language, messages.length]);
+  }, [isSettingsLoading, messages.length]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -229,6 +223,9 @@ export default function AIAssistantPage() {
             <SendHorizontal className="w-4 h-4 rotate-180" />
           </Button>
         </div>
+        <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
+          المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب
+        </p>
       </div>
     </div>
   );
