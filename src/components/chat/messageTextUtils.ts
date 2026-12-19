@@ -30,13 +30,13 @@ export const cleanAIResponse = (text: string): string => {
 
 /**
  * فلتر الإيموجيات الصارم
- * يسمح فقط بـ 😊 💛 🌸 🤍 😋
+ * يسمح فقط بـ 😊 💛 🌸 🤍
  */
 export const applyEmojiStrictFilter = (text: string, preserveAll: boolean = false): string => {
   if (preserveAll) return text;
   
   // الاحتفاظ بالنص العربي والإنجليزي والأرقام وعلامات الترقيم الأساسية مع الإيموجيات المسموحة فقط
-  const allowedPattern = /[\u0600-\u06FF\s0-9a-zA-Z\.,!؟\(\):\/\-😊💛🌸🤍😋]/gu;
+  const allowedPattern = /[\u0600-\u06FF\s0-9a-zA-Z\.,!؟\(\):\/\-😊💛🌸🤍]/gu;
   const matches = text.match(allowedPattern);
   
   return matches ? matches.join('') : text;
