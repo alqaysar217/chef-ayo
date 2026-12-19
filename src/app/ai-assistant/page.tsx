@@ -220,14 +220,14 @@ export default function AIAssistantPage() {
                 )}
               >
                 <div className={cn(
-                  "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
+                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
                   isAI 
                     ? "bg-white text-foreground border border-border/10 rounded-br-none text-right ml-auto" 
-                    : "bg-primary text-white rounded-bl-none text-left mr-auto"
+                    : "bg-primary text-white rounded-bl-none text-left mr-auto font-bold"
                 )}>
                   <MessageFormatter text={msg.text} isAI={isAI} />
                   <span className={cn(
-                    "text-[8px] opacity-60 mt-2 block",
+                    "text-[8px] opacity-40 mt-2 block font-bold",
                     isAI ? "text-right" : "text-left"
                   )}>
                     {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
@@ -243,9 +243,9 @@ export default function AIAssistantPage() {
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
-                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
+                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-foreground text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
                       >
-                        <HelpCircle className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                        <HelpCircle className="w-3.5 h-3.5 shrink-0 text-primary opacity-60" />
                         <span className="flex-grow">{faq.question}</span>
                       </button>
                     ))}
@@ -281,7 +281,7 @@ export default function AIAssistantPage() {
             type="text"
             disabled={aiSettings?.enabled === false}
             placeholder={language === 'ar' ? 'سولفي ويايه...' : 'Talk to me...'}
-            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right disabled:opacity-50"
+            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right text-foreground disabled:opacity-50"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}

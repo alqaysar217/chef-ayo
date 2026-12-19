@@ -28,22 +28,22 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // 1. كشف الشعار - يظهر كجزء طبيعي من النص بدون خلفية
+  // 1. كشف الشعار - يظهر بخط أسود عريض جداً مع لون الشيف لتمييزه
   const signatureRegex = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
   if (signatureRegex.test(block)) {
     return (
-      <p className="text-[12px] font-black text-primary italic py-1">
+      <p className="text-[13px] font-black text-primary italic py-1 border-r-2 border-primary/20 pr-2">
         {formatTextContent(block)}
       </p>
     );
   }
 
-  // 2. كشف معلومات التوصيل
+  // 2. كشف معلومات التوصيل - نستخدم الخط العريض والأسود مع أيقونة ملونة للانتباه
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1 text-amber-700/90">
-        <Truck className="w-3.5 h-3.5 shrink-0 mt-1 opacity-70" />
-        <p className="text-[11px] font-bold leading-relaxed">
+      <div className="flex items-start gap-2 py-1.5 text-foreground font-black">
+        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+        <p className="text-[12px] leading-relaxed">
           {formatTextContent(block)}
         </p>
       </div>
@@ -63,27 +63,27 @@ function renderBlock(block: string) {
           target="_blank" 
           rel="noopener noreferrer"
           className={cn(
-            "flex items-center justify-between p-3 rounded-md border transition-all active:scale-[0.98] mt-2",
-            isWhatsapp ? "bg-white border-[#25D366]/30 text-[#25D366]" : "bg-white border-accent/30 text-accent"
+            "flex items-center justify-between p-3 rounded-md border-2 transition-all active:scale-[0.98] mt-2 shadow-sm",
+            isWhatsapp ? "bg-white border-[#25D366]/40 text-[#25D366]" : "bg-white border-accent/40 text-accent"
           )}
         >
           <div className="flex items-center gap-2.5">
             {isWhatsapp ? <MessageCircle className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
-            <span className="text-[11px] font-black">{isWhatsapp ? 'واتساب الشيف' : 'إنستغرام الشيف'}</span>
+            <span className="text-[12px] font-black">{isWhatsapp ? 'واتساب الشيف للطلب' : 'إنستغرام الشيف للمتابعة'}</span>
           </div>
-          <ExternalLink className="w-3 h-3 opacity-30" />
+          <ExternalLink className="w-3.5 h-3.5 opacity-40" />
         </a>
       );
     }
   }
 
-  // 4. معالجة القوائم
+  // 4. معالجة القوائم - نص أسود عريض
   if (block.startsWith('•') || block.includes('\n•')) {
     return (
-      <ul className="space-y-1.5 py-1">
+      <ul className="space-y-2 py-1">
         {block.split('\n').map((line, i) => (
-          <li key={i} className="flex items-start gap-2 text-[12px] font-medium text-foreground/90">
-            <span className="text-primary/40 mt-2 w-1 h-1 rounded-full bg-current shrink-0" />
+          <li key={i} className="flex items-start gap-2 text-[12px] font-black text-foreground">
+            <span className="text-primary mt-2 w-1.5 h-1.5 rounded-full bg-current shrink-0" />
             <span>{formatTextContent(line.replace('•', '').trim())}</span>
           </li>
         ))}
@@ -91,9 +91,9 @@ function renderBlock(block: string) {
     );
   }
 
-  // 5. النص العادي
+  // 5. النص العادي بالأسود الواضح مع وزن خط متوسط/ثقيل للقراءة
   return (
-    <p className="text-[12px] font-medium leading-[1.7] text-foreground/80">
+    <p className="text-[12px] font-bold leading-[1.8] text-foreground">
       {formatTextContent(block)}
     </p>
   );
@@ -101,18 +101,20 @@ function renderBlock(block: string) {
 
 function formatTextContent(text: string) {
   const filtered = applyEmojiStrictFilter(text);
+  // تقسيم النص لإبراز المبالغ والكلمات المفتاحية
   const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
+    // تمييز السعر باللون والسمك
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
-      return <span key={i} className="font-black text-primary">{part}</span>;
+      return <span key={i} className="font-black text-primary text-[13px] underline decoration-primary/20">{part}</span>;
     }
     if (part === ' د.ع' || part === 'د.ع') {
-      return <span key={i} className="font-black text-primary/60 text-[10px]">{part}</span>;
+      return <span key={i} className="font-black text-primary/80 text-[10px] mr-0.5">{part}</span>;
     }
     if (part === 'حسب الطلب') {
-      return <span key={i} className="font-black text-accent">{part}</span>;
+      return <span key={i} className="font-black text-accent bg-accent/5 px-1 rounded">{part}</span>;
     }
     return part;
   });
