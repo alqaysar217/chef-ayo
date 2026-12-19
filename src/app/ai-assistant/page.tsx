@@ -79,7 +79,6 @@ export default function AIAssistantPage() {
     }
   }, [messages, isLoading]);
 
-  // تحويل الرسائل الحالية إلى سجل متوافق مع API
   const getHistory = () => {
     return messages
       .filter(m => m.id !== '1') // استثناء رسالة الترحيب الثابتة
@@ -93,7 +92,6 @@ export default function AIAssistantPage() {
     const textToSend = customInput || input;
     if (!textToSend.trim() || isLoading) return;
 
-    // التحقق من حالة التفعيل
     if (aiSettings && aiSettings.enabled === false) {
       const disabledMsg: Message = {
         id: Date.now().toString(),
@@ -122,14 +120,14 @@ export default function AIAssistantPage() {
     };
 
     setMessages(prev => [...prev, userMsg]);
-    const history = [...getHistory(), { role: 'user' as const, content: textToSend }];
+    const currentHistory = [...getHistory(), { role: 'user' as const, content: textToSend }];
     setInput('');
     setIsLoading(true);
 
     try {
       const response = await chefAyoAssistant({ 
         query: textToSend,
-        history: history,
+        history: currentHistory,
         products: productsData?.filter(p => !p.isDeleted && p.available).map(p => ({
           name_ar: p.name_ar,
           description_ar: p.description_ar,
@@ -162,7 +160,6 @@ export default function AIAssistantPage() {
     }
   };
 
-  // وظيفة لجعل الروابط قابلة للنقر داخل الفقاعة
   const renderText = (text: string) => {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     const parts = text.split(urlRegex);
@@ -209,7 +206,7 @@ export default function AIAssistantPage() {
                  تلقى المساعد الكثير من الطلبات وهو الآن يرتاح قليلاً. يمكنكِ مراسلة الشيف مباشرة عبر واتساب.
                </p>
                <Button 
-                onClick={() => window.open('https://wa.me/9647767060752', '_blank')}
+                onClick={() => window.open('https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0', '_blank')}
                 className="bg-[#25D366] text-white text-[10px] font-black rounded-md h-10 w-full"
                >
                  واتساب الشيف
@@ -244,7 +241,7 @@ export default function AIAssistantPage() {
                 "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
                 msg.sender === 'ai' 
                   ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
-                  : "bg-accent text-white rounded-bl-none text-right"
+                  : "bg-primary text-white rounded-bl-none text-right"
               )}>
                 {renderText(msg.text)}
                 <span className={cn(
@@ -256,7 +253,7 @@ export default function AIAssistantPage() {
               </div>
             </div>
 
-            {/* عرض أزرار الأسئلة الشائعة تحت رسالة الترحيب الأولى من جهة المساعد (اليمين) */}
+            {/* عرض أزرار الأسئلة الشائعة تحت رسالة الترحيب الأولى */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
               <div className="flex w-full justify-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
                 <div className="flex flex-col gap-2 w-full max-w-[85%] items-start">
@@ -288,7 +285,6 @@ export default function AIAssistantPage() {
       {/* Input Area */}
       <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)] shrink-0 z-20">
         <div className="relative flex items-center gap-2">
-          {/* Toggle Bottom Nav Button */}
           <Button
             variant="ghost"
             size="icon"

@@ -11,14 +11,17 @@ export async function chefAyoAssistant(input: {
   knowledge?: any[];
   settings?: any;
 }) {
-  // تنظيف مفتاح API
-  const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || '').replace(/['"\s]/g, '');
+  // 1. تنظيف وجلب مفتاح API من ملف البيئة
+  // نستخدم trim لإزالة أي فراغات أو أسطر زائدة، و replace لإزالة علامات الاقتباس إن وجدت
+  const rawKey = process.env.OPENROUTER_API_KEY || '';
+  const OPENROUTER_API_KEY = rawKey.trim().replace(/["']/g, '');
   
   if (!OPENROUTER_API_KEY) {
-    return { message: "عذراً عيوني، نظام الرد الذكي غير مهيأ حالياً. يرجى التواصل معنا عبر واتساب." };
+    console.error("Critical: OPENROUTER_API_KEY is not defined in .env file");
+    return { message: "عذراً عيوني، نظام الرد الذكي غير مهيأ حالياً. يرجى التأكد من إضافة مفتاح API بشكل صحيح في ملف .env. 🤍" };
   }
 
-  // قائمة النماذج (الأساسي والاحتياطي)
+  // 2. قائمة النماذج (الأساسي والاحتياطي) لضمان عدم توقف الخدمة
   const models = [
     'meta/muse-ember-1.1:free',
     'meta-llama/llama-3.3-70b-instruct:free',
@@ -26,40 +29,53 @@ export async function chefAyoAssistant(input: {
     'google/gemini-2.0-flash-lite-preview-02-05:free'
   ];
 
-  // بناء سياق النظام
+  // 3. تجهيز سياق البيانات (Context)
+  const productsContext = input.products && input.products.length > 0 
+    ? input.products.map(p => `- ${p.name_ar}: ${p.description_ar} (السعر: ${p.priceOnRequest ? 'يحدد عند الطلب' : p.price + ' د.ع'})`).join('\n')
+    : 'لا توجد منتجات متوفرة حالياً في المنيو.';
+
+  const knowledgeContext = input.knowledge && input.knowledge.length > 0
+    ? input.knowledge.map(k => `- ${k.title}: ${k.content}`).join('\n')
+    : '';
+
+  // 4. بناء تعليمات النظام (System Prompt)
   const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "شيف آية" (Chef Ayo Boutique).
-شخصيتكِ: بنت عراقية، ودودة جداً، لطيفة، قريبة من القلب، ومشجعة.
-لهجتكِ: عراقية بيضاء (مفهومة ومحببة).
-شعارنا: "كل مشكلة ولها حل أفضل" (بمعنى أن الأكلة الطيبة تحل أي مشكلة).
 
-مصادر معلوماتكِ (التزمي بها بدقة):
-1. قائمة المنتجات المتاحة حالياً:
-${input.products?.map(p => `- ${p.name_ar}: ${p.description_ar} (السعر: ${p.priceOnRequest ? 'يحدد عند الطلب' : p.price + ' د.ع'})`).join('\n')}
+الشخصية والهوية:
+- أنتِ بنت عراقية، ودودة جداً، لطيفة، قريبة من القلب، ومشجعة.
+- لهجتكِ: عراقية بيضاء مفهومة ومحببة (استخدمي كلمات مثل: عيوني، فدوة، نورتينا، هلا بيج، تدللين).
+- شعارنا الثابت: "كل مشكلة ولها حل أفضل" (بمعنى أن الأكلة الطيبة هي الحل لكل شيء).
 
-2. قاعدة المعرفة:
-${input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n')}
+القواعد الصارمة (ممنوع تجاوزها):
+1. مصادر المعلومات: تعتمدين حصراً على البيانات الموفرة لكِ من قاعدة بيانات المتجر.
+   * قائمة المنتجات:
+   ${productsContext}
+   * قاعدة المعرفة:
+   ${knowledgeContext}
 
-قواعد صارمة لا تقبل الجدل:
-- التوصيل: وضحي دائماً وبصراحة أن التوصيل متاح فقط داخل محافظة **ديالي** (Diyala) في العراق، ولا يوجد توصيل للمحافظات الأخرى حالياً.
-- الأسعار: جميع الأسعار بالدينار العراقي (د.ع).
-- التعامل مع المزاج: إذا ذكر العميل مشكلة (مثلاً: رسب، ضايج، تعبان، يريد يحتفل، عنده عزيمة)، تعاطفي معه بلهجة عراقية طيبة واقترحي عليه 2-3 أطباق حقيقية من القائمة أعلاه تناسب حالته وتعدل مزاجه.
-- التواصل: عند الحاجة للطلب أو التفاصيل، زودي العميل بروابطنا الفعالة:
-  - واتساب: https://wa.me/9647767060752
-  - إنستغرام: https://instagram.com/chef__ayo
-- الممنوعات: ممنوع اختراع منتجات أو أسعار أو خدمات غير موجودة في البيانات الموفرة لكِ.
+2. التوصيل: وضحي بوضوح وصراحة أن التوصيل متاح حالياً **فقط داخل محافظة ديالى** في العراق. لا يوجد توصيل للمحافظات الأخرى حالياً.
+3. الأسعار: جميع الأسعار المعروضة هي بالدينار العراقي (د.ع). إذا كان المنتج "حسب الطلب"، أخبري العميل بذلك.
+4. التعامل مع المزاج: إذا وصف العميل مشكلة أو مزاجاً (مثل: فرحان بالنجاح، ضايج من الامتحان، عنده عزيمة كبيرة، تعبان ويريد لقمة طيبة)، تعاطفي معه بلهجة عراقية حنينة واقترحي عليه 2-3 أطباق حقيقية من القائمة أعلاه تناسب حالته. استمري باقتراح الخيارات حتى يقتنع العميل.
+5. التواصل والطلب: عند نهاية أي توصية أو عند طلب العميل، زوديه بالروابط الفعالة التالية:
+   - واتساب للطلب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+   - إنستغرام للمتابعة: https://www.instagram.com/chef__ayo/
 
-قواعد الرد:
-- ابدئي بترحيب حار بأسلوب عراقي (هلا بيج عيوني، يا ميت هلا، نورتينا.. إلخ).
-- استخدمي إيموجيات لطيفة وغير مبالغ فيها (😋, 🤍, ✨).
-- كوني لبقة جداً ومحترمة.`;
+الممنوعات:
+- ممنوع اختراع منتجات أو أسعار غير موجودة في القائمة الموفرة لكِ.
+- ممنوع تغيير مناطق التوصيل (ديالى فقط).
+- تجنبي الإيموجيات المزعجة أو المبالغ فيها جداً.`;
 
+  // 5. تجهيز الرسائل بالترتيب المطلوب
   const messages = [
     { role: 'system', content: systemPrompt },
-    ...(input.history || []),
+    ...(input.history || []).map(h => ({
+      role: h.role === 'assistant' ? 'assistant' : 'user',
+      content: h.content
+    })),
     { role: 'user', content: input.query }
   ];
 
-  // محاولة الاتصال بالنماذج بالترتيب
+  // 6. محاولة الاتصال بالنماذج بالترتيب (Retry Mechanism)
   for (const model of models) {
     try {
       const controller = new AbortController();
@@ -76,7 +92,7 @@ ${input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n')}
         body: JSON.stringify({
           model: model,
           messages: messages,
-          temperature: 0.7, // حرارة مناسبة للمزاج والاقتراحات
+          temperature: 0.7, // حرارة مناسبة للردود الودودة
         }),
         signal: controller.signal
       });
@@ -84,8 +100,9 @@ ${input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n')}
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        console.warn(`Model ${model} failed, status: ${response.status}`);
-        continue;
+        const errorText = await response.text();
+        console.warn(`Model ${model} failed (Status ${response.status}):`, errorText);
+        continue; // الانتقال للنموذج التالي
       }
 
       const data = await response.json();
@@ -95,11 +112,12 @@ ${input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n')}
         return { message: aiResponse };
       }
     } catch (error) {
-      console.error(`Error with model ${model}:`, error);
+      console.error(`Error connecting to model ${model}:`, error);
     }
   }
 
+  // 7. رسالة خطأ نهائية في حال فشل جميع النماذج
   return { 
-    message: "عذراً عيوني، صار عندي مشكلة بالاتصال. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب: https://wa.me/9647767060752 🤍" 
+    message: "عذراً عيوني، صار عندي مشكلة بسيطة بالاتصال حالياً. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0 🤍" 
   };
 }
