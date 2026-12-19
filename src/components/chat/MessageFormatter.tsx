@@ -25,7 +25,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
-  // تنظيف النص من أي علامات تفكير
+  // تنظيف النص من أي علامات تفكير أو رموز غريبة
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
   // تقسيم النص إلى كتل (فقرات أو جداول)
@@ -43,10 +43,11 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // كشف الجداول وتحويلها لتنسيق مرتب (يدعم الجداول بدون الهيدر الكامل)
-  const hasTableMarkers = block.includes('|') && (block.includes('---') || block.includes(':-') || block.split('\n').some(l => l.includes('|')));
+  // كشف الجداول الماركدون وتحويلها لقائمة مرتبة
+  const lines = block.split('\n');
+  const hasTable = lines.some(l => l.includes('|')) && lines.length >= 2;
   
-  if (hasTableMarkers && block.split('\n').filter(l => l.includes('|')).length >= 2) {
+  if (hasTable) {
     return renderTableAsList(block);
   }
 
@@ -111,32 +112,32 @@ function renderBlock(block: string) {
 }
 
 function renderTableAsList(tableText: string) {
+  // استخراج الصفوف التي تحتوي على بيانات حقيقية وتجاهل خطوط التقسيم
   const rows = tableText.trim().split('\n')
-    .filter(r => !r.includes('---') && r.includes('|'));
+    .filter(r => r.includes('|') && !r.includes('---'));
   
   if (rows.length < 1) return null;
 
   return (
-    <div className="my-2 space-y-2 bg-secondary/10 p-3 rounded-md border border-border/40 shadow-inner overflow-hidden">
+    <div className="my-2 space-y-2 bg-secondary/10 p-3 rounded-md border border-border/40 shadow-inner overflow-hidden ring-1 ring-primary/5">
       <div className="flex items-center gap-2 mb-3 border-b border-border/20 pb-2">
         <List className="w-3.5 h-3.5 text-primary" />
-        <span className="text-[10px] font-black text-primary uppercase tracking-widest">قائمة الأسعار</span>
+        <span className="text-[10px] font-black text-primary uppercase tracking-widest">قائمة الأصناف والأسعار</span>
       </div>
       {rows.map((row, i) => {
         const cells = row.split('|').map(c => c.trim()).filter(Boolean);
         if (cells.length < 1) return null;
         
-        // إذا كان السطر هو الهيدر (غالباً يحتوي على كلمة صنف أو سعر)
-        const isHeader = i === 0 && (cells[0].includes('صنف') || cells[0].includes('Item'));
+        // التحقق مما إذا كان السطر هو الهيدر
+        const isHeader = (cells[0].includes('صنف') || cells[0].includes('Item') || cells[0].includes('المنتج'));
+
+        if (isHeader) return null;
 
         return (
-          <div key={i} className={cn(
-            "flex justify-between items-center gap-4 text-[11px] py-1.5",
-            isHeader ? "hidden" : "border-b border-border/5 last:border-0"
-          )}>
-            <span className="text-right font-bold text-foreground/80">{cells[0]}</span>
+          <div key={i} className="flex justify-between items-center gap-4 text-[11px] py-2 border-b border-border/5 last:border-0">
+            <span className="text-right font-bold text-foreground/80 flex-grow">{cells[0]}</span>
             {cells[1] && (
-              <span className="text-primary shrink-0 font-black bg-white px-2 py-0.5 rounded-md shadow-sm border border-primary/5">
+              <span className="text-primary shrink-0 font-black bg-white px-2 py-0.5 rounded-md shadow-sm border border-primary/5 min-w-[70px] text-center">
                 {cells[1]}
               </span>
             )}
