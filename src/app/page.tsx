@@ -214,7 +214,7 @@ export default function HomePage() {
           ) : null}
         </section>
 
-        {/* Categories Section - Reduced mt-4 to mt-0 */}
+        {/* Categories Section */}
         <section className="mt-0 px-4">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
@@ -228,11 +228,11 @@ export default function HomePage() {
               {t('all')} {language === 'ar' ? <ArrowLeft className="w-2.5 h-2.5" /> : <ArrowRight className="w-2.5 h-2.5" />}
             </button>
           </div>
-          <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-4 pt-1 px-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 pt-1 px-1">
             {categoriesLoading ? (
-              [1, 2, 3, 4].map(i => (
-                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2">
-                  <div className="w-16 h-16 rounded-full bg-white/20 animate-pulse border border-primary/5" />
+              [1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 px-0.5">
+                  <div className="w-14 h-14 rounded-full bg-white/20 animate-pulse border border-primary/5" />
                   <div className="w-10 h-2 bg-secondary/20 rounded animate-pulse" />
                 </div>
               ))
@@ -245,7 +245,7 @@ export default function HomePage() {
                   onClick={() => setActiveCategory(cat.id)}
                   className="flex-shrink-0 group text-center outline-none"
                 >
-                  <div className="flex flex-col items-center gap-2 px-1">
+                  <div className="flex flex-col items-center gap-2 px-0.5">
                     <div className={cn(
                       "relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300",
                       activeCategory === cat.id ? "scale-95 shadow-lg ring-2 ring-primary ring-offset-2" : "active:scale-90"
@@ -257,7 +257,7 @@ export default function HomePage() {
                       )}
                     </div>
                     <span className={cn(
-                      "text-[10px] font-black uppercase tracking-tighter transition-colors",
+                      "text-[10px] font-black uppercase tracking-tighter transition-colors max-w-[64px] truncate",
                       activeCategory === cat.id ? "text-primary" : "text-foreground/80"
                     )}>
                       {language === 'ar' ? cat.name_ar : cat.name_en}
