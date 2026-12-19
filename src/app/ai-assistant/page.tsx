@@ -58,7 +58,11 @@ export default function AIAssistantPage() {
 
   useEffect(() => {
     setMounted(true);
-    if (!isSettingsLoading && messages.length === 0) {
+  }, []);
+
+  // تهيئة الرسالة الترحيبية مرة واحدة فقط عند جاهزية الإعدادات
+  useEffect(() => {
+    if (mounted && !isSettingsLoading && messages.length === 0) {
       setMessages([
         {
           id: '1',
@@ -68,7 +72,7 @@ export default function AIAssistantPage() {
         }
       ]);
     }
-  }, [isSettingsLoading, messages.length]);
+  }, [mounted, isSettingsLoading, messages.length]);
 
   useEffect(() => {
     if (scrollRef.current) {
