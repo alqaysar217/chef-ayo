@@ -75,7 +75,8 @@ export function ProductDetailsModal({
   };
 
   const handleAddToCartModal = () => {
-    addToCart({ ...product, quantity: modalQty, image: product.images?.[0] || product.image || '' });
+    const image = product.images?.[0] || product.image || '';
+    addToCart({ ...product, quantity: modalQty, image });
     toast({
       title: (
         <span className="inline-flex items-center gap-1.5">
@@ -89,7 +90,9 @@ export function ProductDetailsModal({
     });
   };
 
-  const productImages = product.images || (product.gallery && product.gallery.length > 0 ? product.gallery : [product.image]);
+  const productImages = product.images && product.images.length > 0 
+    ? product.images 
+    : (product.gallery && product.gallery.length > 0 ? product.gallery : [product.image]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>

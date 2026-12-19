@@ -28,8 +28,15 @@ export function ProductCard({
     e.stopPropagation();
     addToCart({ ...product, quantity: 1, image: coverImage });
     toast({
-      title: language === 'ar' ? 'تمت الإضافة! 🛍️' : 'Added! 🛍️',
-      description: language === 'ar' ? `تم إضافة ${product.name_ar} إلى سلتك.` : `${product.name_en} added to cart.`,
+      title: (
+        <span className="inline-flex items-center gap-1.5">
+          <ShoppingBag className="w-3.5 h-3.5 text-primary" />
+          <span>{language === 'ar' ? 'تمت الإضافة' : 'Added'}</span>
+        </span>
+      ),
+      description: language === 'ar'
+        ? `تم إضافة ${product.name_ar} إلى سلتك.`
+        : `${product.name_en} added to cart.`,
     });
   };
 
@@ -38,12 +45,13 @@ export function ProductCard({
       onClick={onClick}
       className="app-card rounded-md overflow-hidden flex flex-col h-full border-none ring-1 ring-border/30 cursor-pointer active:scale-95 transition-all bg-white"
     >
-      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10">
+      {/* Image Container with padding and object-contain to prevent edge cropping */}
+      <div className="relative aspect-[4/3] overflow-hidden m-1.5 rounded-sm bg-secondary/10 p-2">
         {coverImage ? (
           <img
             src={coverImage}
             alt={language === 'ar' ? product.name_ar : product.name_en}
-            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+            className="w-full h-full object-contain transition-transform duration-700 hover:scale-110"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -54,6 +62,7 @@ export function ProductCard({
         <button 
           type="button"
           onClick={onFavToggle}
+          aria-label={language === 'ar' ? 'المفضلة' : 'Favorite'}
           className={cn(
             "absolute top-1.5 right-1.5 h-6 w-6 rounded-full backdrop-blur-sm flex items-center justify-center shadow-sm active:scale-90 transition-all",
             isFav ? "bg-primary text-white" : "bg-white/90 text-primary"
@@ -66,7 +75,7 @@ export function ProductCard({
       <div className="px-3 pt-0.5 pb-3 flex flex-col flex-grow">
         <div className="flex items-center gap-1 mb-0.5">
           <Tag className="w-2 h-2 text-primary/70" />
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName || product.category_name}</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary/70">{categoryName}</span>
         </div>
         <h3 className="text-[11px] font-black text-foreground leading-tight line-clamp-1">
           {language === 'ar' ? product.name_ar : product.name_en}
@@ -75,7 +84,7 @@ export function ProductCard({
           <div className="flex items-center gap-1 min-w-0">
             <Wallet className="w-2.5 h-2.5 text-primary shrink-0" />
             <span className="text-[9px] font-black text-foreground truncate">
-              {product.priceOnRequest ? t('priceOnRequest') : `${product.price?.toLocaleString()} ${t('currency')}`}
+              {product.priceOnRequest ? t('priceOnRequest') : `${product.price.toLocaleString()} ${t('currency')}`}
             </span>
           </div>
           <Button 
