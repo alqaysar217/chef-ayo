@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, ArrowRight, ShoppingBag, Loader2 } from 'lucide-react';
 import {
@@ -17,6 +15,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { ProductCard } from '@/components/product/product-card';
 import { ProductDetailsModal } from '@/components/product/product-details-modal';
+import Image from 'next/image';
 
 export default function HomePage() {
   const { t, language, isFavorite, toggleFavorite } = useApp();
@@ -270,9 +269,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Dynamic Products Grid */}
-        <section className="mt-4 px-4 py-4 min-h-[400px]">
-          <div className="flex flex-col items-center text-center mb-6 space-y-0.5">
+        {/* Dynamic Products Grid - Reduced mt-4 to mt-0 and simplified header layout */}
+        <section className="mt-0 px-4 py-4 min-h-[400px]">
+          <div className="flex flex-col items-center text-center mb-5 space-y-0.5">
             <h2 className="text-xl font-black text-foreground">
               {activeCategory === 'all' 
                 ? (language === 'ar' ? 'أشهى الأطباق' : 'Our Delicious Dishes')
