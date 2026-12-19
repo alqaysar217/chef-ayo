@@ -21,9 +21,10 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
+  // تنظيف النص من أي علامات تفكير قبل المعالجة
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
-  // تقسيم النص مع مراعاة كتل الجداول
+  // تقسيم النص إلى فقرات مع الحفاظ على هيكل الجداول
   const paragraphs = cleanedText.split(/\n\n+/);
 
   return (
@@ -40,14 +41,16 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 function renderBlock(block: string) {
   // التحقق من وجود جدول Markdown
   const lines = block.trim().split('\n');
-  const hasTableMarkers = lines.some(l => l.includes('|')) && lines.some(l => l.includes('---'));
+  const isTable = lines.some(l => l.includes('|')) && lines.some(l => l.includes('---'));
 
-  if (hasTableMarkers) {
+  if (isTable) {
     return renderTable(block);
   }
 
   const urls = extractUrls(block);
   let displayableText = block;
+  
+  // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
   });
@@ -95,7 +98,7 @@ function renderBlock(block: string) {
         </div>
       )}
 
-      {/(ديالى|توصيل|محافظة)/i.test(block) && !urls.length && (
+      {/(ديالى|توصيل|محافظة)/i.test(block) && urls.length === 0 && (
         <div className="flex items-start gap-2 py-1 text-foreground/80">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
@@ -150,7 +153,9 @@ function renderTable(markdownTable: string) {
 
 function formatTextHighlights(text: string) {
   if (!text) return null;
+  // التعبير النمطي للعبارة الشهيرة بأي شكل من أشكال الهمزات أو الهاء
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها)/gi;
+  // الأسعار والكلمات المفتاحية
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/g;
 
   let parts = [text];
