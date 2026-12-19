@@ -245,7 +245,7 @@ export function ProductDetailsModal({
 
             {productReviews.length > 0 && (
               <div className="pt-4 border-t border-border/20 space-y-4 text-right">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 justify-end">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 justify-start">
                   <Quote className="w-3 h-3" />
                   آراء العميلات عن هذا المنتج
                 </h4>
