@@ -1,3 +1,8 @@
+'use server';
+/**
+ * @fileOverview منسق رسائل ذكي يدعم الجداول، تمييز الشعارات، والروابط التفاعلية.
+ */
+
 'use client';
 
 import React from 'react';
@@ -21,7 +26,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
-  // تنظيف النص من أي علامات تفكير قبل المعالجة
+  // تنظيف النص من أي علامات تفكير
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
   // تقسيم النص إلى فقرات
@@ -39,16 +44,13 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // تحويل الجداول إلى أسطر نصية نظيفة كما طلب المستخدم
-  let cleanBlock = block
-    .split('\n')
-    .filter(line => !line.includes('---')) // إزالة خطوط التقسيم
-    .map(line => line.replace(/\|/g, ' ').trim()) // استبدال الأعمدة بمسافات
-    .filter(line => line.length > 0)
-    .join('\n');
+  // كشف الجداول
+  if (block.includes('|') && block.includes('---')) {
+    return renderTable(block);
+  }
 
-  const urls = extractUrls(cleanBlock);
-  let displayableText = cleanBlock;
+  const urls = extractUrls(block);
+  let displayableText = block;
   
   // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً
   urls.forEach(url => {
@@ -98,7 +100,7 @@ function renderBlock(block: string) {
         </div>
       )}
 
-      {/(ديالى|توصيل|محافظة)/i.test(cleanBlock) && (
+      {/(ديالى|توصيل|محافظة)/i.test(block) && (
         <div className="flex items-start gap-2 py-1 text-foreground/80">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
@@ -108,9 +110,40 @@ function renderBlock(block: string) {
   );
 }
 
+function renderTable(tableText: string) {
+  const rows = tableText.trim().split('\n').filter(r => !r.includes('---'));
+  if (rows.length < 1) return null;
+
+  const tableData = rows.map(row => row.split('|').map(cell => cell.trim()).filter(Boolean));
+
+  return (
+    <div className="my-3 overflow-hidden rounded-md border border-border/60 shadow-sm">
+      <table className="w-full text-[11px] text-right border-collapse bg-white">
+        <thead>
+          <tr className="bg-secondary/10 border-b border-border/60">
+            {tableData[0]?.map((header, i) => (
+              <th key={i} className="p-2.5 font-black text-foreground">{header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tableData.slice(1).map((row, i) => (
+            <tr key={i} className="border-b border-border/40 last:border-0 hover:bg-secondary/5 transition-colors">
+              {row.map((cell, j) => (
+                <td key={j} className="p-2.5 font-medium text-muted-foreground">{formatTextHighlights(cell)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  // التعبير النمطي للعبارة الشهيرة
+  
+  // صيغة مرنة للعبارة الشهيرة
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها)/i;
   // الأسعار والكلمات المفتاحية
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/;

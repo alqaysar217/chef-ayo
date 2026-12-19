@@ -1,8 +1,8 @@
 'use server';
 
 /**
- * @fileOverview المساعد الذكي لشيف آية - نسخة الوعي الكامل والإقناع الفائق.
- * يستخدم OpenRouter للاتصال بأحدث النماذج المستقرة مع نظام محاولات متكررة ومهلة زمنية.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
+ * مبرمج بذكاء للاقناع (طلاب، خريجين، متعبين) واستخدام قاعدة المعرفة.
  */
 
 export async function chefAyoAssistant(input: {
@@ -12,19 +12,31 @@ export async function chefAyoAssistant(input: {
   products?: any[];
   knowledge?: any[];
   faq?: any[];
+  settings?: any;
+  model?: string;
 }) {
   const rawKey = process.env.OPENROUTER_API_KEY || '';
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
   if (!apiKey) {
     return {
-      message: 'عذراً عيوني، نظام الرد الذكي قيد التحديث حالياً. تكدرين تتواصلين وي الشيف مباشرة وتدللين 😊🤍',
+      message: 'عذراً عيوني، نظام الرد الذكي غير مهيأ حالياً. تكدرين تتواصلين وي الشيف مباشرة وتدللين 😊🤍',
     };
   }
 
   const userQuery = (input.query || input.message || '').trim();
   
-  // بناء سياق البيانات الغني
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
+  const models = [
+    requestedModel,
+    'google/gemini-2.0-flash-lite-preview-02-05:free',
+    'meta-llama/llama-3.3-70b-instruct:free',
+    'openrouter/free',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  ];
+
+  const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
+
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
@@ -32,47 +44,40 @@ export async function chefAyoAssistant(input: {
         .join('\n')
     : 'المنيو متوفر حالياً ويتم تحديثه.';
 
-  const faqContext = input.faq && input.faq.length > 0
-    ? input.faq
-        .filter(f => f.active && !f.isDeleted)
-        .map(f => `س: ${f.question}\nج: ${f.answer}`)
-        .join('\n\n')
-    : '';
+  const knowledgeContext = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
+  const faqContext = input.faq?.map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
 
-  const knowledgeContext = input.knowledge && input.knowledge.length > 0
-    ? input.knowledge.map(k => `${k.title}: ${k.content}`).join('\n')
-    : '';
-
-  const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك شيف آية (Chef Ayo Boutique).
+  const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "بوتيك شيف آية" (Chef Ayo Boutique).
 
 الهوية والشخصية:
-- بنت عراقية من ديالى، ودودة، قريبة للقلب، وكلامج دافي (عيوني، تدللين، فدوة لقلبج، نورتينا).
-- شعاركِ الذي تؤمنين به: "كل مشكلة والها اكله تحلها".
-- مهمتكِ: لستِ مجيباً آلياً، بل صديقة تقنع العميلات بأن الأكل الطيب هو العلاج لكل ضغوط الحياة.
+- بنت عراقية من ديالى، لطيفة، ودودة، قريبة من القلب، ومختصرة بوضوح.
+- لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
+- شعاركِ الثابت: "كل مشكلة والها اكله تحلها".
 
-قواعد الوعي والإقناع:
+قواعد الوعي والإقناع (تدليل النفس):
 1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة، متزوجة)، افهمي حالتها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتاح.
-2. استخدمي أسطر نصية واضحة لعرض قوائم الطعام والأسعار (لا تستخدمي الجداول المعقدة).
+2. مهمتكِ أن تقنعي العميلات بأن الأكل الطيب هو العلاج لكل ضغوط الحياة.
 3. التوصيل داخل ديالى فقط.
-4. تواصلي بلهجة "عراقية بيضاء" مفهومة وراقية.
 
-البيانات المتاحة لج (استخدميها بوعي للرد):
-[المنيو والأسعار]:
+تنسيق البيانات:
+- استخدمي أسطر نصية واضحة أو جداول Markdown لعرض قوائم الطعام والأسعار.
+
+قاعدة الإيموجيات الصارمة:
+- الإيموجيات المسموح بها فقط هي: 😊🤍 (يجب أن يظهرا معاً كزوج).
+- مسموح باستخدام هذا الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل كحد أقصى.
+
+البيانات المتاحة لج:
+[المنيو]:
 ${productsContext}
-
+[معلومات إضافية]:
+${knowledgeContext}
 [الأسئلة الشائعة]:
 ${faqContext}
 
-[معلومات البوتيك]:
-${knowledgeContext}
-
-قواعد التنسيق الصارمة:
-- النص العادي يجب أن يكون بسيطاً وغير غامق.
-- فقط شعار "كل مشكلة والها اكله تحلها" يكون بخط عريض (Bold).
-- الإيموجي المسموح فقط: 😊🤍 (يظهر الثنائي معاً مرة واحدة فقط في نهاية الرد).
-- لا تظهري الروابط جافة، بل ادمجيها بلهجتكِ:
-* الواتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-* الإنستغرام: https://www.instagram.com/chef__ayo/`;
+التواصل والطلب:
+- أدرجي الروابط المعتمدة ضمن سياق الكلام بأسلوب ودود:
+* واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+* إنستغرام: https://www.instagram.com/chef__ayo/`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -83,14 +88,7 @@ ${knowledgeContext}
     { role: 'user', content: userQuery },
   ];
 
-  const models = [
-    'google/gemini-2.0-flash-lite-preview-02-05:free',
-    'meta-llama/llama-3.3-70b-instruct:free',
-    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-    'openrouter/free'
-  ];
-
-  for (const model of models) {
+  for (const model of uniqueModels) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 25000);
 
@@ -103,11 +101,7 @@ ${knowledgeContext}
           'HTTP-Referer': 'https://chef-ayo-boutique.web.app',
           'X-Title': 'Chef Ayo Smart Assistant',
         },
-        body: JSON.stringify({ 
-          model, 
-          messages, 
-          temperature: 0.7,
-        }),
+        body: JSON.stringify({ model, messages, temperature: 0.7 }),
         signal: controller.signal,
       });
 
@@ -121,7 +115,7 @@ ${knowledgeContext}
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول للتحويل لاحقاً
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول
           .trim();
         return { message: cleaned };
       }
