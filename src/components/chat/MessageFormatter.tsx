@@ -35,14 +35,19 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // 1. الكشف عن روابط التواصل وتحويلها لأزرار بسيطة (ذات أولوية)
+  // 1. الكشف عن روابط التواصل وتحويلها لأزرار بسيطة
   if (block.includes('http')) {
     const isWhatsapp = block.includes('wa.me') || block.includes('whatsapp.com');
     const isInstagram = block.includes('instagram.com');
 
     if (isWhatsapp || isInstagram) {
-      const urlMatch = block.match(/https?:\/\/[^\s]+/);
-      const url = urlMatch ? urlMatch[0] : '#';
+      // تحسين Regex لاكتشاف الرابط بدقة واستبعاد علامات الترقيم أو الأقواس اللاحقة
+      const urlMatch = block.match(/https?:\/\/[^\s)]+/);
+      let url = urlMatch ? urlMatch[0] : '#';
+      
+      // إزالة أي نقطة أو فاصلة في نهاية الرابط إذا وجدت
+      url = url.replace(/[.,!?;:]+$/, '');
+
       return (
         <a 
           href={url} 
@@ -50,12 +55,12 @@ function renderBlock(block: string) {
           rel="noopener noreferrer"
           className={cn(
             "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] mt-1 shadow-sm bg-secondary/5",
-            "text-foreground hover:bg-secondary/10"
+            "text-[#403332] hover:bg-secondary/10"
           )}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-foreground" /> : <Instagram className="w-4 h-4 shrink-0 text-foreground" />}
-            <span className="text-[11px] font-black truncate text-foreground">
+            {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0" /> : <Instagram className="w-4 h-4 shrink-0" />}
+            <span className="text-[11px] font-black truncate">
               {isWhatsapp ? 'تواصل واتساب للطلب' : 'تابعينا على إنستغرام'}
             </span>
           </div>
@@ -68,8 +73,8 @@ function renderBlock(block: string) {
   // 2. الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block)) {
     return (
-      <div className="flex items-start gap-2 py-1 font-bold text-foreground">
-        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-foreground/60" />
+      <div className="flex items-start gap-2 py-1 font-bold text-[#403332]">
+        <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
         <p className="text-[12px] leading-relaxed">
           {formatTextHighlights(block)}
         </p>
@@ -77,9 +82,9 @@ function renderBlock(block: string) {
     );
   }
 
-  // 3. النص العادي مع إبراز الشعار والأسعار داخله
+  // 3. النص العادي مع إبراز الشعار والأسعار داخله بالخط العريض فقط
   return (
-    <p className="text-[12px] font-medium leading-relaxed break-words text-foreground">
+    <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
       {formatTextHighlights(block)}
     </p>
   );
@@ -89,18 +94,14 @@ function renderBlock(block: string) {
  * تمييز الشعار والأسعار بالخط العريض فقط دون تغيير اللون
  */
 function formatTextHighlights(text: string) {
-  // Regex يشمل الشعار والأسعار
   const highlightPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل|(\d+,?\d*)\s+د\.ع|حسب الطلب)/gi;
   const parts = text.split(highlightPattern);
   
   return parts.map((part, i) => {
     if (!part) return null;
-    
-    // إذا كان الجزء يطابق أي من الكلمات المفتاحية للهدم
     if (highlightPattern.test(part)) {
-      return <span key={i} className="font-black text-foreground">{part}</span>;
+      return <span key={i} className="font-black">{part}</span>;
     }
-    
     return part;
   });
 }

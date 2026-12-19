@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً مع الالتزام بقواعد التنسيق الجديدة.
+ * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً.
  */
 
 export async function chefAyoAssistant(input: {
@@ -56,7 +56,9 @@ export async function chefAyoAssistant(input: {
 - الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في الرد إذا كان السياق ودوداً).
 - النص يجب أن يكون طبيعياً وغير غامق، باستثناء عبارة "كل مشكلة والها اكله تحلها" التي تظهر بخط عريض.
 - الرد يجب أن يكون كاملاً بنصوص توضيحية بلهجة عراقية قبل الروابط.
-- روابطنا: واتساب (https://api.whatsapp.com/send/?phone=9647767060752) إنستغرام (https://www.instagram.com/chef__ayo/)`;
+- روابطنا الرسمية (استخدميها بدون أقواس):
+واتساب: https://api.whatsapp.com/send/?phone=9647767060752
+إنستغرام: https://www.instagram.com/chef__ayo/`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
