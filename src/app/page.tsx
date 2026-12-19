@@ -214,8 +214,8 @@ export default function HomePage() {
           ) : null}
         </section>
 
-        {/* Categories Section */}
-        <section className="mt-4 px-4">
+        {/* Categories Section - Reduced mt-4 to mt-0 */}
+        <section className="mt-0 px-4">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-lg font-black text-foreground">{t('categoriesTitle')}</h2>
             <button 
@@ -269,7 +269,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Dynamic Products Grid - Reduced mt-4 to mt-0 and simplified header layout */}
+        {/* Dynamic Products Grid */}
         <section className="mt-0 px-4 py-4 min-h-[400px]">
           <div className="flex flex-col items-center text-center mb-5 space-y-0.5">
             <h2 className="text-xl font-black text-foreground">
