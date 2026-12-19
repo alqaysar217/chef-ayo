@@ -40,7 +40,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 
 function renderBlock(block: string) {
   // كشف الجداول وتحويلها لأسطر نظيفة لضمان الوضوح على الموبايل
-  if (block.includes('|') && block.includes('---')) {
+  if (block.includes('|') && (block.includes('---') || block.includes(':-'))) {
     return renderTableAsList(block);
   }
 
@@ -64,7 +64,7 @@ function renderBlock(block: string) {
         <div className="flex flex-col gap-2 mt-1">
           {urls.map((url, i) => {
             const cleanUrl = stripUrlPunctuation(url);
-            const isWhatsapp = /wa\.me|whatsapp\.com/i.test(cleanUrl);
+            const isWhatsapp = /wa\.me|whatsapp\.com|api\.whatsapp/i.test(cleanUrl);
             const isInstagram = /instagram\.com/i.test(cleanUrl);
 
             if (isWhatsapp || isInstagram) {
@@ -115,6 +115,7 @@ function renderTableAsList(tableText: string) {
     <div className="my-2 space-y-1.5 bg-secondary/5 p-3 rounded-md border border-border/40">
       {rows.map((row, i) => {
         const cells = row.split('|').map(c => c.trim()).filter(Boolean);
+        if (cells.length < 1) return null;
         return (
           <div key={i} className={cn(
             "flex justify-between items-center gap-4 text-[11px]",
@@ -132,8 +133,8 @@ function renderTableAsList(tableText: string) {
 function formatTextHighlights(text: string) {
   if (!text) return null;
   
-  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها|كل مشكله والها اكله تحلها)/gi;
-  const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/gi;
+  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها|كل مشكلة ولها حل)/i;
+  const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/i;
 
   let parts: (string | JSX.Element)[] = [text];
 
@@ -142,7 +143,7 @@ function formatTextHighlights(text: string) {
     currentParts.forEach(part => {
       if (typeof part === 'string') {
         const split = part.split(pattern);
-        const matches = part.match(pattern);
+        const matches = part.match(new RegExp(pattern, 'g'));
         split.forEach((s, i) => {
           newParts.push(s);
           if (matches && matches[i]) {

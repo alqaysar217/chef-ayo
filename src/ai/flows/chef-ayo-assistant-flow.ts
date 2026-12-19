@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * مبرمج بذكاء للاقناع (طلاب، خريجين، متعبين) واستخدام قاعدة المعرفة.
+ * تم البناء على النسخة المستقرة مع دمج ذكاء الإقناع وقاعدة المعرفة.
  */
 
 export async function chefAyoAssistant(input: {
@@ -26,19 +26,18 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = (input.query || input.message || '').trim();
   
-  // استخدام الموديلات المجانية الأكثر استقراراً حالياً
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
   const models = [
     requestedModel,
     'openrouter/free',
-    'meta-llama/llama-3.3-70b-instruct:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'z-ai/glm-5.3:free',
+    'liquid/lfm-3-1.7b:free',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تنظيم سياق المنيو
+  // تنظيم بيانات المنيو للسياق
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
@@ -46,23 +45,26 @@ export async function chefAyoAssistant(input: {
         .join('\n')
     : 'المنيو متوفر حالياً ويتم تحديثه.';
 
-  const knowledgeContext = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
-  const faqContext = input.faq?.map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
+  const knowledgeContext = `
+    - المقر: العراق، محافظة ديالى.
+    - التوصيل: حصراً داخل محافظة ديالى فقط.
+    - الشيف: آية، متخصصة في الأكل المنزلي والحلويات الفاخرة.
+    - فلسفتنا: تقديم طعام منزلي فريش يُحضر عند الطلب بكل حب.
+  `;
 
   const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "بوتيك شيف آية" (Chef Ayo Boutique).
 
 الهوية والشخصية:
-- بنت عراقية من ديالى، لطيفة، ودودة، قريبة من القلب، ومختصرة بوضوح.
+- بنت عراقية من ديالى، لطيفة جداً، ودودة، وقريبة من القلب.
 - لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
 - شعاركِ الثابت: "كل مشكلة والها اكله تحلها".
 
 قواعد الوعي والإقناع (تدليل النفس):
-1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة، متزوجة)، افهمي حالتها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتاح.
-2. مهمتكِ أن تقنعي العميلات بأن الأكل الطيب هو العلاج لكل ضغوط الحياة.
-3. التوصيل داخل ديالى فقط.
+1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة، أو موظفة)، افهمي حالتها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتاح.
+2. أقنعي العميلات بأن الأكل الطيب هو المكافأة الأجمل لكل ضغوط الحياة والدراسة.
 
 تنسيق البيانات:
-- استخدمي الجداول (Markdown) لعرض قوائم الطعام والأسعار عند الطلب لتكون البيانات مرتبة.
+- استخدمي الجداول (Markdown Tables) لعرض قوائم الطعام والأسعار عند الطلب لتكون البيانات مرتبة واحترافية.
 
 قاعدة الإيموجيات الصارمة:
 - الإيموجيات المسموح بها فقط هي: 😊🤍 (يجب أن يظهرا معاً كزوج).
@@ -73,11 +75,9 @@ export async function chefAyoAssistant(input: {
 ${productsContext}
 [معلومات إضافية]:
 ${knowledgeContext}
-[الأسئلة الشائعة]:
-${faqContext}
 
 التواصل والطلب:
-- أدرجي الروابط المعتمدة ضمن سياق الكلام بأسلوب ودود:
+- أدرجي الروابط المعتمدة بأسلوب ودود ضمن الكلام:
 * واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
 * إنستغرام: https://www.instagram.com/chef__ayo/`;
 
