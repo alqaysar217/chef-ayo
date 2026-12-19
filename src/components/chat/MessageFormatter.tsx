@@ -11,8 +11,8 @@ interface MessageFormatterProps {
 }
 
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، النص أبيض غامق ومحاذاة لليمين
-  if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed">{text}</p>;
+  // نصوص المستخدم تظهر دائماً باللون الأبيض
+  if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
 
   const cleaned = cleanAIResponse(text);
   const paragraphs = cleaned.split(/\n\n+/);
@@ -32,8 +32,8 @@ function renderBlock(block: string) {
   // الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1 font-black text-primary/90">
-        <Truck className="w-4 h-4 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2 py-1 font-black text-foreground">
+        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
         <p className="text-[12px] leading-relaxed break-words">
           {formatTextContent(block)}
         </p>
@@ -73,9 +73,9 @@ function renderBlock(block: string) {
     }
   }
 
-  // النص العادي بلون بني دافئ هادئ ومحاذاة يمين
+  // النص العادي بلون الهوية الداكن (المقارب للأسود)
   return (
-    <p className="text-[12px] font-bold leading-relaxed break-words text-[#5c4a48]">
+    <p className="text-[12px] font-bold leading-relaxed break-words text-foreground">
       {formatTextContent(block)}
     </p>
   );
@@ -84,26 +84,26 @@ function renderBlock(block: string) {
 function formatTextContent(text: string) {
   const filtered = applyEmojiStrictFilter(text);
   
-  // تلوين الأسعار والكلمات المفتاحية
+  // تقسيم النص للتعامل مع الكلمات المفتاحية
   const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب|كل مشكلة والها اكله تحلها)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
     
-    // تلوين الشعار
+    // تمييز الشعار بالخط العريض فقط دون تغيير اللون للوردي
     if (part === 'كل مشكلة والها اكله تحلها') {
-      return <span key={i} className="font-black text-primary italic underline decoration-primary/20 decoration-2 underline-offset-4">{part}</span>;
+      return <span key={i} className="font-black border-b-2 border-primary/20 pb-0.5">{part}</span>;
     }
     
-    // تلوين الأسعار
+    // تمييز الأسعار بالخط العريض واللون الأساسي بشكل خفيف جداً
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
-      return <span key={i} className="font-black text-primary text-[13px]">{part}</span>;
+      return <span key={i} className="font-black text-[13px]">{part}</span>;
     }
     if (part === ' د.ع' || part === 'د.ع') {
-      return <span key={i} className="font-black text-primary/70 text-[10px] mr-0.5">{part}</span>;
+      return <span key={i} className="font-black opacity-60 text-[10px] mr-0.5">{part}</span>;
     }
     if (part === 'حسب الطلب') {
-      return <span key={i} className="font-black text-accent bg-accent/5 px-1 rounded">{part}</span>;
+      return <span key={i} className="font-black bg-secondary/30 px-1 rounded">{part}</span>;
     }
     
     return part;

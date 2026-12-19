@@ -209,7 +209,7 @@ export default function AIAssistantPage() {
                 <div className={cn(
                   "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
                   isAI 
-                    ? "bg-white text-[#5c4a48] border border-border/10 rounded-br-none text-right" 
+                    ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
                     : "bg-primary text-white rounded-bl-none text-right font-bold"
                 )}>
                   <MessageFormatter text={msg.text} isAI={isAI} />
@@ -229,7 +229,7 @@ export default function AIAssistantPage() {
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
-                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-[#5c4a48] text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
+                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-foreground text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
                       >
                         <HelpCircle className="w-3.5 h-3.5 shrink-0 text-primary opacity-60" />
                         <span className="flex-grow">{faq.question}</span>
@@ -244,8 +244,8 @@ export default function AIAssistantPage() {
         {isLoading && (
           <div className="flex w-full justify-start items-start animate-in fade-in duration-300 relative z-10">
             <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2 ml-auto">
-              <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
-              <span className="text-[9px] font-black text-[#5c4a48] animate-pulse uppercase tracking-tighter">تفكر...</span>
+              <Loader2 className="w-3 <CHANGES>OMITTED</CHANGES> 3 animate-spin text-primary/60" />
+              <span className="text-[9px] font-black text-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
             </div>
           </div>
         )}
