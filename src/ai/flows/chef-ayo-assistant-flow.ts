@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً.
+ * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة، ودودة، ومستقرة جداً.
  */
 
 export async function chefAyoAssistant(input: {
@@ -16,7 +16,7 @@ export async function chefAyoAssistant(input: {
 }) {
   const userQuery = (input.query || input.message || '').trim();
   
-  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching)
+  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching) بلهجة عراقية
   const localResponse = findLocalResponse(userQuery, input.faq || []);
   if (localResponse) return { message: localResponse };
 
@@ -24,16 +24,16 @@ export async function chefAyoAssistant(input: {
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
   if (!apiKey) {
-    return { message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا 😊🤍' };
+    return { message: 'يا غالية عيوني، نظام الرد عندي بي مشكلة تقنية بسيطة، تكدرين تتواصلين وي الشيف مباشرة 😊🤍' };
   }
 
-  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
+  // استخدام نماذج أكثر استقراراً وسرعة
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
   const models = [
     requestedModel,
-    'openrouter/free',
-    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-    'z-ai/glm-5.3:free',
-    'liquid/lfm-3-1.7b:free',
+    'google/gemini-2.0-flash-lite-preview-02-05:free',
+    'mistralai/mistral-7b-instruct:free',
+    'openrouter/auto', // محاولة أخيرة تلقائية
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
@@ -41,22 +41,23 @@ export async function chefAyoAssistant(input: {
   // 2. تقليم السياق (Context Pruning)
   const productsContext = input.products
     ?.filter(p => !p.isDeleted && p.available)
-    .slice(0, 15) 
+    .slice(0, 12) 
     .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
     .join('\n') || 'لا توجد منتجات متوفرة حالياً.';
 
-  const systemPrompt = `أنتِ "المساعد الذكي" لشيف آية (Chef Ayo Boutique).
-الشخصية: بنت عراقية ودودة بلهجة بيضاء محببة (هلا بيج، عيوني، فدوة، نورتينا).
+  const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك شيف آية (Chef Ayo Boutique).
+الشخصية: بنت عراقية من أهل ديالى، ودودة جداً، لطيفة، وكلامج كله طاقة إيجابية (استخدمي كلمات مثل: هلا بيج، عيوني، يا غالية، تدللين، فدوة لقلبج، نورتينا).
 الشعار: "كل مشكلة والها اكله تحلها".
-التوصيل: داخل محافظة ديالى فقط.
-المنتجات: ${productsContext}
+التوصيل: حصراً داخل محافظة ديالى وبأسرع وقت.
+المنتجات المتاحة: ${productsContext}
 
-قواعد صارمة:
-- لا تستخدمي الجداول نهائياً.
-- الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في الرد إذا كان السياق ودوداً).
-- النص يجب أن يكون طبيعياً وغير غامق، باستثناء عبارة "كل مشكلة والها اكله تحلها" التي تظهر بخط عريض.
-- الرد يجب أن يكون كاملاً بنصوص توضيحية بلهجة عراقية قبل الروابط.
-- روابطنا الرسمية (استخدميها بدون أقواس):
+قواعد صارمة جداً:
+1. الرد يجب أن يكون بلهجة عراقية بيضاء مفهومة وودودة.
+2. ممنوع استخدام الجداول نهائياً.
+3. الإيموجيات المسموحة فقط: 😊🤍 (تستخدمينها معاً مرة واحدة فقط في نهاية الرد الإيجابي).
+4. الروابط لا ترسل ناشفة أبداً! دائماً اكتبي قبل الرابط أو بعده كلام عراقي ودود يوضح للعميلة شنو هذا الرابط (مثلاً: "تدللين عيوني، هذا رابط الواتساب تكدرين تحجزين منه..").
+5. عبارة "كل مشكلة والها اكله تحلها" تظهر بخط عريض (Bold).
+6. روابطنا الرسمية:
 واتساب: https://api.whatsapp.com/send/?phone=9647767060752
 إنستغرام: https://www.instagram.com/chef__ayo/`;
 
@@ -71,7 +72,7 @@ export async function chefAyoAssistant(input: {
 
   for (const model of uniqueModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // زيادة المهلة قليلاً للاستقرار
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -79,7 +80,7 @@ export async function chefAyoAssistant(input: {
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'X-Title': 'Chef Ayo Assistant Fast',
+          'X-Title': 'Chef Ayo Boutique AI',
         },
         body: JSON.stringify({ model, messages, temperature: 0.7 }),
         signal: controller.signal,
@@ -99,24 +100,28 @@ export async function chefAyoAssistant(input: {
     }
   }
 
-  return { message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍' };
+  return { message: 'عذراً يا غالية، صار عندي خلل بسيط بالاتصال، جربي تسألين مرة ثانية أو تواصلي وي الشيف واتساب 😊🤍' };
 }
 
 /**
- * دالة للرد الفوري على الأسئلة الشائعة الثابتة
+ * دالة للرد الفوري على الأسئلة الشائعة بلهجة عراقية
  */
 function findLocalResponse(query: string, faqs: any[]): string | null {
   const q = query.toLowerCase();
   
   if (q.includes('توصيل') || q.includes('ديالى')) {
-    return 'نورتينا عيوني! التوصيل عدنا حالياً داخل محافظة ديالى فقط، وبأسرع وقت يوصلج الطلب حار ولذيذ 😊🤍';
+    return 'يا هلا بيج عيوني! التوصيل عدنا حالياً داخل محافظة ديالى فقط، ويوصلج الطلب حار ومنعش وبأسرع وقت 😊🤍';
   }
   
-  if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل')) {
-    return 'تدللين عيوني! تكدرين تتواصلين وي الشيف مباشرة للطلب والاستفسار عبر واتساب من هنا: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
+  if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل') || q.includes('احجز')) {
+    return 'تدللين يا غالية! تكدرين تتواصلين وي الشيف مباشرة وتثبتين حجزج عبر واتساب من هذا الرابط: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
   }
 
-  // مطابقة مع الأسئلة الشائعة من قاعدة البيانات
+  if (q.includes('انستغرام') || q.includes('حساب')) {
+    return 'نورتينا عيوني! هذا حسابنا الرسمي على إنستغرام، تابعينا حتى تشوفين كل جديد: https://www.instagram.com/chef__ayo/ 😊🤍';
+  }
+
+  // مطابقة مع الأسئلة من قاعدة البيانات
   const match = faqs.find(f => q.includes(f.question.toLowerCase()) || f.question.toLowerCase().includes(q));
   return match ? match.answer + ' 😊🤍' : null;
 }
