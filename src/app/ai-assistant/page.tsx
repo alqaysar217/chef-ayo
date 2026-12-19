@@ -203,16 +203,15 @@ export default function AIAssistantPage() {
               className={cn(
                 "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
                 msg.sender === 'ai' 
-                  ? "mr-0 ml-auto items-start text-right" // Changed items-end to items-start for flush right in RTL
-                  : "ml-0 mr-auto items-end text-left"   // Changed items-start to items-end for flush left in RTL
+                  ? "mr-0 ml-auto items-start" // AI is on the Right (RTL start)
+                  : "ml-0 mr-auto items-end"   // User is on the Left (RTL end)
               )}
-              dir={msg.sender === 'ai' ? 'rtl' : 'ltr'}
             >
               <div className={cn(
                 "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
                 msg.sender === 'ai' 
-                  ? "bg-white text-foreground border border-border/10 rounded-br-none" 
-                  : "bg-accent text-white rounded-bl-none"
+                  ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
+                  : "bg-accent text-white rounded-bl-none text-right"
               )}>
                 {msg.text}
                 <span className={cn(
@@ -226,8 +225,8 @@ export default function AIAssistantPage() {
 
             {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى بمحاذاة اليسار (الجهة الأخرى) وطول موحد */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-              <div className="flex flex-col gap-2 ml-0 mr-auto items-start w-full animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
-                <div className="flex flex-col gap-2 w-full max-w-[85%] items-start pl-0">
+              <div className="flex flex-col gap-2 ml-0 mr-auto items-end w-full animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
+                <div className="flex flex-col gap-2 w-full max-w-[85%] items-end">
                   {activeFaqs.map((faq) => (
                     <button
                       key={faq.id}
