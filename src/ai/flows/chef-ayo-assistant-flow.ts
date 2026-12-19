@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with Advanced Diagnostics.
  */
 
 export async function chefAyoAssistant(input: {
@@ -14,34 +14,37 @@ export async function chefAyoAssistant(input: {
   settings?: any;
   model?: string;
 }) {
+  // 1. تنظيف المفتاح بدقة وحذر
   const rawKey = process.env.OPENROUTER_API_KEY || '';
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
   if (!apiKey) {
-    console.error('Critical: OPENROUTER_API_KEY is not defined or invalid');
+    console.error('DIAGNOSTIC: OPENROUTER_API_KEY is missing or empty in .env');
     return {
-      message: 'نظام الرد الذكي غير مهيأ حاليا. يرجى التواصل عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
+      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التأكد من ضبط مفتاح الاتصال بشكل صحيح في ملف الإعدادات.',
     };
   }
 
   const userQuery = input.query || input.message || '';
-  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   
-  // Strict list of free models for fallback
+  // 2. قائمة النماذج المجانية الموثوقة حصراً بالترتيب المطلوب
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
     'openrouter/free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    'meta-llama/llama-3.3-70b-instruct:free',
+    'meta-llama/llama-3.2-3b-instruct:free',
     'z-ai/glm-5.3:free',
-    'liquid/lfm-3-1.7b:free',
   ];
 
-  // Remove duplicates while maintaining order
+  // إزالة التكرار مع الحفاظ على الترتيب
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
+  // 3. بناء سياق البيانات من Firestore
   const productsContext = input.products && input.products.length > 0
     ? input.products.map(p => `- ${p.name_ar}: ${p.description_ar} (السعر: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'})`).join('\n')
-    : 'لا توجد منتجات متوفرة حاليا في المنيو.';
+    : 'لا توجد منتجات متوفرة حاليا.';
 
   const knowledgeContext = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
   const faqContext = input.faq?.map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
@@ -49,38 +52,37 @@ export async function chefAyoAssistant(input: {
   const systemPrompt = `أنت المساعد الذكي الخاص بـ شيف آية (Chef Ayo Boutique).
 
 الشخصية والهوية:
-- أنت بنت عراقية، ودودة، لطيفة، ومختصرة في كلامك.
-- لهجتك عراقية بيضاء مفهومة (استخدمي كلمات مثل: عيوني، فدوة، نورتينا، هلا بيج، تدللين).
+- أنت بنت عراقية، ودودة، لطيفة، ومختصرة.
+- لهجتك عراقية بيضاء (عيوني، فدوة، نورتينا، هلا بيج، تدللين).
 - شعارك الثابت: "كل مشكلة ولها حل أفضل".
 - ممنوع منعا باتا استخدام أي إيموجي في ردودك.
 
 القواعد الصارمة:
-1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة لك من المتجر.
-  - قائمة المنتجات والأسعار:
-${productsContext}
-  - قاعدة المعرفة:
-${knowledgeText}
-  - الأسئلة الشائعة:
-${faqContext}
+1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة:
+   - المنتجات: ${productsContext}
+   - قاعدة المعرفة: ${knowledgeContext}
+   - الأسئلة الشائعة: ${faqContext}
 
-2. التوصيل: وضحي بوضوح أن التوصيل متاح فقط داخل محافظة ديالى في العراق. لا يوجد توصيل للمحافظات الأخرى.
-3. الأسعار: جميع الأسعار بالدينار العراقي (د.ع). إذا كان المنتج حسب الطلب أخبري العميل بذلك. ممنوع اختراع أسعار أو منتجات.
-4. التعامل مع المزاج: إذا وصف العميل مشكلة أو مزاجا، تعاطفي معه بلهجة عراقية واقترحي عليه أطباقا حقيقية من القائمة أعلاه تناسب حالته.
-5. التواصل والطلب: عند نهاية أي توصية أو عند طلب العميل، زوديه بالروابط التالية:
-- واتساب للطلب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-- إنستغرام للمتابعة: https://www.instagram.com/chef__ayo/`;
+2. التوصيل: داخل محافظة ديالى فقط. لا يوجد توصيل للمحافظات الأخرى.
+3. الأسعار: بالدينار العراقي (د.ع). ممنوع اختراع أسعار.
+4. التواصل والطلب:
+   - واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+   - إنستغرام: https://www.instagram.com/chef__ayo/`;
 
-  // Normalize history roles: model becomes assistant, user stays user
+  // 4. تطبيع سجل المحادثة (model -> assistant, user/any -> user)
   const messages = [
     { role: 'system', content: systemPrompt },
     ...(input.history || []).map(h => ({
-      role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
+      role: h.role === 'assistant' ? 'assistant' : 'user',
       content: h.content,
     })),
     { role: 'user', content: userQuery },
   ];
 
+  // 5. محاولة الاتصال بالنماذج مع نظام التشخيص
   for (const model of uniqueModels) {
+    console.log(`DIAGNOSTIC: Attempting model ${model}...`);
+    
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 25000);
 
@@ -105,26 +107,28 @@ ${faqContext}
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`Model ${model} failed. Status: ${response.status}. Error: ${errorText}`);
-        continue;
+        console.error(`DIAGNOSTIC ERROR: Model ${model} failed. Status: ${response.status}. Message: ${errorText}`);
+        continue; // جرب النموذج التالي
       }
 
       const data = await response.json();
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // Strict safety cleaning to remove all emojis
+        // تنظيف أمان نهائي من الإيموجيات
         const cleaned = aiResponse
           .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '')
           .trim();
+        console.log(`DIAGNOSTIC: Success with model ${model}`);
         return { message: cleaned };
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
-      console.error(`Error connecting to model ${model}: ${error?.message || error}`);
+      console.error(`DIAGNOSTIC EXCEPTION: Error connecting to model ${model}: ${error?.message || error}`);
     }
   }
 
+  // 6. رسالة الفشل النهائية في حال تعذر الاتصال بكل النماذج
   return {
     message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال حاليا. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
   };
