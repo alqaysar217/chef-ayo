@@ -225,14 +225,15 @@ export default function AIAssistantPage() {
             {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
               <div className="flex flex-col gap-2 mr-0 ml-auto items-end w-full animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
-                <div className="flex flex-wrap gap-2 justify-end pr-2">
+                <div className="flex flex-col gap-2 justify-end pr-2 w-full items-end">
                   {activeFaqs.map((faq) => (
                     <button
                       key={faq.id}
                       onClick={() => handleSend(faq.question)}
-                      className="px-3 py-2 rounded-xl bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right"
+                      className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right flex items-center justify-between gap-3 w-fit max-w-[90%]"
                     >
-                      {faq.question}
+                      <span className="flex-grow">{faq.question}</span>
+                      <HelpCircle className="w-3.5 h-3.5 shrink-0 opacity-60" />
                     </button>
                   ))}
                 </div>
