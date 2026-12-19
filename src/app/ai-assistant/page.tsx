@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { SendHorizontal, Loader2, ChevronDown, ChevronUp, BrainCircuit, AlertCircle, MessageSquare, HelpCircle } from 'lucide-react';
+import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 
@@ -79,11 +79,21 @@ export default function AIAssistantPage() {
     }
   }, [messages, isLoading]);
 
+  // تحويل الرسائل الحالية إلى سجل متوافق مع API
+  const getHistory = () => {
+    return messages
+      .filter(m => m.id !== '1') // استثناء رسالة الترحيب الثابتة
+      .map(m => ({
+        role: m.sender === 'ai' ? 'assistant' : 'user' as 'assistant' | 'user',
+        content: m.text
+      }));
+  };
+
   const handleSend = async (customInput?: string) => {
     const textToSend = customInput || input;
     if (!textToSend.trim() || isLoading) return;
 
-    // Check if AI is disabled
+    // التحقق من حالة التفعيل
     if (aiSettings && aiSettings.enabled === false) {
       const disabledMsg: Message = {
         id: Date.now().toString(),
@@ -112,20 +122,24 @@ export default function AIAssistantPage() {
     };
 
     setMessages(prev => [...prev, userMsg]);
+    const history = [...getHistory(), { role: 'user' as const, content: textToSend }];
     setInput('');
     setIsLoading(true);
 
     try {
       const response = await chefAyoAssistant({ 
         query: textToSend,
+        history: history,
         products: productsData?.filter(p => !p.isDeleted && p.available).map(p => ({
           name_ar: p.name_ar,
           description_ar: p.description_ar,
           price: p.price,
           priceOnRequest: p.priceOnRequest,
         })) || [],
-        knowledge: knowledge?.map(k => ({ title: k.title, content: k.content })) || []
+        knowledge: knowledge?.map(k => ({ title: k.title, content: k.content })) || [],
+        settings: aiSettings
       });
+      
       const aiMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: response.message,
@@ -137,7 +151,7 @@ export default function AIAssistantPage() {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذراً عيوني، صار عندي مشكلة بالاتصال. حاولي مرة ثانية فدوة.' 
+          ? 'عذراً عيوني، صار عندي مشكلة بسيطة بالاتصال. حاولي مرة ثانية فدوة.' 
           : 'Sorry dear, a connection error occurred. Please try again.',
         sender: 'ai',
         timestamp: new Date()
@@ -146,6 +160,29 @@ export default function AIAssistantPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // وظيفة لجعل الروابط قابلة للنقر داخل الفقاعة
+  const renderText = (text: string) => {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const parts = text.split(urlRegex);
+    return parts.map((part, i) => {
+      if (part.match(urlRegex)) {
+        return (
+          <a 
+            key={i} 
+            href={part} 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="underline text-primary hover:text-accent font-black break-all"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {part}
+          </a>
+        );
+      }
+      return part;
+    });
   };
 
   if (!mounted) return null;
@@ -187,9 +224,7 @@ export default function AIAssistantPage() {
             <defs>
               <pattern id="thin-line-pattern-ai" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
                 <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
-                <path d="M20 20 L60 20 L40 60 Z" stroke="currentColor" strokeWidth="0.4" fill="none" className="text-primary" />
                 <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
-                <circle cx="40" cy="40" r="10" stroke="currentColor" strokeWidth="0.3" fill="none" className="text-accent" />
                 <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
               </pattern>
             </defs>
@@ -211,7 +246,7 @@ export default function AIAssistantPage() {
                   ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
                   : "bg-accent text-white rounded-bl-none text-right"
               )}>
-                {msg.text}
+                {renderText(msg.text)}
                 <span className={cn(
                   "text-[8px] opacity-60 mt-1 block",
                   msg.sender === 'ai' ? "text-right" : "text-left"
@@ -221,7 +256,7 @@ export default function AIAssistantPage() {
               </div>
             </div>
 
-            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى ملتصقة بجهة اليمين (نفس جهة المساعد) */}
+            {/* عرض أزرار الأسئلة الشائعة تحت رسالة الترحيب الأولى من جهة المساعد (اليمين) */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
               <div className="flex w-full justify-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
                 <div className="flex flex-col gap-2 w-full max-w-[85%] items-start">
@@ -267,7 +302,7 @@ export default function AIAssistantPage() {
             type="text"
             disabled={aiSettings?.enabled === false}
             placeholder={language === 'ar' ? 'سولفي ويايه...' : 'Talk to me...'}
-            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/20 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right disabled:opacity-50"
+            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right disabled:opacity-50"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
