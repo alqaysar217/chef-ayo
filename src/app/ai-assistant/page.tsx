@@ -207,10 +207,10 @@ export default function AIAssistantPage() {
                 )}
               >
                 <div className={cn(
-                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-all overflow-hidden",
+                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
                   isAI 
-                    ? "bg-white text-[#5c4a48] border border-border/10 rounded-br-none text-right ml-auto" 
-                    : "bg-primary text-white rounded-bl-none text-left mr-auto font-bold"
+                    ? "bg-white text-[#5c4a48] border border-border/10 rounded-br-none text-right" 
+                    : "bg-primary text-white rounded-bl-none text-right font-bold"
                 )}>
                   <MessageFormatter text={msg.text} isAI={isAI} />
                   <span className={cn(

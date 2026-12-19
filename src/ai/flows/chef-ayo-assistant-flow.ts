@@ -20,7 +20,7 @@ export async function chefAyoAssistant(input: {
   if (!apiKey) {
     console.error('DIAGNOSTIC: OPENROUTER_API_KEY is missing');
     return {
-      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التواصل مع الشيف عبر واتساب.',
+      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا 😊🤍',
     };
   }
 
@@ -62,7 +62,7 @@ export async function chefAyoAssistant(input: {
 2. التوصيل: داخل محافظة ديالى فقط.
 
 قواعد الرد الكامل:
-- يمنع منعاً باتاً إعطاء روابط التواصل (واتساب أو إنستغرام) بمفردها كرسالة مستقلة أو كتلة مستقلة.
+- يمنع منعاً باتاً إعطاء روابط التواصل (واتساب أو إنستغرام) بمفردها كرسالة مستقلة.
 - يجب دائماً أن يكون الرابط مسبوقاً أو متبوعاً بنص شرح أو دعوة للتواصل بلهجتكِ العراقية اللطيفة.
 
 التواصل والطلب:
@@ -103,8 +103,6 @@ export async function chefAyoAssistant(input: {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`DIAGNOSTIC: Model ${model} failed (${response.status}): ${errorText}`);
         continue;
       }
 
@@ -120,11 +118,10 @@ export async function chefAyoAssistant(input: {
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
-      console.error(`DIAGNOSTIC: Error with model ${model}: ${error?.message || error}`);
     }
   }
 
   return {
-    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال. تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب.',
+    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
   };
 }

@@ -11,8 +11,8 @@ interface MessageFormatterProps {
 }
 
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، النص أبيض غامق
-  if (!isAI) return <p className="whitespace-pre-wrap text-white break-words">{text}</p>;
+  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، النص أبيض غامق ومحاذاة لليمين
+  if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed">{text}</p>;
 
   const cleaned = cleanAIResponse(text);
   const paragraphs = cleaned.split(/\n\n+/);
@@ -21,30 +21,20 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     <div className="space-y-3 w-full text-right" dir="rtl">
       {paragraphs.map((p, idx) => (
         <section key={idx} className="animate-in fade-in duration-300">
-          {renderBlock(p, isAI)}
+          {renderBlock(p)}
         </section>
       ))}
     </div>
   );
 };
 
-function renderBlock(block: string, isAI: boolean) {
-  // الكشف عن شعار المساعد
-  const signatureRegex = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
-  if (signatureRegex.test(block)) {
-    return (
-      <p className="text-[13px] font-black italic py-1 border-r-2 border-primary/20 pr-2 leading-relaxed">
-        {formatTextContent(block)}
-      </p>
-    );
-  }
-
+function renderBlock(block: string) {
   // الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1.5 font-black text-primary/90">
+      <div className="flex items-start gap-2 py-1 font-black text-primary/90">
         <Truck className="w-4 h-4 shrink-0 mt-0.5" />
-        <p className="text-[12px] leading-relaxed break-all">
+        <p className="text-[12px] leading-relaxed break-words">
           {formatTextContent(block)}
         </p>
       </div>
@@ -66,7 +56,7 @@ function renderBlock(block: string, isAI: boolean) {
             target="_blank" 
             rel="noopener noreferrer"
             className={cn(
-              "flex items-center justify-between p-3 rounded-md border-2 transition-all active:scale-[0.98] mt-2 shadow-sm min-w-0 overflow-hidden",
+              "flex items-center justify-between p-3 rounded-md border-2 transition-all active:scale-[0.98] mt-1 shadow-sm min-w-0 overflow-hidden",
               isWhatsapp ? "bg-white border-[#25D366]/30 text-[#25D366]" : "bg-white border-accent/30 text-accent"
             )}
           >
@@ -83,9 +73,9 @@ function renderBlock(block: string, isAI: boolean) {
     }
   }
 
-  // النص العادي بلمسة لونية ناعمة
+  // النص العادي بلون بني دافئ هادئ ومحاذاة يمين
   return (
-    <p className="text-[12px] font-bold leading-[1.8] break-words">
+    <p className="text-[12px] font-bold leading-relaxed break-words text-[#5c4a48]">
       {formatTextContent(block)}
     </p>
   );
@@ -93,10 +83,18 @@ function renderBlock(block: string, isAI: boolean) {
 
 function formatTextContent(text: string) {
   const filtered = applyEmojiStrictFilter(text);
-  const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
+  
+  // تلوين الأسعار والكلمات المفتاحية
+  const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب|كل مشكلة والها اكله تحلها)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
+    
+    // تلوين الشعار
+    if (part === 'كل مشكلة والها اكله تحلها') {
+      return <span key={i} className="font-black text-primary italic underline decoration-primary/20 decoration-2 underline-offset-4">{part}</span>;
+    }
+    
     // تلوين الأسعار
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
       return <span key={i} className="font-black text-primary text-[13px]">{part}</span>;
@@ -107,6 +105,7 @@ function formatTextContent(text: string) {
     if (part === 'حسب الطلب') {
       return <span key={i} className="font-black text-accent bg-accent/5 px-1 rounded">{part}</span>;
     }
+    
     return part;
   });
 }
