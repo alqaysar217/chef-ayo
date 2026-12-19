@@ -43,9 +43,10 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // كشف الجداول وتحويلها لتنسيق مرتب
-  const hasTableMarkers = block.includes('|') && (block.includes('---') || block.includes(':-'));
-  if (hasTableMarkers) {
+  // كشف الجداول وتحويلها لتنسيق مرتب (يدعم الجداول بدون الهيدر الكامل)
+  const hasTableMarkers = block.includes('|') && (block.includes('---') || block.includes(':-') || block.split('\n').some(l => l.includes('|')));
+  
+  if (hasTableMarkers && block.split('\n').filter(l => l.includes('|')).length >= 2) {
     return renderTableAsList(block);
   }
 
@@ -125,7 +126,8 @@ function renderTableAsList(tableText: string) {
         const cells = row.split('|').map(c => c.trim()).filter(Boolean);
         if (cells.length < 1) return null;
         
-        const isHeader = i === 0;
+        // إذا كان السطر هو الهيدر (غالباً يحتوي على كلمة صنف أو سعر)
+        const isHeader = i === 0 && (cells[0].includes('صنف') || cells[0].includes('Item'));
 
         return (
           <div key={i} className={cn(
