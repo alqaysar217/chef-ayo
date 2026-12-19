@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with Emojis and Friendly Persona.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with restricted Emoji set.
  * 
  * - chefAyoAssistant - A function that handles the interaction with OpenRouter models.
  */
@@ -16,7 +16,6 @@ export async function chefAyoAssistant(input: {
   settings?: any;
   model?: string;
 }) {
-  // 1. تنظيف المفتاح بدقة
   const rawKey = process.env.OPENROUTER_API_KEY || '';
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
@@ -29,7 +28,6 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = input.query || input.message || '';
   
-  // 2. قائمة النماذج المجانية الموثوقة بالترتيب
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
@@ -42,7 +40,6 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // 3. بناء سياق البيانات من Firestore
   const productsContext = input.products && input.products.length > 0
     ? input.products.map(p => `- ${p.name_ar}: ${p.description_ar} (السعر: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'})`).join('\n')
     : 'لا توجد منتجات متوفرة حاليا.';
@@ -56,7 +53,7 @@ export async function chefAyoAssistant(input: {
 - أنتِ بنت عراقية، ودودة جداً، لطيفة، ومختصرة.
 - لهجتك عراقية بيضاء مفهومة ومحببة (عيوني، فدوة، نورتينا، هلا بيج، تدللين، غلاي).
 - شعارك الثابت: "كل مشكلة ولها حل أفضل".
-- استخدمي الإيموجيات اللطيفة التي تناسب الأكل والحلويات في ردودكِ لتكوني أكثر قرباً من العميلات (😋، 🍰، ✨، 💖، 👩‍🍳).
+- مسموح لكِ استخدام هذه الإيموجيات فقط في ردودكِ: (😊، 💛، 🌸، 😋). ممنوع تماماً استخدام أي إيموجي آخر غير هذه الأربعة.
 
 القواعد الصارمة:
 1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة:
@@ -70,7 +67,6 @@ export async function chefAyoAssistant(input: {
    - واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
    - إنستغرام: https://www.instagram.com/chef__ayo/`;
 
-  // 4. تطبيع سجل المحادثة
   const messages = [
     { role: 'system', content: systemPrompt },
     ...(input.history || []).map(h => ({
@@ -80,7 +76,6 @@ export async function chefAyoAssistant(input: {
     { role: 'user', content: userQuery },
   ];
 
-  // 5. محاولة الاتصال بالنماذج
   for (const model of uniqueModels) {
     console.log(`DIAGNOSTIC: Attempting model ${model}...`);
     
@@ -126,6 +121,6 @@ export async function chefAyoAssistant(input: {
   }
 
   return {
-    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال حاليا 😥. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
+    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال حاليا. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
   };
 }
