@@ -12,7 +12,7 @@ interface MessageFormatterProps {
 
 /**
  * مكوّن عرض وتنسيق ردود المساعد الذكي.
- * ملتزم بقاعدة: النص عادي، الشعار فقط غامق، ولا جداول.
+ * ملتزم بقاعدة: النص عادي، الشعار فقط غامق، ولا ألوان وردية.
  */
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
   if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
@@ -64,12 +64,12 @@ function renderBlock(block: string) {
                   target="_blank" 
                   rel="noopener noreferrer"
                   className={cn(
-                    "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] shadow-sm bg-secondary/5",
+                    "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] shadow-sm bg-[#f8f9fa]",
                     "text-[#403332] hover:bg-secondary/10"
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" /> : <Instagram className="w-4 h-4 shrink-0 text-accent" />}
+                    {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" /> : <Instagram className="w-4 h-4 shrink-0 text-[#403332]" />}
                     <span className="text-[11px] font-black truncate">
                       {isWhatsapp ? 'تواصل واتساب للطلب' : 'تابعينا على إنستغرام'}
                     </span>
@@ -105,14 +105,14 @@ function renderBlock(block: string) {
 
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  // تمييز الشعار فقط بالخط العريض كما طلبتِ
+  // تمييز الشعار فقط بالخط العريض واللون الداكن، دون استخدام الوردي
   const highlightPattern = /(كل مشكلة والها اكله تحلها)/gi;
   const parts = text.split(highlightPattern);
   
   return parts.map((part, i) => {
     if (!part) return null;
     if (highlightPattern.test(part)) {
-      return <span key={i} className="font-black text-foreground">{part}</span>;
+      return <span key={i} className="font-black text-[#1a1a1a]">{part}</span>;
     }
     return part;
   });
