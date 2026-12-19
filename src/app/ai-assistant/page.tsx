@@ -27,7 +27,6 @@ export default function AIAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // إعدادات الذكاء الاصطناعي مع الكاش
   const settingsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'ai_config');

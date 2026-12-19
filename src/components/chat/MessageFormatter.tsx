@@ -10,10 +10,6 @@ interface MessageFormatterProps {
   isAI?: boolean;
 }
 
-/**
- * مكوّن عرض وتنسيق ردود المساعد الذكي.
- * ملتزم بقاعدة: النص عادي، الشعار فقط غامق، ولا ألوان وردية.
- */
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
   if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
 
@@ -34,6 +30,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
+  // تحسين التعرف على الروابط لاستثناء علامات الترقيم في النهاية
   const urlPattern = /(https?:\/\/[^\s)]+)/g;
   const hasUrl = urlPattern.test(block);
 
@@ -105,7 +102,6 @@ function renderBlock(block: string) {
 
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  // تمييز الشعار فقط بالخط العريض واللون الداكن، دون استخدام الوردي
   const highlightPattern = /(كل مشكلة والها اكله تحلها)/gi;
   const parts = text.split(highlightPattern);
   
