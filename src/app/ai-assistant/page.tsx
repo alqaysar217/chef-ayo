@@ -136,6 +136,8 @@ export default function AIAssistantPage() {
 
   if (!mounted) return null;
 
+  const whatsappLink = 'https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0';
+
   return (
     <div className={cn(
       "fixed inset-x-0 top-16 z-30 flex flex-col bg-background transition-all duration-300 max-w-[450px] mx-auto shadow-2xl",
@@ -158,7 +160,7 @@ export default function AIAssistantPage() {
                 </p>
                </div>
                <Button 
-                onClick={() => window.open('https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0', '_blank')}
+                onClick={() => window.open(whatsappLink, '_blank')}
                 className="bg-[#25D366] hover:bg-[#1fb355] text-white text-[11px] font-black rounded-md h-12 w-full shadow-lg gap-2"
                >
                  <SendHorizontal className="w-4 h-4 rotate-180" />
@@ -262,7 +264,7 @@ export default function AIAssistantPage() {
           </Button>
         </div>
         <p className="text-[7px] text-center text-muted-foreground mt-2 font-black uppercase tracking-[0.1em] opacity-60">
-          المساعد الذكي لشيف آية - قد يرتكب النظام أخطاءً، يرجى التأكيد عبر واتساب عند الحاجة 😊🤍
+          المساعد الذكي لشيف آية - قد يرتكب النظام أخطاءً، يرجى التأكيد عبر واتساب عند الحاجة
         </p>
       </div>
     </div>
