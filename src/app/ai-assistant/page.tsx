@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { SendHorizontal, Loader2, ChevronDown, ChevronUp, BrainCircuit, AlertCircle } from 'lucide-react';
+import { SendHorizontal, Loader2, ChevronDown, ChevronUp, BrainCircuit, AlertCircle, MessageSquare, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 
@@ -17,7 +17,7 @@ interface Message {
 }
 
 export default function AIAssistantPage() {
-  const { language, isBottomNavVisible, toggleBottomNav } = useApp();
+  const { language, isBottomNavVisible, toggleBottomNav, t } = useApp();
   const firestore = useFirestore();
   const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -32,12 +32,30 @@ export default function AIAssistantPage() {
   }, [firestore]);
   const { data: aiSettings, isLoading: isSettingsLoading } = useDoc(settingsRef);
 
-  // Fetch Knowledge Base to pass as context
+  // Fetch Knowledge Base
   const knowledgeQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'knowledge_base');
   }, [firestore]);
   const { data: knowledge } = useCollection(knowledgeQuery);
+
+  // Fetch Products for context
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
+  const { data: productsData } = useCollection(productsQuery);
+
+  // Fetch FAQs for quick buttons
+  const faqQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'faq');
+  }, [firestore]);
+  const { data: faqs } = useCollection(faqQuery);
+
+  const activeFaqs = useMemo(() => {
+    return faqs?.filter(f => f.active && !f.isDeleted).sort((a, b) => (a.order || 0) - (b.order || 0)) || [];
+  }, [faqs]);
 
   useEffect(() => {
     setMounted(true);
@@ -46,8 +64,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'أهلاً بكِ في مطبخ شيف آية! 😋 أنا مساعدكِ الذكي، كيف يمكنني مساعدتكِ اليوم؟ هل تبحثين عن وجبة تناسب مزاجكِ أم لديكِ استفسار؟' 
-            : 'Welcome to Chef Ayo\'s kitchen! 😋 I am your AI assistant. How can I help you today? Looking for a meal to match your mood or have a question?',
+            ? 'هلا بيج عيوني بمطبخ شيف آية! 😋 أنا مساعدتج الذكية، شلون أگدر أساعدج اليوم؟ محتاجة وجبة تناسب مزاجج لو عندج سؤال محدد؟' 
+            : 'Welcome dear to Chef Ayo\'s kitchen! 😋 I am your AI assistant. How can I help you today? Need a meal for your mood or have a specific question?',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -61,14 +79,15 @@ export default function AIAssistantPage() {
     }
   }, [messages, isLoading]);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = async (customInput?: string) => {
+    const textToSend = customInput || input;
+    if (!textToSend.trim() || isLoading) return;
 
     // Check if AI is disabled
     if (aiSettings && aiSettings.enabled === false) {
       const disabledMsg: Message = {
         id: Date.now().toString(),
-        text: input,
+        text: textToSend,
         sender: 'user',
         timestamp: new Date()
       };
@@ -87,7 +106,7 @@ export default function AIAssistantPage() {
 
     const userMsg: Message = {
       id: Date.now().toString(),
-      text: input,
+      text: textToSend,
       sender: 'user',
       timestamp: new Date()
     };
@@ -98,7 +117,13 @@ export default function AIAssistantPage() {
 
     try {
       const response = await chefAyoAssistant({ 
-        query: input,
+        query: textToSend,
+        products: productsData?.filter(p => !p.isDeleted && p.available).map(p => ({
+          name_ar: p.name_ar,
+          description_ar: p.description_ar,
+          price: p.price,
+          priceOnRequest: p.priceOnRequest,
+        })) || [],
         knowledge: knowledge?.map(k => ({ title: k.title, content: k.content })) || []
       });
       const aiMsg: Message = {
@@ -112,8 +137,8 @@ export default function AIAssistantPage() {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذراً، حدث خطأ ما في الاتصال. يرجى المحاولة مرة أخرى.' 
-          : 'Sorry, a connection error occurred. Please try again.',
+          ? 'عذراً عيوني، صار عندي مشكلة بالاتصال. حاولي مرة ثانية فدوة.' 
+          : 'Sorry dear, a connection error occurred. Please try again.',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -201,11 +226,26 @@ export default function AIAssistantPage() {
           <div className="flex flex-col max-w-[85%] mr-0 ml-auto items-end animate-in fade-in duration-300 relative z-10">
             <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
-              <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase tracking-tighter">يفكر...</span>
+              <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
             </div>
           </div>
         )}
       </div>
+
+      {/* Quick Questions (FAQs) - Floating above input */}
+      {activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
+        <div className="px-3 pb-2 pt-1 bg-white/50 backdrop-blur-sm flex gap-2 overflow-x-auto no-scrollbar border-t border-border/10">
+          {activeFaqs.map((faq) => (
+            <button
+              key={faq.id}
+              onClick={() => handleSend(faq.question)}
+              className="whitespace-nowrap px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/20 transition-all active:scale-95"
+            >
+              {faq.question}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Input Area */}
       <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)] shrink-0 z-20">
@@ -223,7 +263,7 @@ export default function AIAssistantPage() {
           <input 
             type="text"
             disabled={aiSettings?.enabled === false}
-            placeholder={language === 'ar' ? 'اكتبي ما تشعرين به...' : 'How are you feeling?'}
+            placeholder={language === 'ar' ? 'سولفي ويايه...' : 'Talk to me...'}
             className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/20 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right disabled:opacity-50"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -232,7 +272,7 @@ export default function AIAssistantPage() {
           />
           <Button 
             size="icon"
-            onClick={handleSend}
+            onClick={() => handleSend()}
             disabled={!input.trim() || isLoading || aiSettings?.enabled === false}
             className="absolute left-1.5 w-8 h-8 rounded-md bg-primary hover:bg-accent text-white shadow-md active:scale-90 transition-all disabled:opacity-50"
           >
@@ -241,8 +281,8 @@ export default function AIAssistantPage() {
         </div>
         <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
           {language === 'ar' 
-            ? 'المساعد الذكي قد يخطئ، للحالات الطارئة تواصلي عبر واتساب' 
-            : 'AI can make mistakes, for emergencies use WhatsApp'}
+            ? 'المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب' 
+            : 'AI can make mistakes, for urgent matters use WhatsApp'}
         </p>
       </div>
     </div>
