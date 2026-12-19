@@ -158,7 +158,7 @@ export default function AIAssistantPage() {
       {/* Chat Area */}
       <div 
         ref={scrollRef}
-        className="flex-grow overflow-y-auto p-4 space-y-4 no-scrollbar bg-[#f0f2f5]/30 relative"
+        className="flex-grow overflow-y-auto p-4 space-y-5 no-scrollbar bg-[#f0f2f5]/30 relative flex flex-col"
       >
         {/* Background Overlay if disabled */}
         {aiSettings && aiSettings.enabled === false && (
@@ -201,14 +201,12 @@ export default function AIAssistantPage() {
           <React.Fragment key={msg.id}>
             <div 
               className={cn(
-                "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
-                msg.sender === 'ai' 
-                  ? "mr-0 ml-auto items-start" // AI is on the Right (RTL start)
-                  : "ml-0 mr-auto items-end"   // User is on the Left (RTL end)
+                "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
+                msg.sender === 'ai' ? "justify-start" : "justify-end"
               )}
             >
               <div className={cn(
-                "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
+                "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
                 msg.sender === 'ai' 
                   ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
                   : "bg-accent text-white rounded-bl-none text-right"
@@ -223,9 +221,9 @@ export default function AIAssistantPage() {
               </div>
             </div>
 
-            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى بمحاذاة اليسار (الجهة الأخرى) وطول موحد */}
+            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى ملتصقة بالجهة الأخرى (اليسار) */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-              <div className="flex flex-col gap-2 ml-0 mr-auto items-end w-full animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
+              <div className="flex w-full justify-end animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
                 <div className="flex flex-col gap-2 w-full max-w-[85%] items-end">
                   {activeFaqs.map((faq) => (
                     <button
@@ -243,7 +241,7 @@ export default function AIAssistantPage() {
           </React.Fragment>
         ))}
         {isLoading && (
-          <div className="flex flex-col max-w-[85%] mr-0 ml-auto items-start animate-in fade-in duration-300 relative z-10">
+          <div className="flex w-full justify-start animate-in fade-in duration-300 relative z-10">
             <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
               <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
