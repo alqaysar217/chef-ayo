@@ -3,7 +3,13 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { 
+  initializeFirestore, 
+  getFirestore, 
+  Firestore, 
+  persistentLocalCache, 
+  persistentMultipleTabManager 
+} from 'firebase/firestore';
 
 let firebaseApp: FirebaseApp | null = null;
 let firestore: Firestore | null = null;
@@ -18,7 +24,6 @@ export function initializeFirebase() {
     };
   }
 
-  // التثبت من التهيئة لمرة واحدة فقط لمنع أخطاء Assertion
   if (!getApps().length) {
     firebaseApp = initializeApp(firebaseConfig);
   } else {
@@ -30,7 +35,10 @@ export function initializeFirebase() {
   }
 
   if (!firestore) {
-    firestore = getFirestore(firebaseApp);
+    // تفعيل الكاش الدائم لتحسين سرعة القراءة المتكررة وتقليل استهلاك البيانات
+    firestore = initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
   }
 
   return {

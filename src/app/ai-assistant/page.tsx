@@ -9,6 +9,7 @@ import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle, HelpCircl
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 import { MessageFormatter } from '@/components/chat/MessageFormatter';
+import { getFromCache, saveToCache } from '@/lib/cache';
 
 interface Message {
   id: string;
@@ -26,11 +27,19 @@ export default function AIAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // 1. تفعيل الكاش لإعدادات الـ AI
   const settingsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'ai_config');
   }, [firestore]);
-  const { data: aiSettings, isLoading: isSettingsLoading } = useDoc(settingsRef);
+  
+  const cachedSettings = useMemo(() => getFromCache('ai_config'), []);
+  const { data: dbSettings, isLoading: isSettingsLoading } = useDoc(settingsRef);
+  const aiSettings = dbSettings || cachedSettings;
+
+  useEffect(() => {
+    if (dbSettings) saveToCache('ai_config', dbSettings);
+  }, [dbSettings]);
 
   const knowledgeQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -60,7 +69,7 @@ export default function AIAssistantPage() {
       setMessages([
         {
           id: '1',
-          text: 'هلا بيج عيوني بمطبخ شيف آية 😊 كل مشكلة والها اكله تحلها 🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
+          text: 'هلا بيج عيوني بمطبخ شيف آية 😊🤍 كل مشكلة والها اكله تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -74,36 +83,9 @@ export default function AIAssistantPage() {
     }
   }, [messages, isLoading]);
 
-  const getHistory = () => {
-    return messages
-      .filter(m => m.id !== '1')
-      .map(m => ({
-        role: (m.sender === 'ai' ? 'assistant' : 'user') as 'user' | 'assistant' | 'model',
-        content: m.text
-      }));
-  };
-
   const handleSend = async (customInput?: string) => {
-    const textToSend = customInput || input;
-    if (!textToSend.trim() || isLoading) return;
-
-    if (aiSettings && aiSettings.enabled === false) {
-      const userMsg: Message = {
-        id: Date.now().toString(),
-        text: textToSend,
-        sender: 'user',
-        timestamp: new Date()
-      };
-      const responseMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        text: 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا 😊🤍',
-        sender: 'ai',
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, userMsg, responseMsg]);
-      setInput('');
-      return;
-    }
+    const textToSend = (customInput || input).trim();
+    if (!textToSend || isLoading) return;
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -113,22 +95,18 @@ export default function AIAssistantPage() {
     };
 
     setMessages(prev => [...prev, userMsg]);
-    const currentHistory = getHistory();
     setInput('');
     setIsLoading(true);
 
     try {
       const response = await chefAyoAssistant({ 
         query: textToSend,
-        history: currentHistory,
-        products: productsData?.filter(p => !p.isDeleted && p.available).map(p => ({
-          name_ar: p.name_ar,
-          description_ar: p.description_ar,
-          price: p.price,
-          priceOnRequest: p.priceOnRequest,
-        })) || [],
-        knowledge: knowledge?.map(k => ({ title: k.title, content: k.content })) || [],
-        faq: activeFaqs.map(f => ({ question: f.question, answer: f.answer })),
+        history: messages.slice(-4).map(m => ({
+          role: m.sender === 'ai' ? 'assistant' : 'user',
+          content: m.text
+        })),
+        products: productsData,
+        faq: activeFaqs,
         settings: aiSettings
       });
       
@@ -171,10 +149,10 @@ export default function AIAssistantPage() {
                </div>
                <h3 className="text-sm font-black text-foreground">المساعد الذكي في استراحة</h3>
                <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">
-                 تلقى المساعد الكثير من الطلبات وهو الآن يرتاح قليلا. يمكنك مراسلة الشيف مباشرة عبر واتساب.
+                 يمكنك مراسلة الشيف مباشرة عبر واتساب للطلبات المستعجلة.
                </p>
                <Button 
-                onClick={() => window.open('https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0', '_blank')}
+                onClick={() => window.open('https://api.whatsapp.com/send/?phone=9647767060752', '_blank')}
                 className="bg-[#25D366] text-white text-[10px] font-black rounded-md h-10 w-full"
                >
                  واتساب الشيف
@@ -183,68 +161,38 @@ export default function AIAssistantPage() {
           </div>
         )}
 
-        <div className="absolute inset-0 pointer-events-none opacity-[0.06] z-0 overflow-hidden">
-          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="thin-line-pattern-ai" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
-                <path d="M40 0 L80 80 L0 80 Z" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-primary" />
-                <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="0.5" fill="none" className="text-accent" />
-                <path d="M0 0 L80 80 M80 0 L0 80" stroke="currentColor" strokeWidth="0.2" fill="none" className="text-muted-foreground" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#thin-line-pattern-ai)" />
-          </svg>
-        </div>
-
         {messages.map((msg, index) => {
           const isAI = msg.sender === 'ai';
           return (
-            <React.Fragment key={msg.id}>
-              <div 
-                className={cn(
-                  "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
-                  isAI ? "justify-start" : "justify-end"
-                )}
-              >
-                <div className={cn(
-                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
-                  isAI 
-                    ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
-                    : "bg-primary text-white rounded-bl-none text-right font-bold"
-                )}>
-                  <MessageFormatter text={msg.text} isAI={isAI} />
-                  <span className={cn(
-                    "text-[8px] opacity-40 mt-2 block font-bold",
-                    isAI ? "text-right" : "text-left"
-                  )}>
-                    {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                  </span>
-                </div>
-              </div>
-
-              {index === 0 && isAI && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-                <div className="flex w-full justify-start items-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
-                  <div className="flex flex-col gap-2 w-full max-w-[85%] items-start">
-                    {activeFaqs.map((faq) => (
-                      <button
-                        key={faq.id}
-                        onClick={() => handleSend(faq.question)}
-                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-foreground text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
-                      >
-                        <HelpCircle className="w-3.5 h-3.5 shrink-0 text-primary opacity-60" />
-                        <span className="flex-grow">{faq.question}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <div 
+              key={msg.id}
+              className={cn(
+                "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300",
+                isAI ? "justify-start" : "justify-end"
               )}
-            </React.Fragment>
+            >
+              <div className={cn(
+                "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
+                isAI 
+                  ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
+                  : "bg-primary text-white rounded-bl-none text-right font-bold"
+              )}>
+                <MessageFormatter text={msg.text} isAI={isAI} />
+                <span className={cn(
+                  "text-[8px] opacity-40 mt-2 block font-bold",
+                  isAI ? "text-right" : "text-left"
+                )}>
+                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            </div>
           );
         })}
+        
         {isLoading && (
-          <div className="flex w-full justify-start items-start animate-in fade-in duration-300 relative z-10">
-            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2 ml-auto">
-              <Loader2 className="w-3 <CHANGES>OMITTED</CHANGES> 3 animate-spin text-primary/60" />
+          <div className="flex justify-start">
+            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
+              <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
               <span className="text-[9px] font-black text-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
             </div>
           </div>
@@ -257,7 +205,7 @@ export default function AIAssistantPage() {
             variant="ghost"
             size="icon"
             onClick={toggleBottomNav}
-            className="w-9 h-9 rounded-md text-primary shrink-0 active:scale-90 transition-all bg-secondary/10 hover:bg-secondary/20"
+            className="w-9 h-9 rounded-md text-primary shrink-0 active:scale-90 transition-all bg-secondary/10"
           >
             {isBottomNavVisible ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
           </Button>
@@ -265,8 +213,8 @@ export default function AIAssistantPage() {
           <input 
             type="text"
             disabled={aiSettings?.enabled === false}
-            placeholder={language === 'ar' ? 'سولفي ويايه...' : 'Talk to me...'}
-            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right text-foreground disabled:opacity-50"
+            placeholder='سولفي ويايه...'
+            className="flex-grow h-11 pl-11 pr-4 rounded-lg bg-secondary/10 border border-border/40 text-xs font-bold focus:ring-2 focus:ring-primary/10 transition-all outline-none text-right"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -276,14 +224,11 @@ export default function AIAssistantPage() {
             size="icon"
             onClick={() => handleSend()}
             disabled={!input.trim() || isLoading || aiSettings?.enabled === false}
-            className="absolute left-1.5 w-8 h-8 rounded-md bg-primary hover:bg-accent text-white shadow-md active:scale-90 transition-all disabled:opacity-50"
+            className="absolute left-1.5 w-8 h-8 rounded-md bg-primary text-white shadow-md"
           >
-            <SendHorizontal className={cn("w-4 h-4", language === 'ar' && "rotate-180")} />
+            <SendHorizontal className="w-4 h-4 rotate-180" />
           </Button>
         </div>
-        <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
-          المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب
-        </p>
       </div>
     </div>
   );

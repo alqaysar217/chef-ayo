@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
+ * @fileOverview المساعد الذكي لشيف آية - نسخة محسنة وسريعة جداً.
  */
 
 export async function chefAyoAssistant(input: {
@@ -14,18 +14,19 @@ export async function chefAyoAssistant(input: {
   settings?: any;
   model?: string;
 }) {
+  const userQuery = (input.query || input.message || '').trim();
+  
+  // 1. فحص الإجابات الفورية للأسئلة الشائعة (Local FAQ Matching) لتجنب تأخير الذكاء الاصطناعي
+  const localResponse = findLocalResponse(userQuery, input.faq || []);
+  if (localResponse) return { message: localResponse };
+
   const rawKey = process.env.OPENROUTER_API_KEY || '';
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
   if (!apiKey) {
-    console.error('DIAGNOSTIC: OPENROUTER_API_KEY is missing');
-    return {
-      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا 😊🤍',
-    };
+    return { message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا 😊🤍' };
   }
 
-  const userQuery = input.query || input.message || '';
-  
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
@@ -37,42 +38,29 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  const productsContext = input.products && input.products.length > 0
-    ? input.products.map(p => `- ${p.name_ar}: ${p.description_ar} (السعر: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'})`).join('\n')
-    : 'لا توجد منتجات متوفرة حاليا.';
+  // 2. تقليم السياق (Context Pruning): إرسال البيانات الأساسية فقط لتسريع الاستجابة
+  const productsContext = input.products
+    ?.filter(p => !p.isDeleted && p.available)
+    .slice(0, 15) // إرسال أهم 15 منتج فقط لتقليل الـ tokens
+    .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
+    .join('\n') || 'لا توجد منتجات متوفرة حالياً.';
 
-  const knowledgeContext = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
-  const faqContext = input.faq?.map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
+  const systemPrompt = `أنتِ "المساعد الذكي" لشيف آية (Chef Ayo Boutique).
+الشخصية: بنت عراقية ودودة بلهجة بيضاء محببة (هلا بيج، عيوني، فدوة).
+الشعار: "كل مشكلة والها اكله تحلها".
+التوصيل: داخل محافظة ديالى فقط.
+المنتجات: ${productsContext}
 
-  const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "شيف آية" (Chef Ayo Boutique).
-
-الشخصية والهوية:
-- أنتِ بنت عراقية لطيفة، ودودة، قريبة من القلب، ومختصرة بوضوح.
-- لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
-- شعاركِ الثابت: "كل مشكلة والها اكله تحلها".
-
-قاعدة الإيموجيات الصارمة جداً (ممنوع كسرها):
-- الإيموجيات المسموح بها فقط هي: 😊🤍 (يجب أن يظهرا معاً كزوج).
-- مسموح باستخدام هذا الزوج (😊🤍) لمرة واحدة فقط في الرد بالكامل كحد أقصى.
-- لا تستخدمي الإيموجيات في كل رسالة؛ استخدميها فقط عندما يقتضي الموقف جداً.
-- يمنع منعاً باتاً استخدام أي إيموجي آخر غير (😊🤍).
-
-مصادر البيانات:
-1. المنتجات: اقرئي الأسماء والأسعار حصراً من القائمة المرفقة.
-2. التوصيل: داخل محافظة ديالى فقط.
-
-قواعد الرد الكامل:
-- يمنع منعاً باتاً إعطاء روابط التواصل (واتساب أو إنستغرام) بمفردها كرسالة مستقلة.
-- يجب دائماً أن يكون الرابط مسبوقاً أو متبوعاً بنص شرح أو دعوة للتواصل بلهجتكِ العراقية اللطيفة.
-
-التواصل والطلب:
-- أدرجي الروابط المعتمدة ضمن سياق الكلام:
-* واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-* إنستغرام: https://www.instagram.com/chef__ayo/`;
+قواعد صارمة:
+- لا تستخدمي الجداول نهائياً.
+- الإيموجيات المسموحة فقط: 😋 أو 🤍 (بحد أقصى مرة واحدة في الرد، وحسب الموقف).
+- إذا كان هناك غضب أو شكوى، لا تستخدمي أي إيموجي.
+- الرد يجب أن يكون كاملاً بنصوص توضيحية قبل الروابط.
+- روابطنا: واتساب (https://api.whatsapp.com/send/?phone=9647767060752) إنستغرام (https://www.instagram.com/chef__ayo/)`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
-    ...(input.history || []).map(h => ({
+    ...(input.history || []).slice(-4).map(h => ({ // إرسال آخر 4 رسائل فقط للحفاظ على السرعة
       role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
       content: h.content,
     })),
@@ -81,7 +69,7 @@ export async function chefAyoAssistant(input: {
 
   for (const model of uniqueModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), 12000); // تقليل المهلة لـ 12 ثانية للانتقال السريع للبديل
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -89,39 +77,44 @@ export async function chefAyoAssistant(input: {
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-          'X-Title': 'Chef Ayo Smart Assistant',
+          'X-Title': 'Chef Ayo Assistant Fast',
         },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.7,
-        }),
+        body: JSON.stringify({ model, messages, temperature: 0.7 }),
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        continue;
-      }
+      if (!response.ok) continue;
 
       const data = await response.json();
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        const cleaned = aiResponse
-          .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍]/gu, '') // السماح فقط بالنصوص الأساسية والزوج 😊🤍
-          .trim();
-        return { message: cleaned };
+        return { message: aiResponse.trim() };
       }
-    } catch (error: any) {
+    } catch (error) {
       clearTimeout(timeoutId);
     }
   }
 
-  return {
-    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
-  };
+  return { message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍' };
+}
+
+/**
+ * دالة للرد الفوري على الأسئلة الشائعة الثابتة
+ */
+function findLocalResponse(query: string, faqs: any[]): string | null {
+  const q = query.toLowerCase();
+  
+  if (q.includes('توصيل') || q.includes('ديالى')) {
+    return 'عيوني التوصيل عدنا حالياً داخل محافظة ديالى فقط، وبأسرع وقت يوصلج الطلب حار ولذيذ 😊🤍';
+  }
+  
+  if (q.includes('رقم') || q.includes('واتساب') || q.includes('اتواصل')) {
+    return 'نورتينا عيوني! تكدرين تتواصلين وي الشيف مباشرة للطلب والاستفسار عبر واتساب من هنا: https://api.whatsapp.com/send/?phone=9647767060752 😊🤍';
+  }
+
+  // مطابقة مع الأسئلة الشائعة من قاعدة البيانات
+  const match = faqs.find(f => q.includes(f.question.toLowerCase()) || f.question.toLowerCase().includes(q));
+  return match ? match.answer : null;
 }
