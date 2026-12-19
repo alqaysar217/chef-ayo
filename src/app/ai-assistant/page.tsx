@@ -221,10 +221,10 @@ export default function AIAssistantPage() {
               </div>
             </div>
 
-            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى ملتصقة بالجهة الأخرى (اليسار) */}
+            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى ملتصقة بجهة اليمين (نفس جهة المساعد) */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-              <div className="flex w-full justify-end animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
-                <div className="flex flex-col gap-2 w-full max-w-[85%] items-end">
+              <div className="flex w-full justify-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
+                <div className="flex flex-col gap-2 w-full max-w-[85%] items-start">
                   {activeFaqs.map((faq) => (
                     <button
                       key={faq.id}
