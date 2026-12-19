@@ -13,7 +13,8 @@ import {
   Key,
   MessageSquare,
   History,
-  Timer
+  Timer,
+  AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,8 +35,8 @@ export default function OpenRouterTestPage() {
   const [apiKey, setApiKey] = useState('');
   const [testPrompt, setTestPrompt] = useState('هلا بيج عيوني، اني طالبة وتعبانة من الدراسة، شنو تنصحيني آكل من بوتيك شيف آية؟ 😊🤍');
   const [models, setModels] = useState([
-    'google/gemini-2.0-flash-lite-preview-02-05:free',
     'openrouter/free',
+    'google/gemini-2.0-flash-lite-preview-02-05:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'z-ai/glm-5.3:free',
     'liquid/lfm-3-1.7b:free'
@@ -69,7 +70,7 @@ export default function OpenRouterTestPage() {
 
       const data = await response.json();
       if (data.results) {
-        // ترتيب النتائج: الناجحة أولاً ثم حسب السرعة
+        // ترتيب النتائج: الناجحة أولاً من الأسرع للأبطأ، ثم الفاشلة
         const sorted = [...data.results].sort((a: TestResult, b: TestResult) => {
           if (a.ok && !b.ok) return -1;
           if (!a.ok && b.ok) return 1;
@@ -114,21 +115,23 @@ export default function OpenRouterTestPage() {
           </CardHeader>
           <CardContent className="p-6 space-y-5">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">OpenRouter API Key</label>
+              <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">OpenRouter API Key (مؤقت)</label>
               <Input 
                 type="password"
                 placeholder="sk-or-v1-..."
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                className="h-12 bg-white border-border/40 font-mono text-[12px]"
+                className="h-12 bg-white border-border/40 font-mono text-[12px] text-left"
+                dir="ltr"
               />
+              <p className="text-[9px] text-muted-foreground/60 italic">لن يتم حفظ المفتاح في السيرفر أو المتصفح.</p>
             </div>
             <div className="space-y-2">
               <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">رسالة الاختبار</label>
               <Input 
                 value={testPrompt}
                 onChange={(e) => setTestPrompt(e.target.value)}
-                className="h-12 bg-white border-border/40 text-[12px] font-bold"
+                className="h-12 bg-white border-border/40 text-[12px] font-bold text-right"
               />
             </div>
             <Button 
@@ -159,20 +162,21 @@ export default function OpenRouterTestPage() {
           <CardContent className="p-6 space-y-4">
             <div className="flex gap-2">
               <Input 
-                placeholder="أضفي موديل جديد..."
+                placeholder="أضفي موديل جديد (مثلاً: anthropic/claude-3)..."
                 value={newModel}
                 onChange={(e) => setNewModel(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAddModel()}
-                className="h-11 bg-white border-border/40 text-[11px] font-mono"
+                className="h-11 bg-white border-border/40 text-[11px] font-mono text-left"
+                dir="ltr"
               />
               <Button onClick={handleAddModel} size="icon" variant="outline" className="h-11 w-11 shrink-0">
                 <Plus className="w-4 h-4" />
               </Button>
             </div>
-            <div className="space-y-2 max-h-[160px] overflow-y-auto no-scrollbar">
+            <div className="space-y-2 max-h-[160px] overflow-y-auto custom-scrollbar">
               {models.map((m) => (
                 <div key={m} className="flex items-center justify-between p-2.5 bg-secondary/10 rounded-md border border-border/30 group">
-                  <span className="text-[10px] font-mono truncate">{m}</span>
+                  <span className="text-[10px] font-mono truncate text-left dir-ltr">{m}</span>
                   <button onClick={() => handleRemoveModel(m)} className="text-muted-foreground/40 hover:text-destructive transition-colors">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -186,22 +190,28 @@ export default function OpenRouterTestPage() {
       {results.length > 0 && (
         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-700">
           {/* Summary Box */}
-          <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+          <div className={cn(
+            "p-5 rounded-2xl flex items-center justify-between shadow-sm border",
+            stableResults.length > 0 ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
+          )}>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-xl shadow-emerald-200">
-                <ShieldCheck className="w-7 h-7" />
+              <div className={cn(
+                "w-14 h-14 rounded-full flex items-center justify-center text-white shadow-xl",
+                stableResults.length > 0 ? "bg-emerald-500 shadow-emerald-200" : "bg-rose-500 shadow-rose-200"
+              )}>
+                {stableResults.length > 0 ? <ShieldCheck className="w-7 h-7" /> : <AlertCircle className="w-7 h-7" />}
               </div>
               <div className="space-y-0.5">
-                <h3 className="text-emerald-900 font-black text-sm uppercase">تقرير الاستقرار</h3>
-                <p className="text-emerald-700 text-[11px] font-bold">
+                <h3 className="font-black text-sm uppercase">تقرير الاستقرار</h3>
+                <p className="text-[11px] font-bold opacity-80">
                   {stableResults.length} موديلات استجابت بنجاح من أصل {results.length}.
                 </p>
               </div>
             </div>
             {bestModel && (
-              <div className="text-left border-r border-emerald-200 pr-6">
+              <div className="text-left border-r border-emerald-200 pr-6 hidden sm:block">
                 <p className="text-[10px] font-black uppercase text-emerald-600 tracking-tighter">الأسرع والأكثر ثباتاً</p>
-                <p className="text-emerald-900 font-mono text-[11px] font-black">{bestModel.model}</p>
+                <p className="font-mono text-[11px] font-black">{bestModel.model.split('/').pop()}</p>
               </div>
             )}
           </div>
@@ -225,11 +235,11 @@ export default function OpenRouterTestPage() {
                         <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                       )}
                       <div className="min-w-0">
-                        <h4 className="text-[11px] font-black font-mono truncate">{res.model.split('/').pop()}</h4>
+                        <h4 className="text-[11px] font-black font-mono truncate text-left" dir="ltr">{res.model.split('/').pop()}</h4>
                         <div className="flex items-center gap-2 mt-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5 rounded",
-                            res.ok ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"
+                            "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5 rounded text-white",
+                            res.ok ? "bg-emerald-500" : "bg-rose-500"
                           )}>
                             HTTP {res.status}
                           </span>
@@ -242,7 +252,7 @@ export default function OpenRouterTestPage() {
                         <Timer className="w-3.5 h-3.5 text-muted-foreground/60" />
                         <span className="text-[10px] font-black">{res.latencyMs}ms</span>
                       </div>
-                      {res.hasEmojiPair && (
+                      {res.ok && res.hasEmojiPair && (
                         <div className="flex items-center gap-1.5 text-primary">
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span className="text-[10px] font-black">😊🤍 OK</span>
@@ -254,11 +264,11 @@ export default function OpenRouterTestPage() {
                   <div className="flex-grow p-5 text-right bg-white">
                     <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-2 border-b border-border/10 pb-1 flex items-center justify-between">
                       <span>معاينة المخرجات</span>
-                      {res.ok && <span className="text-emerald-500">مستقر</span>}
+                      {res.ok && <span className="text-emerald-500 font-black">مستقر</span>}
                     </p>
                     <div className="text-[12px] font-bold text-foreground/80 leading-relaxed italic line-clamp-4">
                       {res.ok ? `"${res.reply}"` : (
-                        <span className="text-rose-500 non-italic">
+                        <span className="text-rose-500 non-italic font-bold">
                           خطأ: {res.error}
                         </span>
                       )}
@@ -273,7 +283,7 @@ export default function OpenRouterTestPage() {
 
       <div className="pt-10 text-center opacity-30">
         <p className="text-[9px] font-black uppercase tracking-[0.4em]">
-          Stability Lab v1.0 - OpenRouter Monitor
+          Stability Lab v1.1 - OpenRouter Monitor
         </p>
       </div>
     </div>

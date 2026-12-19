@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 
 /**
- * @fileOverview Endpoint لفحص استقرار نماذج OpenRouter مع رؤوس الطلبات الصحيحة.
+ * @fileOverview Endpoint لفحص استقرار وسرعة نماذج OpenRouter مع رؤوس الطلبات الصحيحة.
  */
 
 export async function POST(request: Request) {
   try {
     const { apiKey: rawApiKey, models, prompt: rawPrompt } = await request.json();
     
+    // تنظيف مفتاح الـ API من أي علامات اقتباس أو مسافات
     const apiKey = (rawApiKey || '').replace(/['"\s\t\n\r]/g, '').trim();
     const testPrompt = (rawPrompt || 'هلا بيج عيوني، اني طالبة وتعبانة من الدراسة، شنو تنصحيني آكل من بوتيك شيف آية؟ 😊🤍').trim();
 
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
     const testResults = await Promise.all(models.map(async (model: string) => {
       const startTime = Date.now();
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000); // مهلة 20 ثانية
 
       try {
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -51,13 +52,17 @@ export async function POST(request: Request) {
             ok: false, 
             status: response.status, 
             latencyMs, 
-            error: `Error ${response.status}: ${errorText.substring(0, 80)}...` 
+            error: `Error ${response.status}: ${errorText.substring(0, 100)}` 
           };
         }
 
         const data = await response.json();
         const rawReply = data.choices?.[0]?.message?.content || '';
+        
+        // تنظيف الرد من نصوص التفكير
         const reply = rawReply.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
+        
+        // التحقق من وجود زوج الإيموجي 😊🤍
         const hasEmojiPair = /😊🤍/.test(reply);
 
         return {
@@ -76,7 +81,7 @@ export async function POST(request: Request) {
           ok: false,
           status: err.name === 'AbortError' ? 'Timeout' : 'ERR',
           latencyMs,
-          error: err.name === 'AbortError' ? 'انتهت مهلة الانتظار' : (err.message || 'خطأ غير معروف')
+          error: err.name === 'AbortError' ? 'انتهت مهلة الانتظار (20s)' : (err.message || 'خطأ غير معروف')
         };
       }
     }));
