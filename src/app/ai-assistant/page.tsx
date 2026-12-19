@@ -60,9 +60,7 @@ export default function AIAssistantPage() {
       setMessages([
         {
           id: '1',
-          text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية.. كل مشكلة والها اكله تحلها 😊🤍 صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج' 
-            : 'Welcome dear to Chef Ayo kitchen.. Every problem has a meal to solve it 😊🤍 Tell me about your mood today and I will suggest a perfect dish for you',
+          text: 'هلا بيج عيوني بمطبخ شيف آية 😊🤍 كل مشكلة والها اكله تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -98,9 +96,7 @@ export default function AIAssistantPage() {
       };
       const responseMsg: Message = {
         id: (Date.now() + 1).toString(),
-        text: language === 'ar' 
-          ? 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا 😊🤍'
-          : 'Sorry dear, the AI assistant is currently disabled 😊🤍',
+        text: 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا 😊🤍',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -146,9 +142,7 @@ export default function AIAssistantPage() {
     } catch (error) {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
-        text: language === 'ar' 
-          ? 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍' 
-          : 'Sorry dear, a connection error occurred 😊🤍',
+        text: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -213,9 +207,9 @@ export default function AIAssistantPage() {
                 )}
               >
                 <div className={cn(
-                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
+                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-all overflow-hidden",
                   isAI 
-                    ? "bg-white text-foreground border border-border/10 rounded-br-none text-right ml-auto" 
+                    ? "bg-white text-[#5c4a48] border border-border/10 rounded-br-none text-right ml-auto" 
                     : "bg-primary text-white rounded-bl-none text-left mr-auto font-bold"
                 )}>
                   <MessageFormatter text={msg.text} isAI={isAI} />
@@ -235,7 +229,7 @@ export default function AIAssistantPage() {
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
-                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-foreground text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
+                        className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-[#5c4a48] text-[10px] font-black hover:bg-primary/5 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
                       >
                         <HelpCircle className="w-3.5 h-3.5 shrink-0 text-primary opacity-60" />
                         <span className="flex-grow">{faq.question}</span>
@@ -251,7 +245,7 @@ export default function AIAssistantPage() {
           <div className="flex w-full justify-start items-start animate-in fade-in duration-300 relative z-10">
             <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2 ml-auto">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
-              <span className="text-[9px] font-black text-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
+              <span className="text-[9px] font-black text-[#5c4a48] animate-pulse uppercase tracking-tighter">تفكر...</span>
             </div>
           </div>
         )}
@@ -288,9 +282,7 @@ export default function AIAssistantPage() {
           </Button>
         </div>
         <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
-          {language === 'ar' 
-            ? 'المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب 😊🤍' 
-            : 'AI can make mistakes, for urgent matters use WhatsApp 😊🤍'}
+          المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب 😊🤍
         </p>
       </div>
     </div>

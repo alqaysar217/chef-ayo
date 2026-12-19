@@ -11,8 +11,8 @@ interface MessageFormatterProps {
 }
 
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، نعرض النص باللون الأبيض
-  if (!isAI) return <p className="whitespace-pre-wrap text-white">{text}</p>;
+  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، النص أبيض غامق
+  if (!isAI) return <p className="whitespace-pre-wrap text-white break-words">{text}</p>;
 
   const cleaned = cleanAIResponse(text);
   const paragraphs = cleaned.split(/\n\n+/);
@@ -33,7 +33,7 @@ function renderBlock(block: string, isAI: boolean) {
   const signatureRegex = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
   if (signatureRegex.test(block)) {
     return (
-      <p className="text-[13px] font-black italic py-1 border-r-2 border-primary/20 pr-2">
+      <p className="text-[13px] font-black italic py-1 border-r-2 border-primary/20 pr-2 leading-relaxed">
         {formatTextContent(block)}
       </p>
     );
@@ -42,9 +42,9 @@ function renderBlock(block: string, isAI: boolean) {
   // الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1.5 font-black">
-        <Truck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
-        <p className="text-[12px] leading-relaxed">
+      <div className="flex items-start gap-2 py-1.5 font-black text-primary/90">
+        <Truck className="w-4 h-4 shrink-0 mt-0.5" />
+        <p className="text-[12px] leading-relaxed break-all">
           {formatTextContent(block)}
         </p>
       </div>
@@ -57,48 +57,52 @@ function renderBlock(block: string, isAI: boolean) {
     const isInstagram = block.includes('instagram.com');
 
     if (isWhatsapp || isInstagram) {
-      const url = block.match(/https?:\/\/[^\s]+/)?.[0] || '#';
+      const urlMatch = block.match(/https?:\/\/[^\s]+/);
+      const url = urlMatch ? urlMatch[0] : '#';
       return (
-        <a 
-          href={url} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className={cn(
-            "flex items-center justify-between p-3 rounded-md border-2 transition-all active:scale-[0.98] mt-2 shadow-sm",
-            isWhatsapp ? "bg-white border-[#25D366]/40 text-[#25D366]" : "bg-white border-accent/40 text-accent"
-          )}
-        >
-          <div className="flex items-center gap-2.5">
-            {isWhatsapp ? <MessageCircle className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
-            <span className="text-[12px] font-black">{isWhatsapp ? 'واتساب الشيف للطلب' : 'إنستغرام الشيف للمتابعة'}</span>
-          </div>
-          <ExternalLink className="w-3.5 h-3.5 opacity-40" />
-        </a>
+        <div className="w-full">
+          <a 
+            href={url} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className={cn(
+              "flex items-center justify-between p-3 rounded-md border-2 transition-all active:scale-[0.98] mt-2 shadow-sm min-w-0 overflow-hidden",
+              isWhatsapp ? "bg-white border-[#25D366]/30 text-[#25D366]" : "bg-white border-accent/30 text-accent"
+            )}
+          >
+            <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
+              {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0" /> : <Instagram className="w-4 h-4 shrink-0" />}
+              <span className="text-[11px] font-black truncate">
+                {isWhatsapp ? 'واتساب الشيف للطلب' : 'إنستغرام الشيف للمتابعة'}
+              </span>
+            </div>
+            <ExternalLink className="w-3.5 h-3.5 opacity-40 shrink-0" />
+          </a>
+        </div>
       );
     }
   }
 
-  // النص العادي مع مراعاة أن اللون الأساسي يتم توريثه من الأب (Page)
+  // النص العادي بلمسة لونية ناعمة
   return (
-    <p className="text-[12px] font-bold leading-[1.8]">
+    <p className="text-[12px] font-bold leading-[1.8] break-words">
       {formatTextContent(block)}
     </p>
   );
 }
 
 function formatTextContent(text: string) {
-  // تطبيق فلتر الإيموجيات الصارم
   const filtered = applyEmojiStrictFilter(text);
   const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
-    // تلوين الأسعار بلون الهوية لجذب الانتباه
+    // تلوين الأسعار
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
-      return <span key={i} className="font-black text-primary text-[13px] underline decoration-primary/10">{part}</span>;
+      return <span key={i} className="font-black text-primary text-[13px]">{part}</span>;
     }
     if (part === ' د.ع' || part === 'د.ع') {
-      return <span key={i} className="font-black text-primary/80 text-[10px] mr-0.5">{part}</span>;
+      return <span key={i} className="font-black text-primary/70 text-[10px] mr-0.5">{part}</span>;
     }
     if (part === 'حسب الطلب') {
       return <span key={i} className="font-black text-accent bg-accent/5 px-1 rounded">{part}</span>;
