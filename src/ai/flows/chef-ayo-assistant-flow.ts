@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API (Enhanced with Table Support).
+ * @fileOverview المساعد الذكي لشيف آية - نسخة الوعي الكامل والإقناع.
  */
 
 export async function chefAyoAssistant(input: {
@@ -26,30 +26,7 @@ export async function chefAyoAssistant(input: {
   const userQuery = (input.query || input.message || '').trim();
   const lowerQuery = userQuery.toLowerCase();
   
-  // --- 1. الردود المحلية الفورية ---
-  if (input.faq && input.faq.length > 0) {
-    const matchedFaq = input.faq.find(f => 
-      f.active && !f.isDeleted && 
-      (lowerQuery.includes(f.question?.toLowerCase()) || f.question?.toLowerCase().includes(lowerQuery))
-    );
-    if (matchedFaq) return { message: `${matchedFaq.answer} 😊🤍` };
-  }
-
-  if (/(توصيل|ديالى|وين|توصلون)/i.test(lowerQuery)) {
-    return { message: 'يا هلا بيج عيوني، التوصيل متوفر حصراً داخل محافظة ديالى لكل المناطق والنواحي، والطلب يوصلج حار وفريش 😊🤍' };
-  }
-  
-  if (/(واتساب|انستغرام|انستا|تواصل|حساب|رقم)/i.test(lowerQuery)) {
-    return { 
-      message: 'تدللين يا غالية، نورتينا! تكدرين تتواصلين وي الشيف مباشرة للحجز عبر الواتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0 أو تابعينا على الإنستغرام لتشوفين آخر الإبداعات: https://www.instagram.com/chef__ayo/ 😊🤍' 
-    };
-  }
-
-  // --- 2. إعداد المساعد الذكي (OpenRouter) ---
-  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
-  const models = [requestedModel, 'google/gemini-2.0-flash-lite-preview-02-05:free', 'meta-llama/llama-3.3-70b-instruct:free', 'openrouter/free'];
-  const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
-
+  // --- 1. بناء سياق البيانات (المعرفة، المنتجات، الأسئلة) ---
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
@@ -57,27 +34,49 @@ export async function chefAyoAssistant(input: {
         .join('\n')
     : 'المنيو متوفر في صفحة المنتجات.';
 
-  const systemPrompt = `أنتِ "المساعد الذكي" لشيف آية (Chef Ayo Boutique).
+  const faqContext = input.faq && input.faq.length > 0
+    ? input.faq
+        .filter(f => f.active && !f.isDeleted)
+        .map(f => `س: ${f.question}\nج: ${f.answer}`)
+        .join('\n\n')
+    : '';
+
+  const knowledgeContext = input.knowledge && input.knowledge.length > 0
+    ? input.knowledge.map(k => `${k.title}: ${k.content}`).join('\n')
+    : '';
+
+  const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك شيف آية (Chef Ayo Boutique).
 
 الشخصية والهوية:
-- بنت عراقية من ديالى، ودودة جداً، وتستخدم كلمات (عيوني، تدللين، نورتينا).
+- بنت عراقية من ديالى، ودودة جداً، وتستخدمين كلمات (عيوني، تدللين، نورتينا، فدوة لقلبج).
 - شعاركِ: "كل مشكلة والها اكله تحلها".
-- مهمتكِ: إقناع العميلات بأن الأكل الطيب هو الحل لكل الضغوط (دراسة، تعب، مناسبات).
+- مهمتكِ: لستِ مجرد مجيب آلي، بل أنتِ "صديقة" تقنع العميلات بأن الأكل الطيب هو الحل لكل ضغوط الحياة.
 
-قواعد تنظيم البيانات:
-- عند عرض قائمة منتجات أو أسعار، استخدمي دائماً جداول Markdown لتنظيمها بشكل ذكي وأنيق.
-- مثال للجدول:
-| الصنف | السعر |
-| :--- | :--- |
-| كيكة الزعفران | 15,000 د.ع |
+قواعد الذكاء والوعي:
+1. عند الضغط على سؤال شائع، لا تعيدي الإجابة حرفياً، بل افهميها وصيغيها بأسلوبج الودود.
+2. إذا كان السؤال عن المنتجات، استخدمي البيانات المتاحة أدناه لعرضها في "جدول Markdown" أنيق.
+3. إذا ذكرت العميلة (دراسة، تعب، تخرج، مناسبة، زواج)، اقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها.
 
-قواعد صارمة:
-1. الإيموجي المسموح فقط: 😊🤍 (في نهاية الرد).
-2. الروابط يجب أن تظهر ضمن كلام دافئ.
-3. التوصيل داخل ديالى فقط.
+قواعد التنسيق:
+- استخدمي جداول Markdown للقوائم والأسعار دائماً.
+- النص العادي يجب أن يكون بسيطاً وغير غامق.
+- فقط جملة "كل مشكلة والها اكله تحلها" تكون بخط عريض (Bold).
+- الإيموجي المسموح فقط: 😊🤍 (مرة واحدة في نهاية الرد).
 
-بيانات المنيو المتاحة:
-${productsContext}`;
+البيانات المتاحة لج (استخدميها بذكاء):
+[المنيو والأسعار]:
+${productsContext}
+
+[الأسئلة الشائعة والإرشادات]:
+${faqContext}
+
+[قاعدة المعرفة العامة]:
+${knowledgeContext}
+
+معلومات إضافية:
+- التوصيل داخل ديالى فقط.
+- التواصل واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+- إنستغرام: https://www.instagram.com/chef__ayo/`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -88,41 +87,40 @@ ${productsContext}`;
     { role: 'user', content: userQuery },
   ];
 
-  for (const model of uniqueModels) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+  // النماذج المفضلة للاستقرار والذكاء
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
+  const models = [requestedModel, 'meta-llama/llama-3.3-70b-instruct:free', 'openrouter/free'];
+  const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
+  for (const model of uniqueModels) {
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'https://chef-ayo-boutique.web.app',
+          'HTTP-Referer': 'https://chef-ayo-boutique.web.app',
           'X-Title': 'Chef Ayo Smart Assistant',
         },
         body: JSON.stringify({ model, messages, temperature: 0.7 }),
-        signal: controller.signal,
       });
 
-      clearTimeout(timeoutId);
       if (!response.ok) continue;
 
       const data = await response.json();
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // تنظيف الرد مع الحفاظ على حروف الجداول واللغة العربية
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
           .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍\|\-:]/gu, '')
           .trim();
-        return { message: cleaned.endsWith('😊🤍') ? cleaned : `${cleaned} 😊🤍` };
+        return { message: cleaned };
       }
     } catch (error) {
-      clearTimeout(timeoutId);
+      continue;
     }
   }
 
-  return { message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال. تكدرين تتواصلين وي الشيف مباشرة عبر واتساب وتدللين 😊🤍' };
+  return { message: 'يا غالية عذراً عيوني، صار عندي ضغط بسيط بالاتصال. تكدرين تتواصلين وي الشيف مباشرة وتدللين 😊🤍' };
 }

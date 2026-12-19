@@ -38,7 +38,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // التحقق مما إذا كانت الكتلة تحتوي على جدول Markdown
+  // التحقق من وجود جدول Markdown
   const lines = block.trim().split('\n');
   const hasTableMarkers = lines.some(l => l.includes('|')) && lines.some(l => l.includes('---'));
 
@@ -109,7 +109,6 @@ function renderTable(markdownTable: string) {
   const rows = markdownTable.trim().split('\n').filter(r => r.includes('|'));
   if (rows.length < 2) return <p className="text-[12px] whitespace-pre-wrap">{markdownTable}</p>;
 
-  // استخراج البيانات وتنظيفها
   const tableData = rows
     .map(row => 
       row.split('|')
@@ -151,7 +150,7 @@ function renderTable(markdownTable: string) {
 
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
+  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها)/gi;
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/g;
 
   let parts = [text];
@@ -176,7 +175,7 @@ function formatTextHighlights(text: string) {
   };
 
   let result = applyPattern(parts, sloganPattern, "font-black text-foreground text-[13px]");
-  result = applyPattern(result, pricePattern, "font-black underline decoration-primary/20 underline-offset-2");
+  result = applyPattern(result, pricePattern, "font-bold underline decoration-primary/20 underline-offset-2");
 
   return result;
 }
