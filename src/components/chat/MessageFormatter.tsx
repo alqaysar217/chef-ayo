@@ -4,6 +4,10 @@ import React from 'react';
 import { Truck, MessageCircle, Instagram, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/**
+ * @fileOverview منسق رسائل ذكي يعرض النصوص، الجداول، والروابط بشكل احترافي.
+ */
+
 interface MessageFormatterProps {
   text: string;
   isAI?: boolean;
@@ -47,7 +51,7 @@ function renderBlock(block: string) {
   const urls = extractUrls(block);
   let displayableText = block;
   
-  // إخفاء الروابط من النص لعرضها كأزرار في الأسفل
+  // إزالة الروابط من النص لعرضها كأزرار في الأسفل
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
   });
@@ -144,11 +148,17 @@ function formatHighlights(text: string) {
     currentParts.forEach(part => {
       if (typeof part === 'string') {
         const split = part.split(pattern);
-        const matches = part.match(new RegExp(pattern, 'g'));
+        const matches = part.match(new RegExp(pattern, 'i')); // No 'g' here to keep logic clean
+        
+        // Manual match extraction since we're using split/match combo
+        const globalMatches = part.match(new RegExp(pattern, 'gi')) || [];
+        
+        let matchIdx = 0;
         split.forEach((s, i) => {
           newParts.push(s);
-          if (matches && matches[i]) {
-            newParts.push(<span key={`${className}-${i}`} className={className}>{matches[i]}</span>);
+          if (i < split.length - 1 && globalMatches[matchIdx]) {
+            newParts.push(<span key={`${className}-${i}-${matchIdx}`} className={className}>{globalMatches[matchIdx]}</span>);
+            matchIdx++;
           }
         });
       } else {

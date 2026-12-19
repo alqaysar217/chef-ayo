@@ -26,7 +26,7 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = (input.query || input.message || '').trim();
   
-  // اختيار الموديلات الأكثر استقراراً حالياً
+  // اختيار الموديلات الأكثر استقراراً بناءً على تقارير الفحص
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,

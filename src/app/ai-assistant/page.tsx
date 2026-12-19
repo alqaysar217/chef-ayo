@@ -261,8 +261,8 @@ export default function AIAssistantPage() {
             <SendHorizontal className="w-4 h-4 rotate-180" />
           </Button>
         </div>
-        <p className="text-[8px] text-center text-muted-foreground mt-2 font-black uppercase tracking-[0.3em] opacity-40">
-          CHEF AYO Smart Assistant v1.5
+        <p className="text-[7px] text-center text-muted-foreground mt-2 font-black uppercase tracking-[0.1em] opacity-60">
+          المساعد الذكي لشيف آية - قد يرتكب النظام أخطاءً، يرجى التأكيد عبر واتساب عند الحاجة 😊🤍
         </p>
       </div>
     </div>
