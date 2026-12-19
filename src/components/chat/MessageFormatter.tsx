@@ -9,14 +9,8 @@ interface MessageFormatterProps {
   isAI?: boolean;
 }
 
-/**
- * دالة مساعدة لتنظيف الروابط من علامات الترقيم الطرفية
- */
 const stripUrlPunctuation = (url: string) => url.replace(/[.,!?;:)]+$/, '');
 
-/**
- * استخراج الروابط من النص بشكل آمن
- */
 const extractUrls = (text: string) => {
   const urlPattern = /https?:\/\/[^\s]+/g;
   return text.match(urlPattern) || [];
@@ -27,10 +21,9 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
-  // تنظيف الرد من كتل التفكير (Think Blocks)
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
-  // تقسيم النص إلى فقرات
+  // تقسيم النص مع مراعاة كتل الجداول
   const paragraphs = cleanedText.split(/\n\n+/);
 
   return (
@@ -45,10 +38,15 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  const urls = extractUrls(block);
-  const hasUrl = urls.length > 0;
+  // التحقق مما إذا كانت الكتلة تحتوي على جدول Markdown
+  const lines = block.trim().split('\n');
+  const hasTableMarkers = lines.some(l => l.includes('|')) && lines.some(l => l.includes('---'));
 
-  // إخفاء الروابط الخام من النص لعرضها كأزرار فقط
+  if (hasTableMarkers) {
+    return renderTable(block);
+  }
+
+  const urls = extractUrls(block);
   let displayableText = block;
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
@@ -62,7 +60,7 @@ function renderBlock(block: string) {
         </div>
       )}
       
-      {hasUrl && (
+      {urls.length > 0 && (
         <div className="flex flex-col gap-2 mt-1">
           {urls.map((url, i) => {
             const cleanUrl = stripUrlPunctuation(url);
@@ -76,10 +74,7 @@ function renderBlock(block: string) {
                   href={cleanUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className={cn(
-                    "flex items-center justify-between p-3 rounded-md border border-border/60 transition-all active:scale-[0.98] shadow-sm bg-white/50",
-                    "text-foreground hover:bg-secondary/10"
-                  )}
+                  className="flex items-center justify-between p-3 rounded-md border border-border/60 transition-all active:scale-[0.98] shadow-sm bg-white/50 text-foreground hover:bg-secondary/10"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {isWhatsapp ? (
@@ -100,8 +95,7 @@ function renderBlock(block: string) {
         </div>
       )}
 
-      {/* أيقونة توصيل ديالى */}
-      {/(ديالى|توصيل|محافظة)/gi.test(block) && !hasUrl && (
+      {/(ديالى|توصيل|محافظة)/i.test(block) && !urls.length && (
         <div className="flex items-start gap-2 py-1 text-foreground/80">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
@@ -111,13 +105,53 @@ function renderBlock(block: string) {
   );
 }
 
+function renderTable(markdownTable: string) {
+  const rows = markdownTable.trim().split('\n').filter(r => r.includes('|'));
+  if (rows.length < 2) return <p className="text-[12px] whitespace-pre-wrap">{markdownTable}</p>;
+
+  // استخراج البيانات وتنظيفها
+  const tableData = rows
+    .map(row => 
+      row.split('|')
+         .filter((_, i, arr) => i > 0 && i < arr.length - 1)
+         .map(cell => cell.trim())
+    )
+    .filter(row => !row.every(cell => cell.includes('---')));
+
+  if (tableData.length < 1) return <p className="text-[12px] whitespace-pre-wrap">{markdownTable}</p>;
+
+  const headers = tableData[0];
+  const body = tableData.slice(1);
+
+  return (
+    <div className="overflow-x-auto my-3 border border-border/40 rounded-md shadow-sm">
+      <table className="w-full text-[11px] text-right" dir="rtl">
+        <thead className="bg-secondary/10 border-b border-border/40">
+          <tr>
+            {headers.map((h, i) => (
+              <th key={i} className="p-2.5 font-black text-primary whitespace-nowrap">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border/10 bg-white/50">
+          {body.map((row, ri) => (
+            <tr key={ri} className="hover:bg-secondary/5 transition-colors">
+              {row.map((cell, ci) => (
+                <td key={ci} className={cn("p-2.5 font-medium", ci === 0 ? "font-bold text-foreground" : "text-muted-foreground")}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function formatTextHighlights(text: string) {
   if (!text) return null;
-
-  // 1. تمييز العبارة الشهيرة
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
-  
-  // 2. تمييز الأسعار
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/g;
 
   let parts = [text];
