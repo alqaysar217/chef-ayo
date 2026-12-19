@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview المساعد الذكي لشيف آية - نسخة الوعي الكامل والإقناع الفائق.
- * يستخدم OpenRouter للاتصال بأحدث النماذج المستقرة.
+ * يستخدم OpenRouter للاتصال بأحدث النماذج المستقرة مع نظام محاولات متكررة ومهلة زمنية.
  */
 
 export async function chefAyoAssistant(input: {
@@ -52,11 +52,11 @@ export async function chefAyoAssistant(input: {
 
 قواعد الوعي والإقناع:
 1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة، متزوجة)، افهمي حالتها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتاح.
-2. استخدمي "جداول Markdown" دائماً لعرض قوائم الطعام والأسعار بشكل أنيق ومرتب.
+2. استخدمي أسطر نصية واضحة لعرض قوائم الطعام والأسعار (لا تستخدمي الجداول المعقدة).
 3. التوصيل داخل ديالى فقط.
 4. تواصلي بلهجة "عراقية بيضاء" مفهومة وراقية.
 
-البيانات المتاحة لج (استخدميها بوعي ولا تكرري التعليمات):
+البيانات المتاحة لج (استخدميها بوعي للرد):
 [المنيو والأسعار]:
 ${productsContext}
 
@@ -70,7 +70,7 @@ ${knowledgeContext}
 - النص العادي يجب أن يكون بسيطاً وغير غامق.
 - فقط شعار "كل مشكلة والها اكله تحلها" يكون بخط عريض (Bold).
 - الإيموجي المسموح فقط: 😊🤍 (يظهر الثنائي معاً مرة واحدة فقط في نهاية الرد).
-- لا تظهري أي روابط بشكل جاف، بل ادمجيها بلهجتك الودودة:
+- لا تظهري الروابط جافة، بل ادمجيها بلهجتكِ:
 * الواتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
 * الإنستغرام: https://www.instagram.com/chef__ayo/`;
 
@@ -83,15 +83,17 @@ ${knowledgeContext}
     { role: 'user', content: userQuery },
   ];
 
-  // النماذج الأكثر استقراراً حالياً
   const models = [
     'google/gemini-2.0-flash-lite-preview-02-05:free',
     'meta-llama/llama-3.3-70b-instruct:free',
-    'deepseek/deepseek-chat',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'openrouter/free'
   ];
 
   for (const model of models) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -105,9 +107,11 @@ ${knowledgeContext}
           model, 
           messages, 
           temperature: 0.7,
-          max_tokens: 1000
         }),
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) continue;
 
@@ -115,13 +119,14 @@ ${knowledgeContext}
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // تنظيف الرد من كتل التفكير وأي رموز غريبة
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول للتحويل لاحقاً
           .trim();
         return { message: cleaned };
       }
     } catch (error) {
+      clearTimeout(timeoutId);
       continue;
     }
   }

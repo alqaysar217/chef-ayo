@@ -24,7 +24,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
   // تنظيف النص من أي علامات تفكير قبل المعالجة
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
-  // تقسيم النص إلى فقرات مع الحفاظ على هيكل الجداول
+  // تقسيم النص إلى فقرات
   const paragraphs = cleanedText.split(/\n\n+/);
 
   return (
@@ -39,16 +39,16 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // التحقق من وجود جدول Markdown
-  const lines = block.trim().split('\n');
-  const isTable = lines.some(l => l.includes('|')) && lines.some(l => l.includes('---'));
+  // تحويل الجداول إلى أسطر نصية نظيفة كما طلب المستخدم
+  let cleanBlock = block
+    .split('\n')
+    .filter(line => !line.includes('---')) // إزالة خطوط التقسيم
+    .map(line => line.replace(/\|/g, ' ').trim()) // استبدال الأعمدة بمسافات
+    .filter(line => line.length > 0)
+    .join('\n');
 
-  if (isTable) {
-    return renderTable(block);
-  }
-
-  const urls = extractUrls(block);
-  let displayableText = block;
+  const urls = extractUrls(cleanBlock);
+  let displayableText = cleanBlock;
   
   // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً
   urls.forEach(url => {
@@ -58,7 +58,7 @@ function renderBlock(block: string) {
   return (
     <div className="space-y-3">
       {displayableText.trim() && (
-        <div className="text-[12px] font-medium leading-relaxed break-words text-foreground">
+        <div className="text-[12px] font-medium leading-relaxed break-words text-foreground whitespace-pre-wrap">
           {formatTextHighlights(displayableText)}
         </div>
       )}
@@ -67,8 +67,8 @@ function renderBlock(block: string) {
         <div className="flex flex-col gap-2 mt-1">
           {urls.map((url, i) => {
             const cleanUrl = stripUrlPunctuation(url);
-            const isWhatsapp = cleanUrl.includes('wa.me') || cleanUrl.includes('whatsapp.com');
-            const isInstagram = cleanUrl.includes('instagram.com');
+            const isWhatsapp = /wa\.me|whatsapp\.com/i.test(cleanUrl);
+            const isInstagram = /instagram\.com/i.test(cleanUrl);
 
             if (isWhatsapp || isInstagram) {
               return (
@@ -98,7 +98,7 @@ function renderBlock(block: string) {
         </div>
       )}
 
-      {/(ديالى|توصيل|محافظة)/i.test(block) && urls.length === 0 && (
+      {/(ديالى|توصيل|محافظة)/i.test(cleanBlock) && (
         <div className="flex items-start gap-2 py-1 text-foreground/80">
           <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
@@ -108,55 +108,12 @@ function renderBlock(block: string) {
   );
 }
 
-function renderTable(markdownTable: string) {
-  const rows = markdownTable.trim().split('\n').filter(r => r.includes('|'));
-  if (rows.length < 2) return <p className="text-[12px] whitespace-pre-wrap">{markdownTable}</p>;
-
-  const tableData = rows
-    .map(row => 
-      row.split('|')
-         .filter((_, i, arr) => i > 0 && i < arr.length - 1)
-         .map(cell => cell.trim())
-    )
-    .filter(row => !row.every(cell => cell.includes('---')));
-
-  if (tableData.length < 1) return <p className="text-[12px] whitespace-pre-wrap">{markdownTable}</p>;
-
-  const headers = tableData[0];
-  const body = tableData.slice(1);
-
-  return (
-    <div className="overflow-x-auto my-3 border border-border/40 rounded-md shadow-sm">
-      <table className="w-full text-[11px] text-right" dir="rtl">
-        <thead className="bg-secondary/10 border-b border-border/40">
-          <tr>
-            {headers.map((h, i) => (
-              <th key={i} className="p-2.5 font-black text-primary whitespace-nowrap">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/10 bg-white/50">
-          {body.map((row, ri) => (
-            <tr key={ri} className="hover:bg-secondary/5 transition-colors">
-              {row.map((cell, ci) => (
-                <td key={ci} className={cn("p-2.5 font-medium", ci === 0 ? "font-bold text-foreground" : "text-muted-foreground")}>
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  // التعبير النمطي للعبارة الشهيرة بأي شكل من أشكال الهمزات أو الهاء
-  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها)/gi;
+  // التعبير النمطي للعبارة الشهيرة
+  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها)/i;
   // الأسعار والكلمات المفتاحية
-  const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/g;
+  const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/;
 
   let parts = [text];
 
@@ -165,7 +122,7 @@ function formatTextHighlights(text: string) {
     currentParts.forEach(part => {
       if (typeof part === 'string') {
         const split = part.split(pattern);
-        const matches = part.match(pattern);
+        const matches = part.match(new RegExp(pattern, 'gi'));
         split.forEach((s, i) => {
           newParts.push(s);
           if (matches && matches[i]) {
@@ -180,7 +137,7 @@ function formatTextHighlights(text: string) {
   };
 
   let result = applyPattern(parts, sloganPattern, "font-black text-foreground text-[13px]");
-  result = applyPattern(result, pricePattern, "font-bold underline decoration-primary/20 underline-offset-2");
+  result = applyPattern(result, pricePattern, "font-bold text-primary underline decoration-primary/20 underline-offset-2");
 
   return result;
 }
