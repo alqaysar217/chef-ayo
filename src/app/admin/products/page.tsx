@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
@@ -81,7 +80,7 @@ export default function AdminProducts() {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCatFilter, setSelectedCatFilter] = useState('all');
+  const [selectedCatFilter, setSearchQueryCat] = useState('all');
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showActivateModal, setShowConfirmActivateModal] = useState(false);
@@ -180,9 +179,9 @@ export default function AdminProducts() {
 
     setIsProcessingImage(true);
     try {
-      // ضغط قوي لصور المعرض لتوفير مساحة في قاعدة البيانات
-      const maxSize = type === 'main' ? 600 : 500;
-      const quality = type === 'main' ? 0.7 : 0.5;
+      // ضغط قوي جداً للصور لمنع تجاوز حجم المستند في Firestore
+      const maxSize = type === 'main' ? 600 : 400; 
+      const quality = type === 'main' ? 0.6 : 0.4;
       
       const base64 = await compressImageFile(file, maxSize, quality);
       
@@ -227,10 +226,10 @@ export default function AdminProducts() {
     };
 
     if (editingId) {
-      const docRef = doc(firestore, 'products', editingId);
+      const docRef = doc(firestore!, 'products', editingId);
       updateDocumentNonBlocking(docRef, dataToSave);
     } else {
-      const colRef = collection(firestore, 'products');
+      const colRef = collection(firestore!, 'products');
       addDocumentNonBlocking(colRef, { ...dataToSave, isDeleted: false, createdAt: new Date().toISOString() });
     }
 
@@ -261,7 +260,7 @@ export default function AdminProducts() {
   const confirmToggleAvailable = () => {
     if (!itemToConfirm) return;
     const nextAvailable = !itemToConfirm.available;
-    const docRef = doc(firestore, 'products', itemToConfirm.id);
+    const docRef = doc(firestore!, 'products', itemToConfirm.id);
     updateDocumentNonBlocking(docRef, { available: nextAvailable });
     toast({
       title: nextAvailable ? 'تم التنشيط' : 'تم الإخفاء',
@@ -273,7 +272,7 @@ export default function AdminProducts() {
 
   const confirmDelete = () => {
     if (!itemToConfirm) return;
-    const docRef = doc(firestore, 'products', itemToConfirm.id);
+    const docRef = doc(firestore!, 'products', itemToConfirm.id);
     updateDocumentNonBlocking(docRef, { isDeleted: true, deletedAt: new Date().toISOString() });
     toast({ title: 'تم الحفظ', description: 'نقل المنتج إلى سلة المحذوفات.' });
     setItemToConfirm(null);
@@ -310,7 +309,7 @@ export default function AdminProducts() {
           />
         </div>
 
-        <Select value={selectedCatFilter} onValueChange={setSelectedCatFilter}>
+        <Select value={selectedCatFilter} onValueChange={setSearchQueryCat}>
           <SelectTrigger className="w-32 sm:w-48 h-14 bg-white/80 border-border/40 text-[10px] font-black uppercase shadow-sm rounded-md" dir="rtl">
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-primary/60" />
@@ -444,7 +443,7 @@ export default function AdminProducts() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-start gap-2 px-1">
                       <ListOrdered className="w-3.5 h-3.5 text-primary/60" />
-                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقم الترتيب</label>
+                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">رقام الترتيب</label>
                     </div>
                     <Input
                       type="number"

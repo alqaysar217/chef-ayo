@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview أداة ضغط الصور المتقدمة لتقليل الحجم بشكل كبير مع الحفاظ على الجودة والشفافية.
  */
@@ -39,19 +38,20 @@ export function compressImageFile(
         const ctx = canvas.getContext('2d', { alpha: true });
         
         if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           
-          // استخدام WebP دائماً لأنه الأخف وزناً ويدعم الشفافية
-          // إذا كان المتصفح لا يدعم WebP سيعود تلقائياً لـ PNG
-          const dataUrl = canvas.toDataURL('image/webp', quality);
+          // محاولة الضغط بتنسيق webp أولاً لأنه الأخف، ثم jpeg إذا كان الحجم كبيراً
+          let dataUrl = canvas.toDataURL('image/webp', quality);
           
-          // إذا كان الحجم لا يزال ضخماً (أكثر من 200 كيلوبايت للصورة الواحدة)، نقوم بتقليل الجودة أكثر
-          if (dataUrl.length > 250000) {
-             resolve(canvas.toDataURL('image/webp', quality * 0.7));
-          } else {
-             resolve(dataUrl);
+          // إذا كان الحجم لا يزال ضخماً (أكثر من 150 كيلوبايت للصورة الواحدة)، نقوم بتقليل الجودة والمقاس أكثر
+          if (dataUrl.length > 150000) {
+             dataUrl = canvas.toDataURL('image/jpeg', quality * 0.5);
           }
+          
+          resolve(dataUrl);
         } else {
           reject(new Error('Could not get canvas context'));
         }
