@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -104,11 +105,13 @@ export default function HomePage() {
 
   const displayProducts = useMemo(() => {
     if (!productsData) return [];
-    return productsData.filter(p => {
-      if (p.isDeleted || !p.available) return false;
-      if (activeCategory === 'all') return true;
-      return p.categoryId === activeCategory;
-    });
+    return productsData
+      .filter(p => {
+        if (p.isDeleted || !p.available) return false;
+        if (activeCategory === 'all') return true;
+        return p.categoryId === activeCategory;
+      })
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [productsData, activeCategory]);
 
   const openProduct = (product: any) => {

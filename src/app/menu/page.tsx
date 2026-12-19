@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
@@ -65,13 +66,15 @@ function MenuContent() {
 
   const filteredProducts = useMemo(() => {
     if (!productsData) return [];
-    return productsData.filter(p => {
-      if (p.isDeleted || !p.available) return false;
-      const matchesCategory = selectedCategory === 'all' || p.categoryId === selectedCategory;
-      const productName = (language === 'ar' ? p.name_ar : p.name_en || '').toLowerCase();
-      const matchesSearch = productName.includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
-    });
+    return productsData
+      .filter(p => {
+        if (p.isDeleted || !p.available) return false;
+        const matchesCategory = selectedCategory === 'all' || p.categoryId === selectedCategory;
+        const productName = (language === 'ar' ? p.name_ar : p.name_en || '').toLowerCase();
+        const matchesSearch = productName.includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesSearch;
+      })
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   }, [selectedCategory, searchQuery, language, productsData]);
 
   const productReviews = useMemo(() => {
