@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * نسخة مطورة مبنية على المنطق المستقر مع ذكاء الجداول والإقناع.
+ * نسخة مؤمنة ومستقرة تدعم الجداول والإقناع مع حماية من هجمات الإغراق.
  */
 
 export async function chefAyoAssistant(input: {
@@ -24,9 +24,14 @@ export async function chefAyoAssistant(input: {
     };
   }
 
-  const userQuery = (input.query || input.message || '').trim();
+  // تحديد طول المدخلات لحماية النظام من الاستهلاك المفرط (Security & Cost Control)
+  const userQuery = (input.query || input.message || '').trim().substring(0, 800);
   
-  // اختيار الموديلات الأكثر استقراراً بناءً على تقارير الفحص
+  if (userQuery.length === 0) {
+    return { message: 'هلا بيج عيوني، تفضلي اسألي واني اجاوبج 😊🤍' };
+  }
+
+  // الموديلات الأكثر استقراراً في OpenRouter حالياً
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
@@ -34,49 +39,47 @@ export async function chefAyoAssistant(input: {
     'google/gemini-2.0-flash-lite-preview-02-05:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'z-ai/glm-5.3:free',
-    'liquid/lfm-3-1.7b:free',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تحضير سياق المنتجات والمنيو بشكل مرتب
+  // تحضير السياق بشكل مرتب ومؤمن
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'} (${p.description_ar || ''})`)
         .join('\n')
-    : 'المنيو متوفر حالياً ويتم تحديثه بألذ الأصناف.';
+    : 'المنيو يتم تحديثه بألذ الأصناف حالياً.';
 
-  // دمج قاعدة المعرفة والأسئلة الشائعة
   const knowledgeBase = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
-  const faqContext = input.faq?.filter(f => f.active).map(f => `- سؤال: ${f.question} -> جواب: ${f.answer}`).join('\n') || '';
+  const faqContext = input.faq?.filter(f => f.active).map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
 
-  const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "بوتيك شيف آية" (Chef Ayo Boutique).
+  const systemPrompt = `أنتِ "المساعد الذكي" الرسمي لبوتيك "شيف آية" (Chef Ayo Boutique).
 
-الشخصية والهوية:
-- أنتِ بنت عراقية من ديالى، لطيفة جداً، ودودة، وقريبة من القلب.
-- لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
-- شعاركِ الثابت الذي تستخدمينه دائماً عند الاقتراح: "كل مشكلة والها اكله تحلها".
+الشخصية والأسلوب:
+- أنتِ بنت عراقية من محافظة ديالى، دافئة، ودودة جداً، وتستخدمين لهجة بيضاء محببة.
+- كلماتكِ المفتاحية: "هلا بيج"، "عيوني"، "فدوة"، "نورتينا"، "تدللين".
+- شعاركِ الذي تنهين به اقتراحاتكِ: "كل مشكلة والها اكله تحلها".
 
-قواعد الوعي والإقناع:
-1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة)، حللي مزاجها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتوفر.
-2. استخدمي الجداول (Markdown Tables) دائماً عند عرض قوائم الطعام والأسعار لتكون مرتبة واحترافية.
-3. كوني مختصرة وودودة، ولا تكرري الروابط بشكل مزعج.
+الذكاء والإقناع:
+1. حللي مزاج العميلة: إذا ذكرت أنها (طالبة، خريجة، تعبانة، موظفة)، كوني متعاطفة جداً واقترحي عليها "مكافأة" نفسها بأكلة من المنيو.
+2. التنظيم الاحترافي: استخدمي جداول Markdown دائماً عند عرض قوائم الطعام والأسعار لتكون واضحة وجميلة.
+3. كوني مختصرة ومفيدة، ولا تكرري الروابط بشكل مزعج.
 
 قاعدة الإيموجيات الصارمة:
 - الإيموجيات المسموح بها فقط هي: 😊🤍.
-- مسموح باستخدام هذا الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل كحد أقصى.
+- تظهر هذه الإيموجيات كزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل.
 
 المعلومات المتاحة:
-[المنيو والأسعار]:
+[قائمة الطعام]:
 ${productsContext}
 
 [معلومات البوتيك]:
-- المقر: العراق، محافظة ديالى.
+- الموقع: العراق، محافظة ديالى.
 - التوصيل: حصراً داخل محافظة ديالى فقط.
 ${knowledgeBase}
 
-[الأسئلة الشائعة]:
+[الأسئلة المتكررة]:
 ${faqContext}
 
 التواصل الرسمي:
@@ -85,7 +88,7 @@ ${faqContext}
 
   const messages = [
     { role: 'system', content: systemPrompt },
-    ...(input.history || []).map(h => ({
+    ...(input.history || []).slice(-6).map(h => ({
       role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
       content: h.content,
     })),
@@ -103,13 +106,14 @@ ${faqContext}
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-          'X-Title': 'Chef Ayo Smart Assistant',
+          'X-Title': 'Chef Ayo Official Assistant',
         },
         body: JSON.stringify({ 
           model, 
           messages, 
           temperature: 0.7,
-          top_p: 0.9
+          top_p: 0.9,
+          max_tokens: 1000
         }),
         signal: controller.signal,
       });
@@ -122,10 +126,9 @@ ${faqContext}
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // تنظيف المخرجات مع السماح بعلامات الجداول
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '')
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالعلامات الأساسية والجداول
           .trim();
         return { message: cleaned };
       }

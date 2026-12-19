@@ -1,13 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // وظيفة للتحقق من تسجيل دخول المشرف
+    
+    // وظيفة صارمة للتحقق من هوية المشرف
+    // تشترط وجود حساب، وتأكيد البريد الإلكتروني
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && 
+             request.auth.token.email_verified == true;
     }
 
-    // السماح بالقراءة العامة لبيانات المتجر الأساسية والمساعد الذكي
-    // هذا ضروري لكي يتمكن الزوار من رؤية المنيو والبنرات
+    // السماح بالقراءة العامة فقط للبيانات التي يحتاجها الزوار لعرض المتجر
     match /banners/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -43,8 +45,15 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // السماح بالوصول الكامل (قراءة وكتابة) للمشرفين فقط لأي مسارات أخرى
-    // بما في ذلك الطلبات (orders) والإعدادات المتقدمة
+    // الطلبات (Orders) - إذا تم تفعيل حفظها في قاعدة البيانات مستقبلاً
+    // يجب أن تكون القراءة للمشرف فقط، والكتابة متاحة (إذا أردنا حفظها قبل إرسالها للواتساب)
+    match /orders/{id} {
+      allow read: if isAdmin();
+      allow create: if true; // السماح للزوار بتقديم طلب
+      allow update, delete: if isAdmin();
+    }
+
+    // منع الوصول لأي مستندات أخرى غير معرفة
     match /{document=**} {
       allow read, write: if isAdmin();
     }
