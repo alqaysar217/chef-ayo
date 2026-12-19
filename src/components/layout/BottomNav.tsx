@@ -12,22 +12,27 @@ export default function BottomNav() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
 
+  // تعيين الحالة الافتراضية عند تغيير المسار فقط لمنع التعارض مع التبديل اليدوي
   useEffect(() => {
     setMounted(true);
-    // إخفاء البار السفلي في صفحات الإدارة والمساعد الذكي
-    const isHiddenRoute = pathname === '/ai-assistant' || pathname?.startsWith('/admin');
-    if (isHiddenRoute) {
-      if (isBottomNavVisible) setBottomNavVisible(false);
+    const isAssistant = pathname === '/ai-assistant';
+    const isAdmin = pathname?.startsWith('/admin');
+    
+    if (isAdmin || isAssistant) {
+      setBottomNavVisible(false);
     } else {
-      if (!isBottomNavVisible) setBottomNavVisible(true);
+      setBottomNavVisible(true);
     }
-  }, [pathname, isBottomNavVisible, setBottomNavVisible]);
+    // الاعتماد فقط على تغيير المسار وليس على حالة الرؤية نفسها
+  }, [pathname, setBottomNavVisible]);
 
   // حماية من تعارض Hydration
   if (!mounted) return null;
 
-  const isHiddenRoute = pathname === '/ai-assistant' || pathname?.startsWith('/admin');
-  if (isHiddenRoute || !isBottomNavVisible) return null;
+  // الإخفاء القسري في صفحات الإدارة فقط
+  // أما في المساعد الذكي فيعتمد الظهور فقط على حالة isBottomNavVisible التي يتحكم بها الزر
+  const isAdminRoute = pathname?.startsWith('/admin');
+  if (isAdminRoute || !isBottomNavVisible) return null;
 
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
