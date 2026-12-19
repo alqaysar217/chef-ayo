@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
 import { MessageFormatter } from '@/components/chat/MessageFormatter';
@@ -63,7 +63,7 @@ export default function AIAssistantPage() {
       setMessages([
         {
           id: '1',
-          text: 'هلا بيج عيوني بمطبخ شيف آية كل مشكلة والها اكله تحلها 😊🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تناسب ذوقج',
+          text: 'هلا بيج عيوني بمطبخ شيف آية كل مشكلة والها اكله تحلها .. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تناسب ذوقج 😊🤍',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -158,28 +158,50 @@ export default function AIAssistantPage() {
         {messages.map((msg, index) => {
           const isAI = msg.sender === 'ai';
           return (
-            <div 
-              key={msg.id}
-              className={cn(
-                "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300",
-                isAI ? "justify-start" : "justify-end"
-              )}
-            >
-              <div className={cn(
-                "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
-                isAI 
-                  ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
-                  : "bg-primary text-white rounded-bl-none text-right font-bold"
-              )}>
-                <MessageFormatter text={msg.text} isAI={isAI} />
-                <span className={cn(
-                  "text-[8px] opacity-40 mt-2 block font-bold",
-                  isAI ? "text-right" : "text-left"
+            <React.Fragment key={msg.id}>
+              <div 
+                className={cn(
+                  "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300",
+                  isAI ? "justify-start" : "justify-end"
+                )}
+              >
+                <div className={cn(
+                  "p-3 rounded-xl text-xs leading-relaxed shadow-sm relative max-w-[85%] break-words overflow-hidden",
+                  isAI 
+                    ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
+                    : "bg-primary text-white rounded-bl-none text-right font-bold"
                 )}>
-                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
+                  <MessageFormatter text={msg.text} isAI={isAI} />
+                  <span className={cn(
+                    "text-[8px] opacity-40 mt-2 block font-bold",
+                    isAI ? "text-right" : "text-left"
+                  )}>
+                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
               </div>
-            </div>
+
+              {/* أسئلة شائعة تظهر بعد الرسالة الأولى فقط لمساعدة العميل */}
+              {isAI && index === 0 && messages.length === 1 && activeFaqs.length > 0 && (
+                <div className="flex flex-col gap-2 mt-2 animate-in fade-in slide-in-from-bottom-2 duration-700">
+                  <div className="flex items-center gap-2 px-1">
+                    <HelpCircle className="w-3 h-3 text-muted-foreground/50" />
+                    <p className="text-[9px] font-black text-muted-foreground/60 uppercase tracking-widest">أسئلة قد تهمكِ:</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {activeFaqs.slice(0, 5).map((faq) => (
+                      <button
+                        key={faq.id}
+                        onClick={() => handleSend(faq.question)}
+                        className="bg-white border border-border/40 px-3 py-2 rounded-xl text-[10px] font-black text-[#5c4a48] hover:bg-secondary/10 active:scale-95 transition-all text-right shadow-sm"
+                      >
+                        {faq.question}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
           );
         })}
         
