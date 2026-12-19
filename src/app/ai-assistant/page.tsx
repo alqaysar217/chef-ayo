@@ -65,8 +65,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 كل مشكلة والها اكله تحلها 😊🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج' 
-            : 'Welcome to Chef Ayo kitchen 😊💛 Every problem has a meal to solve it 😊🤍. Tell me about your mood today and I will suggest a perfect dish for you',
+            ? 'هلا بيج عيوني بمطبخ شيف آية 😊 كل مشكلة والها اكله تحلها 🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج' 
+            : 'Welcome to Chef Ayo kitchen 😊 Every problem has a meal to solve it 🤍. Tell me about your mood today and I will suggest a perfect dish for you',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -103,7 +103,7 @@ export default function AIAssistantPage() {
       const responseMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا. تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب.'
+          ? 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا. تكدرين تتواصلين ويا الشيف عبر واتساب.'
           : 'Sorry dear, the AI assistant is currently disabled. You can contact the Chef directly via WhatsApp.',
         sender: 'ai',
         timestamp: new Date()
