@@ -2,6 +2,8 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
+ * 
+ * المساعد الذكي يعمل حصريا عبر OpenRouter API لتقديم تجربة عراقية ودودة.
  */
 
 export async function chefAyoAssistant(input: {
