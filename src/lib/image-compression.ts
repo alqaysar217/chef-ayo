@@ -1,12 +1,12 @@
 
 /**
- * @fileOverview أداة ضغط الصور المشتركة لتقليل حجم البيانات مع الحفاظ الكامل على الشفافية (Transparency).
+ * @fileOverview أداة ضغط الصور المتقدمة لتقليل الحجم بشكل كبير مع الحفاظ على الجودة والشفافية.
  */
 
 export function compressImageFile(
   file: File,
   maxSize: number = 800,
-  quality: number = 0.9
+  quality: number = 0.7
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -20,6 +20,7 @@ export function compressImageFile(
         let width = img.width;
         let height = img.height;
 
+        // الحفاظ على النسبة والتناسب مع تحديد الحد الأقصى
         if (width > height) {
           if (width > maxSize) {
             height *= maxSize / width;
@@ -41,14 +42,15 @@ export function compressImageFile(
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           
-          const isTransparentSource = file.type === 'image/png' || file.type === 'image/webp' || file.name.toLowerCase().endsWith('.png');
+          // استخدام WebP دائماً لأنه الأخف وزناً ويدعم الشفافية
+          // إذا كان المتصفح لا يدعم WebP سيعود تلقائياً لـ PNG
+          const dataUrl = canvas.toDataURL('image/webp', quality);
           
-          if (isTransparentSource) {
-            // استخدام PNG دائماً للمحافظة على الشفافية المطلقة ومنع الخلفية السوداء
-            resolve(canvas.toDataURL('image/png'));
+          // إذا كان الحجم لا يزال ضخماً (أكثر من 200 كيلوبايت للصورة الواحدة)، نقوم بتقليل الجودة أكثر
+          if (dataUrl.length > 250000) {
+             resolve(canvas.toDataURL('image/webp', quality * 0.7));
           } else {
-            // استخدام WebP للصور الأخرى لتقليل الحجم مع جودة عالية
-            resolve(canvas.toDataURL('image/webp', quality));
+             resolve(dataUrl);
           }
         } else {
           reject(new Error('Could not get canvas context'));

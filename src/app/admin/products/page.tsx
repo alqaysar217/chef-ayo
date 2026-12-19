@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
@@ -172,9 +173,19 @@ export default function AdminProducts() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (type === 'gallery' && formData.gallery.length >= 5) {
+      toast({ variant: 'destructive', title: 'عذراً', description: 'يمكنكِ إضافة 5 صور كحد أقصى للمعرض.' });
+      return;
+    }
+
     setIsProcessingImage(true);
     try {
-      const base64 = await compressImageFile(file, 600, 0.9);
+      // ضغط قوي لصور المعرض لتوفير مساحة في قاعدة البيانات
+      const maxSize = type === 'main' ? 600 : 500;
+      const quality = type === 'main' ? 0.7 : 0.5;
+      
+      const base64 = await compressImageFile(file, maxSize, quality);
+      
       if (type === 'main') {
         setFormData(prev => ({ ...prev, image: base64 }));
       } else if (type === 'gallery') {
@@ -203,7 +214,7 @@ export default function AdminProducts() {
       toast({ 
         variant: 'destructive', 
         title: 'خطأ في الترتيب', 
-        description: `رقم الترتيب (${targetOrder}) مستخدم بالفعل في منتج آخر. يرجى اختيار رقم فريد.` 
+        description: `رقم الترتيب (${targetOrder}) مستخدم بالفعل في منتج آخر.` 
       });
       return;
     }
@@ -226,7 +237,7 @@ export default function AdminProducts() {
     setIsDialogOpen(false);
     forceUnlockBody();
     setTimeout(resetForm, 120);
-    toast({ title: 'تم الحفظ بنجاح', description: 'تم تحديث قائمة المنيو الخاصة بكِ.' });
+    toast({ title: 'تم الحفظ بنجاح', description: 'تم تحديث قائمة المنيو وضغط الصور بنجاح.' });
   };
 
   const handleEdit = (product: any) => {
@@ -481,7 +492,7 @@ export default function AdminProducts() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <ImageIcon className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الصورة الأساسية (يُفضل بدون خلفية)</label>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">الصورة الأساسية (مضغوطة تلقائياً)</label>
                   </div>
                   <div className="flex flex-col items-center gap-4 p-6 border-2 border-dashed border-border/60 rounded-md bg-transparent relative">
                     {formData.image ? (
@@ -502,7 +513,7 @@ export default function AdminProducts() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-start gap-2 px-1">
                     <PlusCircle className="w-3.5 h-3.5 text-primary/60" />
-                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">المعرض (صور إضافية)</label>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">المعرض (بحد أقصى 5 صور)</label>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {formData.gallery.map((img, idx) => (
@@ -511,11 +522,16 @@ export default function AdminProducts() {
                         <button type="button" onClick={() => setFormData({ ...formData, gallery: formData.gallery.filter((_, i) => i !== idx) })} className="absolute top-0.5 left-0.5 bg-black/60 text-white p-1 rounded-full"><X className="w-2.5 h-2.5" /></button>
                       </div>
                     ))}
-                    <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-transparent">
-                      <Plus className="w-5 h-5 text-primary/40" />
-                      <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'gallery')} disabled={isProcessingImage} />
-                    </div>
+                    {formData.gallery.length < 5 && (
+                      <div className="relative aspect-square rounded-md border-2 border-dashed border-border/60 flex items-center justify-center bg-transparent">
+                        <Plus className="w-5 h-5 text-primary/40" />
+                        <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleImageUpload(e, 'gallery')} disabled={isProcessingImage} />
+                      </div>
+                    )}
                   </div>
+                  {formData.gallery.length >= 5 && (
+                    <p className="text-[8px] font-bold text-amber-600 text-center">لقد وصلتِ للحد الأقصى من صور المعرض.</p>
+                  )}
                 </div>
 
                 <div className="p-4 bg-primary/5 rounded-md border border-primary/10 flex items-center justify-between gap-4">

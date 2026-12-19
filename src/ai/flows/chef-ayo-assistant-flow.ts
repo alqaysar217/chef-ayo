@@ -1,8 +1,9 @@
+
 'use server';
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * نسخة احترافية: تركز على السرعة القصوى، عرض الجداول، وفهم كافة مسميات المنيو.
+ * نسخة محسنة: تركز على السرعة القصوى، عرض المنيو فوراً، وفهم كافة مسميات المأكولات.
  */
 
 export async function chefAyoAssistant(input: {
@@ -30,7 +31,7 @@ export async function chefAyoAssistant(input: {
     return { message: 'هلا وكل الهلا بيج عيوني، تفضلي أي سؤال بالج واني بخدمتج 😊🤍' };
   }
 
-  // الموديلات السريعة والمستقرة
+  // استخدام أسرع النماذج المجانية المتاحة لضمان الاستجابة الفورية
   const models = [
     'google/gemini-2.0-flash-lite-preview-02-05:free',
     'openrouter/free',
@@ -40,11 +41,12 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تبسيط البيانات المرسلة لضمان السرعة (فقط الاسم والسعر)
+  // تبسيط البيانات المرسلة للسرعة القصوى (فقط الاسم والسعر)
+  // هذا يقلل حجم الـ Payload ويمنع تعليق الموديل
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
-        .slice(0, 45) // نأخذ أهم 45 منتج
+        .slice(0, 45) 
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
         .join('\n')
     : 'القائمة متوفرة في قسم المنيو.';
@@ -52,26 +54,26 @@ export async function chefAyoAssistant(input: {
   const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك "شيف آية" (Chef Ayo Boutique) في ديالى.
 
 شخصيتكِ (المضيفة السريعة والذكية):
-- ودودة جداً، كريمة، وعملية.
+- ودودة جداً، عملية، وتدخل القلب بسرعة.
 - لهجتكِ: عراقية بيضاء (هلا بيج، عيوني، تدللين، نورتينا).
-- شعاركِ: "كل مشكلة والها اكله تحلها" (يُذكر فقط عند اقتراح أكلة محددة).
+- شعاركِ: "كل مشكلة والها اكله تحلها" (يُذكر فقط عند اقتراح أكلة محددة لإقناع العميلة).
 
-فهم طلبات الطعام (ذكاء المنيو):
+فهم طلبات الطعام (ذكاء المنيو الفوري):
 1. إذا سألت العميلة عن (الوجبات، الأكلات، الموكلات، المنيو، القائمة، المنتجات، الحلويات، المقبلات، الأطباق): اعرضي الأصناف المتاحة "فوراً" في "جدول Markdown" مرتب (العمود الأول: الصنف، العمود الثاني: السعر).
 2. لا تطيلي الكلام؛ كوني سريعة في إعطاء المعلومة المفيدة.
 3. التزمي بالأسعار الموجودة في القائمة المرفقة حرفياً.
 
 قواعد اللغة والتواصل:
-- اللغة: العربية (اللهجة العراقية) فقط. ممنوع استخدام الإنجليزية تماماً.
+- اللغة: العربية (اللهجة العراقية) فقط. ممنوع استخدام الإنجليزية.
 - قاعدة الإيموجي: الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل.
 - التوصيل: داخل محافظة ديالى حصراً.
 - الطلب: عبر واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
 
 المعلومات المتاحة حالياً:
-[المنيو والأسعار]:
+[المنيو والأسعار المعتمدة]:
 ${productsContext}
 
-أجيبي بذكاء واختصار، واستخدمي الجداول دائماً عند عرض المنيو.`;
+أجيبي بذكاء واختصار، واستخدمي الجداول دائماً عند عرض المنيو لضمان الترتيب.`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -84,7 +86,7 @@ ${productsContext}
 
   for (const model of uniqueModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 ثانية لضمان السرعة
+    const timeoutId = setTimeout(() => controller.abort(), 15000); 
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -95,7 +97,7 @@ ${productsContext}
           'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
           'X-Title': 'Chef Ayo Boutique',
         },
-        body: JSON.stringify({ model, messages, temperature: 0.5 }), // حرارة أقل لدقة أعلى في الجداول
+        body: JSON.stringify({ model, messages, temperature: 0.5 }), 
         signal: controller.signal,
       });
 
