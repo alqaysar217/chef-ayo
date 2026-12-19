@@ -27,6 +27,7 @@ export default function AIAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // إعدادات المساعد من Firestore
   const settingsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'ai_config');
@@ -40,11 +41,18 @@ export default function AIAssistantPage() {
     if (dbSettings) saveToCache('ai_config', dbSettings);
   }, [dbSettings]);
 
+  // جلب البيانات للسياق
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, 'products');
   }, [firestore]);
   const { data: productsData } = useCollection(productsQuery);
+
+  const knowledgeQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'knowledge_base');
+  }, [firestore]);
+  const { data: knowledgeData } = useCollection(knowledgeQuery);
 
   const faqQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -102,6 +110,7 @@ export default function AIAssistantPage() {
           content: m.text
         })),
         products: productsData,
+        knowledge: knowledgeData,
         faq: activeFaqs
       });
       
@@ -134,7 +143,7 @@ export default function AIAssistantPage() {
     )}>
       <div 
         ref={scrollRef}
-        className="flex-grow overflow-y-auto p-4 space-y-5 no-scrollbar bg-[#f8f9fa] relative flex flex-col"
+        className="flex-grow overflow-y-auto p-4 space-y-5 no-scrollbar bg-[#fcfaf7] relative flex flex-col"
       >
         {aiSettings && aiSettings.enabled === false && (
           <div className="absolute inset-0 z-20 bg-background/40 backdrop-blur-[1px] flex items-center justify-center p-8 text-center">
@@ -192,7 +201,7 @@ export default function AIAssistantPage() {
                     <p className="text-[9px] font-black text-muted-foreground/60 uppercase tracking-[0.2em]">أسئلة شائعة:</p>
                   </div>
                   <div className="flex flex-col gap-2 items-start w-full px-1">
-                    {activeFaqs.slice(0, 5).map((faq) => (
+                    {activeFaqs.slice(0, 4).map((faq) => (
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
@@ -253,7 +262,7 @@ export default function AIAssistantPage() {
           </Button>
         </div>
         <p className="text-[8px] text-center text-muted-foreground mt-2 font-black uppercase tracking-[0.3em] opacity-40">
-          CHEF AYO Smart Assistant v1.2
+          CHEF AYO Smart Assistant v1.5
         </p>
       </div>
     </div>

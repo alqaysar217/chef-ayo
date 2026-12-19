@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * تم الدمج بناءً على النسخة القديمة المستقرة مع إضافة المعرفة والذكاء المطلوب.
+ * نسخة مطورة مبنية على المنطق المستقر مع ذكاء الجداول والإقناع.
  */
 
 export async function chefAyoAssistant(input: {
@@ -26,7 +26,7 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = (input.query || input.message || '').trim();
   
-  // استخدام الترتيب الافتراضي للكود القديم الذي أثبت نجاحه
+  // اختيار الموديلات الأكثر استقراراً حالياً
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
@@ -39,46 +39,47 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تنظيم البيانات للسياق (نفس أسلوب الكود القديم لضمان الاستقرار)
+  // تحضير سياق المنتجات والمنيو بشكل مرتب
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'} (${p.description_ar || ''})`)
         .join('\n')
-    : 'المنيو متوفر حالياً ويتم تحديثه.';
+    : 'المنيو متوفر حالياً ويتم تحديثه بألذ الأصناف.';
 
-  const knowledgeContext = `
-    - المقر: العراق، محافظة ديالى.
-    - التوصيل: حصراً داخل محافظة ديالى فقط.
-    - الشيف: آية، متخصصة في الأكل المنزلي والحلويات الفاخرة.
-    - فلسفتنا: تقديم طعام منزلي فريش يُحضر عند الطلب بكل حب.
-    - الشعار الثابت: "كل مشكلة والها اكله تحلها".
-  `;
+  // دمج قاعدة المعرفة والأسئلة الشائعة
+  const knowledgeBase = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
+  const faqContext = input.faq?.filter(f => f.active).map(f => `- سؤال: ${f.question} -> جواب: ${f.answer}`).join('\n') || '';
 
   const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "بوتيك شيف آية" (Chef Ayo Boutique).
 
 الشخصية والهوية:
-- بنت عراقية من ديالى، لطيفة جداً، ودودة، وقريبة من القلب.
+- أنتِ بنت عراقية من ديالى، لطيفة جداً، ودودة، وقريبة من القلب.
 - لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
+- شعاركِ الثابت الذي تستخدمينه دائماً عند الاقتراح: "كل مشكلة والها اكله تحلها".
 
 قواعد الوعي والإقناع:
-1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة)، اقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو.
-2. استخدمي شعار "كل مشكلة والها اكله تحلها" دائماً عند الاقتراح.
-
-تنسيق البيانات:
-- استخدمي الجداول (Markdown Tables) عند عرض القوائم والأسعار لتكون مرتبة.
+1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة)، حللي مزاجها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتوفر.
+2. استخدمي الجداول (Markdown Tables) دائماً عند عرض قوائم الطعام والأسعار لتكون مرتبة واحترافية.
+3. كوني مختصرة وودودة، ولا تكرري الروابط بشكل مزعج.
 
 قاعدة الإيموجيات الصارمة:
 - الإيموجيات المسموح بها فقط هي: 😊🤍.
 - مسموح باستخدام هذا الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل كحد أقصى.
 
-البيانات المتاحة:
-[المنيو]:
+المعلومات المتاحة:
+[المنيو والأسعار]:
 ${productsContext}
-[معلومات إضافية]:
-${knowledgeContext}
 
-التواصل:
+[معلومات البوتيك]:
+- المقر: العراق، محافظة ديالى.
+- التوصيل: حصراً داخل محافظة ديالى فقط.
+${knowledgeBase}
+
+[الأسئلة الشائعة]:
+${faqContext}
+
+التواصل الرسمي:
 - واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
 - إنستغرام: https://www.instagram.com/chef__ayo/`;
 
@@ -104,7 +105,12 @@ ${knowledgeContext}
           'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
           'X-Title': 'Chef Ayo Smart Assistant',
         },
-        body: JSON.stringify({ model, messages, temperature: 0.7 }),
+        body: JSON.stringify({ 
+          model, 
+          messages, 
+          temperature: 0.7,
+          top_p: 0.9
+        }),
         signal: controller.signal,
       });
 
@@ -116,7 +122,7 @@ ${knowledgeContext}
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // تنظيف النصوص مع السماح برموز الجداول والشعار والزوج 😊🤍
+        // تنظيف المخرجات مع السماح بعلامات الجداول
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
           .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '')

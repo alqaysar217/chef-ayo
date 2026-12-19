@@ -21,17 +21,17 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
   }
 
-  // تنظيف النص من أي علامات تفكير
+  // تنظيف النص من أي علامات تفكير أو رموز غريبة
   const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
-  // تقسيم النص إلى فقرات
-  const paragraphs = cleanedText.split(/\n\n+/);
+  // تقسيم النص إلى كتل (فقرات أو جداول)
+  const blocks = cleanedText.split(/\n\n+/);
 
   return (
     <div className="space-y-4 w-full text-right" dir="rtl">
-      {paragraphs.map((p, idx) => (
+      {blocks.map((block, idx) => (
         <section key={idx} className="animate-in fade-in duration-300">
-          {renderBlock(p)}
+          {renderBlock(block)}
         </section>
       ))}
     </div>
@@ -39,7 +39,7 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // كشف الجداول وتحويلها لأسطر نظيفة لضمان الوضوح على الموبايل
+  // كشف الجداول وتحويلها لتنسيق مرتب
   if (block.includes('|') && (block.includes('---') || block.includes(':-'))) {
     return renderTableAsList(block);
   }
@@ -47,7 +47,7 @@ function renderBlock(block: string) {
   const urls = extractUrls(block);
   let displayableText = block;
   
-  // إزالة الروابط من النص الأصلي لعرضها كأزرار لاحقاً
+  // إخفاء الروابط من النص لعرضها كأزرار في الأسفل
   urls.forEach(url => {
     displayableText = displayableText.replace(url, '');
   });
@@ -56,7 +56,7 @@ function renderBlock(block: string) {
     <div className="space-y-3">
       {displayableText.trim() && (
         <div className="text-[12px] font-medium leading-relaxed break-words text-foreground whitespace-pre-wrap">
-          {formatTextHighlights(displayableText)}
+          {formatHighlights(displayableText)}
         </div>
       )}
       
@@ -96,8 +96,8 @@ function renderBlock(block: string) {
       )}
 
       {/ديالى|توصيل|محافظة/i.test(block) && (
-        <div className="flex items-start gap-2 py-1 text-foreground/80">
-          <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
+        <div className="flex items-start gap-2 py-1 text-foreground/80 border-t border-border/10 mt-2">
+          <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60 text-primary" />
           <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
         </div>
       )}
@@ -112,17 +112,17 @@ function renderTableAsList(tableText: string) {
   if (rows.length < 1) return null;
 
   return (
-    <div className="my-2 space-y-1.5 bg-secondary/5 p-3 rounded-md border border-border/40">
+    <div className="my-2 space-y-2 bg-secondary/5 p-3 rounded-md border border-border/40 shadow-inner">
       {rows.map((row, i) => {
         const cells = row.split('|').map(c => c.trim()).filter(Boolean);
         if (cells.length < 1) return null;
         return (
           <div key={i} className={cn(
             "flex justify-between items-center gap-4 text-[11px]",
-            i === 0 ? "font-black text-primary border-b border-border/20 pb-1 mb-1" : "font-bold text-muted-foreground"
+            i === 0 ? "font-black text-primary border-b border-border/20 pb-2 mb-2" : "font-bold text-muted-foreground border-b border-border/5 pb-1 last:border-0"
           )}>
-            <span>{cells[0]}</span>
-            {cells[1] && <span className="text-foreground shrink-0">{cells[1]}</span>}
+            <span className="text-right">{cells[0]}</span>
+            {cells[1] && <span className="text-foreground shrink-0 font-black">{cells[1]}</span>}
           </div>
         );
       })}
@@ -130,9 +130,10 @@ function renderTableAsList(tableText: string) {
   );
 }
 
-function formatTextHighlights(text: string) {
+function formatHighlights(text: string) {
   if (!text) return null;
   
+  // أنماط التمييز: الشعار والأسعار
   const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها أكلة تحلها|كل مشكلة ولها حل)/i;
   const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/i;
 
@@ -157,8 +158,8 @@ function formatTextHighlights(text: string) {
     return newParts;
   };
 
-  let result = applyPattern(parts, sloganPattern, "font-black text-foreground text-[13px] border-b-2 border-primary/10");
-  result = applyPattern(result, pricePattern, "font-black text-primary");
+  let result = applyPattern(parts, sloganPattern, "font-black text-foreground text-[13px] border-b-2 border-primary/10 px-0.5");
+  result = applyPattern(result, pricePattern, "font-black text-primary bg-primary/5 px-1 rounded-sm");
 
   return result;
 }
