@@ -83,7 +83,7 @@ export default function AIAssistantPage() {
     return messages
       .filter(m => m.id !== '1')
       .map(m => ({
-        role: m.sender === 'ai' ? 'assistant' : 'user' as 'assistant' | 'user',
+        role: (m.sender === 'ai' ? 'assistant' : 'user') as 'user' | 'assistant' | 'model',
         content: m.text
       }));
   };
@@ -93,7 +93,7 @@ export default function AIAssistantPage() {
     if (!textToSend.trim() || isLoading) return;
 
     if (aiSettings && aiSettings.enabled === false) {
-      const disabledMsg: Message = {
+      const userMsg: Message = {
         id: Date.now().toString(),
         text: textToSend,
         sender: 'user',
@@ -107,7 +107,7 @@ export default function AIAssistantPage() {
         sender: 'ai',
         timestamp: new Date()
       };
-      setMessages(prev => [...prev, disabledMsg, responseMsg]);
+      setMessages(prev => [...prev, userMsg, responseMsg]);
       setInput('');
       return;
     }
@@ -120,7 +120,7 @@ export default function AIAssistantPage() {
     };
 
     setMessages(prev => [...prev, userMsg]);
-    const currentHistory = [...getHistory(), { role: 'user' as const, content: textToSend }];
+    const currentHistory = getHistory();
     setInput('');
     setIsLoading(true);
 
@@ -235,14 +235,14 @@ export default function AIAssistantPage() {
             <div 
               className={cn(
                 "flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
-                msg.sender === 'ai' ? "justify-start" : "justify-end"
+                msg.sender === 'ai' ? "justify-start items-start" : "justify-end items-end"
               )}
             >
               <div className={cn(
                 "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
                 msg.sender === 'ai' 
-                  ? "bg-white text-foreground border border-border/10 rounded-br-none text-right" 
-                  : "bg-primary text-white rounded-bl-none text-right"
+                  ? "bg-white text-foreground border border-border/10 rounded-br-none text-right ml-auto" 
+                  : "bg-primary text-white rounded-bl-none text-right mr-auto"
               )}>
                 {renderText(msg.text)}
                 <span className={cn(
@@ -256,8 +256,8 @@ export default function AIAssistantPage() {
 
             {/* عرض أزرار الأسئلة الشائعة تحت رسالة الترحيب الأولى */}
             {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-              <div className="flex w-full justify-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
-                <div className="flex flex-col gap-2 w-full max-w-[85%] items-start">
+              <div className="flex w-full justify-start items-start animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
+                <div className="flex flex-col gap-2 w-full max-w-[85%] items-start ml-auto">
                   {activeFaqs.map((faq) => (
                     <button
                       key={faq.id}
@@ -274,8 +274,8 @@ export default function AIAssistantPage() {
           </React.Fragment>
         ))}
         {isLoading && (
-          <div className="flex w-full justify-start animate-in fade-in duration-300 relative z-10">
-            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2">
+          <div className="flex w-full justify-start items-start animate-in fade-in duration-300 relative z-10">
+            <div className="bg-white p-2.5 rounded-xl border border-border/10 rounded-br-none shadow-sm flex items-center gap-2 ml-auto">
               <Loader2 className="w-3 h-3 animate-spin text-primary/60" />
               <span className="text-[9px] font-black text-muted-foreground animate-pulse uppercase tracking-tighter">تفكر...</span>
             </div>

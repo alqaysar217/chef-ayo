@@ -20,7 +20,7 @@ export async function chefAyoAssistant(input: {
     return { message: "عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التأكد من ضبط مفتاح الاتصال بشكل صحيح." };
   }
 
-  const envModel = process.env.OPENROUTER_MODEL?.trim();
+  const envModel = (process.env.OPENROUTER_MODEL || '').trim();
   const models = [
     ...(envModel ? [envModel] : []),
     'meta/muse-ember-1.1:free',
