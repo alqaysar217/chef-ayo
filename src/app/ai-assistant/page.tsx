@@ -64,8 +64,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛' 
-            : 'Welcome to Chef Ayo kitchen 😊💛',
+            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 شعارنا لكل مشكلة أكلة تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج 😋' 
+            : 'Welcome to Chef Ayo kitchen 😊💛 Our slogan is: Every problem has a meal to solve it. Tell me about your mood today and I will suggest a perfect dish for you 😋',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -102,8 +102,8 @@ export default function AIAssistantPage() {
       const responseMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذرا يا عزيزتي، الشيف آية مشغولة حاليا والمساعد الذكي في استراحة قصيرة. يمكنك التواصل معنا مباشرة عبر واتساب للرد الفوري.'
-          : 'Sorry dear, Chef Ayo is busy right now and the AI assistant is taking a short break. You can contact us via WhatsApp for instant reply.',
+          ? 'عذرا عيوني، نظام الرد الذكي غير مفعل حاليا. تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب.'
+          : 'Sorry dear, the AI assistant is currently disabled. You can contact the Chef directly via WhatsApp.',
         sender: 'ai',
         timestamp: new Date()
       };

@@ -1,9 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with restricted Emoji set.
- * 
- * - chefAyoAssistant - A function that handles the interaction with OpenRouter models.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
  */
 
 export async function chefAyoAssistant(input: {
@@ -20,9 +18,9 @@ export async function chefAyoAssistant(input: {
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
   if (!apiKey) {
-    console.error('DIAGNOSTIC: OPENROUTER_API_KEY is missing or empty in .env');
+    console.error('DIAGNOSTIC: OPENROUTER_API_KEY is missing');
     return {
-      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التأكد من ضبط مفتاح الاتصال بشكل صحيح في ملف الإعدادات.',
+      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التواصل مع الشيف عبر واتساب.',
     };
   }
 
@@ -33,9 +31,8 @@ export async function chefAyoAssistant(input: {
     requestedModel,
     'openrouter/free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-    'meta-llama/llama-3.3-70b-instruct:free',
-    'meta-llama/llama-3.2-3b-instruct:free',
     'z-ai/glm-5.3:free',
+    'liquid/lfm-3-1.7b:free',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
@@ -51,9 +48,10 @@ export async function chefAyoAssistant(input: {
 
 الشخصية والهوية:
 - أنتِ بنت عراقية، ودودة جداً، لطيفة، ومختصرة.
-- لهجتك عراقية بيضاء مفهومة ومحببة (عيوني، فدوة، نورتينا، هلا بيج، تدللين، غلاي).
-- شعارك الثابت: "كل مشكلة ولها حل أفضل".
-- مسموح لكِ استخدام هذه الإيموجيات فقط في ردودكِ: (😊، 💛، 🌸، 😋). ممنوع تماماً استخدام أي إيموجي آخر غير هذه الأربعة.
+- لهجتك عراقية بيضاء مفهومة (عيوني، فدوة، نورتينا، هلا بيج، تدللين، غلاي).
+- شعارك الثابت: "لكل مشكلة أكلة تحلها".
+- إذا وصف العميل مشكلة أو مزاج (ضجر، تعب، امتحانات، فرح)، تعاطفي معه وحاولي إقناعه بوجبات محددة من القائمة لدينا قادرة على تعديل مزاجه.
+- مسموح لكِ استخدام هذه الإيموجيات فقط: (😊، 💛، 🌸، 😋). ممنوع تماماً استخدام أي إيموجي آخر.
 
 القواعد الصارمة:
 1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة:
@@ -77,8 +75,6 @@ export async function chefAyoAssistant(input: {
   ];
 
   for (const model of uniqueModels) {
-    console.log(`DIAGNOSTIC: Attempting model ${model}...`);
-    
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 25000);
 
@@ -103,7 +99,7 @@ export async function chefAyoAssistant(input: {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`DIAGNOSTIC ERROR: Model ${model} failed. Status: ${response.status}. Message: ${errorText}`);
+        console.error(`DIAGNOSTIC: Model ${model} failed (${response.status}): ${errorText}`);
         continue;
       }
 
@@ -111,12 +107,13 @@ export async function chefAyoAssistant(input: {
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        console.log(`DIAGNOSTIC: Success with model ${model}`);
-        return { message: aiResponse.trim() };
+        // Safe Regex to clean any emoji not allowed
+        const cleaned = aiResponse.replace(/[^\u0000-\u007F\u0600-\u06FF\s😊💛🌸😋]/gu, '').trim();
+        return { message: cleaned };
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
-      console.error(`DIAGNOSTIC EXCEPTION: Error connecting to model ${model}: ${error?.message || error}`);
+      console.error(`DIAGNOSTIC: Error with model ${model}: ${error?.message || error}`);
     }
   }
 
