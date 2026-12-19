@@ -230,10 +230,10 @@ export default function AIAssistantPage() {
                     <button
                       key={faq.id}
                       onClick={() => handleSend(faq.question)}
-                      className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right flex items-center justify-between gap-3 w-full"
+                      className="px-4 py-2.5 rounded-md bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right flex items-center justify-start gap-3 w-full"
                     >
-                      <span className="flex-grow">{faq.question}</span>
                       <HelpCircle className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                      <span className="flex-grow">{faq.question}</span>
                     </button>
                   ))}
                 </div>
