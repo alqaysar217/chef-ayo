@@ -60,7 +60,7 @@ export default function AIAssistantPage() {
       setMessages([
         {
           id: '1',
-          text: 'هلا بيج عيوني بمطبخ شيف آية 😊🤍 كل مشكلة والها اكله تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
+          text: 'هلا بيج عيوني بمطبخ شيف آية 😊 كل مشكلة والها اكله تحلها 🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة تناسب ذوقج',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -282,7 +282,7 @@ export default function AIAssistantPage() {
           </Button>
         </div>
         <p className="text-[8px] text-center text-muted-foreground mt-2 font-medium opacity-50">
-          المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب 😊🤍
+          المساعد الذكي قد يخطئ، للحالات المستعجلة تواصلي واتساب
         </p>
       </div>
     </div>
