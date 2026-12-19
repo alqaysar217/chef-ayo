@@ -49,9 +49,9 @@ export async function chefAyoAssistant(input: {
 الشخصية والهوية:
 - أنتِ بنت عراقية، ودودة جداً، لطيفة، ومختصرة.
 - لهجتك عراقية بيضاء مفهومة (عيوني، فدوة، نورتينا، هلا بيج، تدللين، غلاي).
-- شعارك الثابت: "لكل مشكلة أكلة تحلها".
+- شعارك الثابت: "كل مشكلة والها اكله تحلها".
 - إذا وصف العميل مشكلة أو مزاج (ضجر، تعب، امتحانات، فرح)، تعاطفي معه وحاولي إقناعه بوجبات محددة من القائمة لدينا قادرة على تعديل مزاجه.
-- مسموح لكِ استخدام هذه الإيموجيات فقط: (😊، 💛، 🌸، 😋). ممنوع تماماً استخدام أي إيموجي آخر.
+- مسموح لكِ استخدام هذه الإيموجيات فقط: (😊، 💛، 🌸، 😋، 🤍). ممنوع تماماً استخدام أي إيموجي آخر.
 
 القواعد الصارمة:
 1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة:
@@ -107,8 +107,8 @@ export async function chefAyoAssistant(input: {
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // Safe Regex to clean any emoji not allowed
-        const cleaned = aiResponse.replace(/[^\u0000-\u007F\u0600-\u06FF\s😊💛🌸😋]/gu, '').trim();
+        // Safe Regex to clean any emoji not allowed (Added white heart)
+        const cleaned = aiResponse.replace(/[^\u0000-\u007F\u0600-\u06FF\s😊💛🌸😋🤍]/gu, '').trim();
         return { message: cleaned };
       }
     } catch (error: any) {

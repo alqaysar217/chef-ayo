@@ -64,7 +64,7 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 شعارنا لكل مشكلة أكلة تحلها.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج 😋' 
+            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 شعارنا كل مشكلة والها اكله تحلها 😋🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج 😋' 
             : 'Welcome to Chef Ayo kitchen 😊💛 Our slogan is: Every problem has a meal to solve it. Tell me about your mood today and I will suggest a perfect dish for you 😋',
           sender: 'ai',
           timestamp: new Date()
