@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { SendHorizontal, Loader2, ChevronDown, ChevronUp, AlertCircle, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chefAyoAssistant } from '@/ai/flows/chef-ayo-assistant-flow';
+import { MessageFormatter } from '@/components/chat/MessageFormatter';
 
 interface Message {
   id: string;
@@ -64,8 +65,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية. شعارنا كل مشكلة والها اكله تحلها 😊🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج' 
-            : 'Welcome to Chef Ayo kitchen. Our slogan is: Every problem has a meal to solve it 😊🤍. Tell me about your mood today and I will suggest a perfect dish for you',
+            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 كل مشكلة والها اكله تحلها 😊🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج' 
+            : 'Welcome to Chef Ayo kitchen 😊💛 Every problem has a meal to solve it 😊🤍. Tell me about your mood today and I will suggest a perfect dish for you',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -161,28 +162,6 @@ export default function AIAssistantPage() {
     }
   };
 
-  const renderText = (text: string) => {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = text.split(urlRegex);
-    return parts.map((part, i) => {
-      if (part.match(urlRegex)) {
-        return (
-          <a 
-            key={i} 
-            href={part} 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="underline text-primary hover:text-accent font-black break-all"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {part}
-          </a>
-        );
-      }
-      return part;
-    });
-  };
-
   if (!mounted) return null;
 
   return (
@@ -246,9 +225,9 @@ export default function AIAssistantPage() {
                     ? "bg-white text-foreground border border-border/10 rounded-br-none text-right ml-auto" 
                     : "bg-primary text-white rounded-bl-none text-left mr-auto"
                 )}>
-                  {renderText(msg.text)}
+                  <MessageFormatter text={msg.text} isAI={isAI} />
                   <span className={cn(
-                    "text-[8px] opacity-60 mt-1 block",
+                    "text-[8px] opacity-60 mt-2 block",
                     isAI ? "text-right" : "text-left"
                   )}>
                     {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
