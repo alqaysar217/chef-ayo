@@ -64,8 +64,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية! 😋 أنا مساعدتج الذكية، شلون أگدر أساعدج اليوم؟ محتاجة وجبة تناسب مزاجج لو عندج سؤال محدد؟' 
-            : 'Welcome dear to Chef Ayo\'s kitchen! 😋 I am your AI assistant. How can I help you today? Need a meal for your mood or have a specific question?',
+            ? 'هلا بيج عيوني بمطبخ شيف آية. أنا مساعدتج الذكية، شلون أگدر أساعدج اليوم؟ محتاجة وجبة تناسب مزاجج لو عندج سؤال محدد؟' 
+            : 'Welcome to Chef Ayo kitchen. I am your AI assistant. How can I help you today? Need a meal for your mood or have a specific question?',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -81,7 +81,7 @@ export default function AIAssistantPage() {
 
   const getHistory = () => {
     return messages
-      .filter(m => m.id !== '1') // استثناء رسالة الترحيب الثابتة
+      .filter(m => m.id !== '1')
       .map(m => ({
         role: m.sender === 'ai' ? 'assistant' : 'user' as 'assistant' | 'user',
         content: m.text
@@ -102,8 +102,8 @@ export default function AIAssistantPage() {
       const responseMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذراً يا عزيزتي، الشيف آية مشغولة حالياً والمساعد الذكي في استراحة قصيرة. يمكنكِ التواصل معنا مباشرة عبر واتساب للرد الفوري! 🤍'
-          : 'Sorry dear, Chef Ayo is busy right now and the AI assistant is taking a short break. You can contact us via WhatsApp for instant reply! 🤍',
+          ? 'عذرا يا عزيزتي، الشيف آية مشغولة حاليا والمساعد الذكي في استراحة قصيرة. يمكنك التواصل معنا مباشرة عبر واتساب للرد الفوري.'
+          : 'Sorry dear, Chef Ayo is busy right now and the AI assistant is taking a short break. You can contact us via WhatsApp for instant reply.',
         sender: 'ai',
         timestamp: new Date()
       };
@@ -135,6 +135,7 @@ export default function AIAssistantPage() {
           priceOnRequest: p.priceOnRequest,
         })) || [],
         knowledge: knowledge?.map(k => ({ title: k.title, content: k.content })) || [],
+        faq: activeFaqs.map(f => ({ question: f.question, answer: f.answer })),
         settings: aiSettings
       });
       
@@ -149,7 +150,7 @@ export default function AIAssistantPage() {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: language === 'ar' 
-          ? 'عذراً عيوني، صار عندي مشكلة بسيطة بالاتصال. حاولي مرة ثانية فدوة.' 
+          ? 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال. حاولي مرة ثانية فدوة.' 
           : 'Sorry dear, a connection error occurred. Please try again.',
         sender: 'ai',
         timestamp: new Date()
@@ -203,7 +204,7 @@ export default function AIAssistantPage() {
                </div>
                <h3 className="text-sm font-black text-foreground">المساعد الذكي في استراحة</h3>
                <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">
-                 تلقى المساعد الكثير من الطلبات وهو الآن يرتاح قليلاً. يمكنكِ مراسلة الشيف مباشرة عبر واتساب.
+                 تلقى المساعد الكثير من الطلبات وهو الآن يرتاح قليلا. يمكنك مراسلة الشيف مباشرة عبر واتساب.
                </p>
                <Button 
                 onClick={() => window.open('https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0', '_blank')}
