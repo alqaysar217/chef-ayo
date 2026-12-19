@@ -12,7 +12,7 @@ interface MessageFormatterProps {
 
 /**
  * مكوّن عرض وتنسيق ردود المساعد الذكي.
- * تم تحسينه لضمان عدم ضياع النص المحيط بالروابط وتقديم الروابط كأزرار أنيقة.
+ * ملتزم بقاعدة: النص عادي، الشعار فقط غامق، ولا جداول.
  */
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
   if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
@@ -20,7 +20,6 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
   const cleaned = cleanAIResponse(text);
   const finalOutput = applyStrictEmojiRule(cleaned);
   
-  // تقسيم النص إلى فقرات
   const paragraphs = finalOutput.split(/\n\n+/);
 
   return (
@@ -39,22 +38,18 @@ function renderBlock(block: string) {
   const hasUrl = urlPattern.test(block);
 
   if (hasUrl) {
-    // نقسم النص إلى أجزاء (نص عادي وروابط)
     const parts = block.split(urlPattern);
     const urls = block.match(urlPattern) || [];
 
     return (
       <div className="space-y-3">
-        {/* عرض النص بالكامل مع تمييز العبارات وبدون ضياع كلمات */}
         <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
           {parts.map((part, i) => {
-            // إذا كان الجزء عبارة عن رابط، لا نعرضه نصياً لأنه سيظهر كزر
             if (urlPattern.test(part)) return null;
             return <React.Fragment key={i}>{formatTextHighlights(part)}</React.Fragment>;
           })}
         </p>
         
-        {/* عرض الروابط كأزرار تفاعلية تحت النص مباشرة */}
         <div className="flex flex-col gap-2">
           {urls.map((url, i) => {
             const cleanUrl = url.replace(/[.,!?;:]+$/, '');
@@ -90,7 +85,6 @@ function renderBlock(block: string) {
     );
   }
 
-  // الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block)) {
     return (
       <div className="flex items-start gap-2 py-1 text-[#403332]">
@@ -102,7 +96,6 @@ function renderBlock(block: string) {
     );
   }
 
-  // النص العادي
   return (
     <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
       {formatTextHighlights(block)}
@@ -110,12 +103,10 @@ function renderBlock(block: string) {
   );
 }
 
-/**
- * تمييز الشعار والأسعار بالخط العريض فقط (بدون ألوان مشتتة)
- */
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  const highlightPattern = /(كل مشكلة والها اكله تحلها|(\d+,?\d*)\s+د\.ع|حسب الطلب)/gi;
+  // تمييز الشعار فقط بالخط العريض كما طلبتِ
+  const highlightPattern = /(كل مشكلة والها اكله تحلها)/gi;
   const parts = text.split(highlightPattern);
   
   return parts.map((part, i) => {

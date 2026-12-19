@@ -13,8 +13,7 @@ export const cleanAIResponse = (text: string): string => {
   // 2. فك ترميز الكيانات النصية
   cleaned = cleaned.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
-  // 3. إزالة رموز الماركدون الخام (Bold, Italic, Titles, Dividers)
-  // تم تعديلها لتجنب إزالة الخط العريض الذي يضعه النموذج يدوياً إذا رغبنا مستقبلاً
+  // 3. إزالة رموز الماركدون الخام (Bold, Italic, Titles)
   cleaned = cleaned.replace(/[#*~`_=]{2,}/g, ' ');
   
   // 4. فك الجداول المكسورة وتحويلها لنص عادي
@@ -27,22 +26,17 @@ export const cleanAIResponse = (text: string): string => {
 };
 
 /**
- * تطبيق قاعدة الإيموجي الصارمة: 😊🤍 معاً لمرة واحدة فقط
+ * تطبيق قاعدة الإيموجي الصارمة: 😊🤍 معاً لمرة واحدة فقط في النهاية
  */
 export const applyStrictEmojiRule = (text: string): string => {
   if (!text) return '';
   
-  // إزالة كافة الإيموجيات الموجودة
+  // إزالة كافة الإيموجيات الموجودة أولاً
   const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}]/gu;
   let result = text.replace(emojiRegex, '').trim();
   
-  // إضافة الزوج المسموح به في نهاية الرسالة إذا ورد أي إيموجي في النص الأصلي
-  // أو إذا كان النص يحتوي على عبارات ترحيبية
-  const isFriendly = text.includes('😊') || text.includes('🤍') || text.includes('هلا') || text.includes('عيوني');
-  
-  if (isFriendly) {
-    result += ' 😊🤍';
-  }
+  // إضافة الزوج المسموح به في نهاية الرسالة
+  result += ' 😊🤍';
   
   return result;
 };

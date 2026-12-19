@@ -19,7 +19,7 @@ interface Message {
 }
 
 export default function AIAssistantPage() {
-  const { language, isBottomNavVisible, toggleBottomNav, t } = useApp();
+  const { isBottomNavVisible, toggleBottomNav } = useApp();
   const firestore = useFirestore();
   const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,6 +27,7 @@ export default function AIAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // إعدادات الذكاء الاصطناعي مع الكاش
   const settingsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'settings', 'ai_config');
@@ -99,8 +100,7 @@ export default function AIAssistantPage() {
           content: m.text
         })),
         products: productsData,
-        faq: activeFaqs,
-        settings: aiSettings
+        faq: activeFaqs
       });
       
       const aiMsg: Message = {
@@ -113,7 +113,7 @@ export default function AIAssistantPage() {
     } catch (error) {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
-        text: 'يا غالية عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال 😊🤍',
+        text: 'يا غالية عذراً عيوني، صار عندي خلل بسيط بالاتصال، جربي تسألين مرة ثانية أو تواصلي وي الشيف واتساب 😊🤍',
         sender: 'ai',
         timestamp: new Date()
       };

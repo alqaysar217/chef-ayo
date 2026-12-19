@@ -35,7 +35,7 @@ export function initializeFirebase() {
   }
 
   if (!firestore) {
-    // تفعيل الكاش الدائم لتحسين سرعة القراءة المتكررة وتقليل استهلاك البيانات
+    // تفعيل الكاش الدائم لضمان سرعة ظهور البيانات (Persistent Local Cache)
     firestore = initializeFirestore(firebaseApp, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
