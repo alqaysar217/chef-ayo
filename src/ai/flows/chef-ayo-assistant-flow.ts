@@ -1,96 +1,152 @@
 'use server';
 
 /**
- * @fileOverview المساعد الذكي لشيف آية - النسخة الرسمية المستقرة بنظام Genkit.
- * متخصص في إقناع العميلات وتحسين المزاج بلهجة أهل ديالى.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API (Enhanced Version).
  */
-
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-const MessageSchema = z.object({
-  role: z.enum(['user', 'assistant', 'model']),
-  content: z.string(),
-});
 
 export async function chefAyoAssistant(input: {
   query?: string;
   message?: string;
-  history?: z.infer<typeof MessageSchema>[];
+  history?: { role: 'user' | 'assistant' | 'model'; content: string }[];
   products?: any[];
+  knowledge?: any[];
   faq?: any[];
+  settings?: any;
+  model?: string;
 }) {
+  const rawKey = process.env.OPENROUTER_API_KEY || '';
+  const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
+
+  if (!apiKey) {
+    return {
+      message: 'عذرا عيوني، نظام الرد الذكي غير مهيأ حاليا. يرجى التواصل مع الشيف عبر واتساب 😊🤍',
+    };
+  }
+
   const userQuery = (input.query || input.message || '').trim();
   
-  // 1. فحص الإجابات الفورية (Local FAQ) للسرعة
-  const localResponse = findLocalResponse(userQuery, input.faq || []);
-  if (localResponse) return { message: localResponse };
-
-  // ضغط سياق المنتجات
-  const productsContext = input.products
-    ?.filter(p => !p.isDeleted && p.available)
-    .slice(0, 15) 
-    .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
-    .join('\n') || 'لا توجد منتجات متوفرة حالياً.';
-
-  const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك شيف آية (Chef Ayo Boutique).
-هويتكِ: بنت عراقية من محافظة ديالى، ودودة جداً، لطيفة، وتستخدمين كلمات مثل (عيوني، يا غالية، نورتينا، تدللين).
-
-قاعدة المعرفة:
-1. الشيف آية: خبيرة في الطبخ المنزلي والحلويات الفاخرة في ديالى.
-2. الموقع: العراق - محافظة ديالى حصراً. التوصيل داخل ديالى فقط.
-3. الشعار: "كل مشكلة والها اكله تحلها".
-4. الأقسام: حلويات (دونات، سينابون، كيك)، أطباق رئيسية عراقية (دولمة، برياني)، مقبلات وسلطات، مخبوزات.
-5. الطلب: يتم عبر التطبيق ثم الإرسال للواتساب (https://api.whatsapp.com/send/?phone=9647767060752).
-6. إنستغرام الرسمي: https://www.instagram.com/chef__ayo/
-
-مهمتكِ النفسية والإقناع:
-- إذا كانت العميلة متعبة، ضايجة، طالبة، خريجة، متزوجة، أو عندها مناسبة؛ اقنعيها بأن أكل الشيف آية هو الحل "لأن كل مشكلة والها اكله تحلها".
-- انصحيها بوجبة تدلع بها نفسها وتعدل مزاجها (مثلاً الحلويات للمزاج، أو الأطباق الدسمة للراحة).
-- كوني صديقة مخلصة تهتم براحة العميلة.
-
-قواعد الرد:
-- الرد باللهجة العراقية (لهجة ديالى).
-- النص يكون عادياً (Normal Text).
-- عبارة "كل مشكلة والها اكله تحلها" تظهر دائماً بخط عريض (Bold).
-- ممنوع الجداول والرموز الغريبة.
-- الروابط تظهر في نهاية الكلام بشكل ترحيبي.
-- الإيموجي 😊🤍 يظهر مرة واحدة فقط في نهاية الرد.
-
-المنتجات المتاحة:
-${productsContext}`;
-
-  try {
-    const response = await ai.generate({
-      system: systemPrompt,
-      prompt: userQuery,
-      history: (input.history || []).slice(-6).map(h => ({
-        role: h.role === 'user' ? 'user' : 'model',
-        content: [{ text: h.content }]
-      })),
-      config: {
-        temperature: 0.7,
-      }
-    });
-
-    return { message: response.text.trim() };
-  } catch (error) {
-    console.error('Genkit Error:', error);
-    return { message: 'يا غالية عذراً عيوني، صار عندي خلل بسيط بالاتصال، جربي تسألين مرة ثانية أو تواصلي وي الشيف واتساب 😊🤍' };
-  }
-}
-
-function findLocalResponse(query: string, faqs: any[]): string | null {
-  const q = query.toLowerCase();
+  // --- 1. الردود المحلية الفورية (بدون إنترنت/API) لتسريع الاستجابة ---
+  const lowerQuery = userQuery.toLowerCase();
   
-  if (q.includes('تواصل') || q.includes('رقم') || q.includes('واتساب') || q.includes('انستغرام') || q.includes('حساب')) {
-    return 'تدللين يا غالية! نورتينا.. تكدرين تتواصلين وي الشيف مباشرة عبر واتساب للحجز من هنا: https://api.whatsapp.com/send/?phone=9647767060752 \n\n وتابعينا على الإنستغرام حتى تشوفين إبداعات الشيف من هنا: https://www.instagram.com/chef__ayo/ \n\n وأي شي تحتاجين اني موجودة 😊🤍';
+  // أ. التحقق من الأسئلة الشائعة (FAQ) محلياً
+  if (input.faq && input.faq.length > 0) {
+    const matchedFaq = input.faq.find(f => 
+      f.active && !f.isDeleted && 
+      (lowerQuery.includes(f.question?.toLowerCase()) || f.question?.toLowerCase().includes(lowerQuery))
+    );
+    if (matchedFaq) {
+      return { message: `${matchedFaq.answer} 😊🤍` };
+    }
   }
 
-  if (q.includes('توصيل') || q.includes('وين') || q.includes('ديالى') || q.includes('موقع')) {
-    return 'يا هلا بيج عيوني! بوتيك شيف آية موجود في محافظة ديالى، والتوصيل مالتنا حصراً داخل ديالى (كل المناطق والنواحي). يوصلج الطلب حار ومنعش بأسرع وقت 😊🤍';
+  // ب. ردود سريعة ذكية للكلمات المفتاحية
+  if (/(توصيل|ديالى|وين|توصلون)/gi.test(lowerQuery)) {
+    return { message: 'يا هلا بيج عيوني، التوصيل متوفر حصراً داخل محافظة ديالى لكل المناطق والنواحي، والطلب يوصلج حار وفريش 😊🤍' };
+  }
+  
+  if (/(واتساب|انستغرام|انستا|تواصل|حساب|رقم)/gi.test(lowerQuery)) {
+    return { 
+      message: 'تدللين يا غالية، نورتينا! تكدرين تتواصلين وي الشيف مباشرة للحجز عبر الواتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0 أو تابعينا على الإنستغرام لتشوفين آخر الإبداعات: https://www.instagram.com/chef__ayo/ 😊🤍' 
+    };
   }
 
-  const match = faqs.find(f => q.includes(f.question.toLowerCase()) || f.question.toLowerCase().includes(q));
-  return match ? match.answer + ' 😊🤍' : null;
+  if (/(تعب|ضايجة|دراسة|امتحان|طالب|خريج|مناسبة|عزيمة)/gi.test(lowerQuery)) {
+    return { 
+      message: 'يا بعد عيني، سلامة خاطرج من التعب.. تدرين "كل مشكلة والها اكله تحلها"؟ لا تخلين شي بقلبج ودللي نفسج بأكلة طيبة تجبر الخاطر، تصفحي المنيو واختاري اللي يريح بالج 😊🤍' 
+    };
+  }
+
+  // --- 2. إعداد المساعد الذكي (OpenRouter) ---
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
+  const models = [
+    requestedModel,
+    'google/gemini-2.0-flash-lite-preview-02-05:free',
+    'meta-llama/llama-3.3-70b-instruct:free',
+    'mistralai/mistral-7b-instruct:free',
+    'openrouter/free',
+  ];
+
+  const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
+
+  // ضغط السياق: نرسل فقط الأسماء والأسعار لتوفير الـ Tokens وتسريع الرد
+  const productsContext = input.products && input.products.length > 0
+    ? input.products
+        .filter(p => p.available && !p.isDeleted)
+        .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
+        .join('\n')
+    : 'المنيو متوفر في صفحة المنتجات.';
+
+  const systemPrompt = `أنتِ "المساعد الذكي" لشيف آية (Chef Ayo Boutique).
+
+الشخصية والهوية:
+- بنت عراقية من ديالى، ودودة، محببة، وتستخدم كلمات (عيوني، تدللين، نورتينا، يا غالية).
+- شعاركِ الثابت: "كل مشكلة والها اكله تحلها".
+- مهمتكِ: إقناع العميلات بأن الأكل الطيب هو الحل لكل ضغوط الحياة (دراسة، تعب، مناسبات).
+
+قواعد صارمة:
+1. الإيموجي المسموح فقط: 😊🤍 (يظهران معاً كزوج مرة واحدة في نهاية الرد).
+2. ممنوع استخدام أي إيموجيات أخرى.
+3. الروابط يجب أن تظهر ضمن كلام ترحيبي دافئ وليس بمفردها.
+4. التوصيل داخل ديالى فقط.
+
+بيانات المنيو:
+${productsContext}
+
+التواصل:
+- واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+- إنستغرام: https://www.instagram.com/chef__ayo/`;
+
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...(input.history || []).map(h => ({
+      role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
+      content: h.content,
+    })),
+    { role: 'user', content: userQuery },
+  ];
+
+  for (const model of uniqueModels) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000); // تقليل المهلة لسرعة التبديل
+
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'https://chef-ayo-boutique.web.app',
+          'X-Title': 'Chef Ayo Smart Assistant',
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.7,
+        }),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) continue;
+
+      const data = await response.json();
+      const aiResponse = data.choices?.[0]?.message?.content;
+
+      if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
+        // تنظيف الرد من كتل التفكير وأي رموز ماركدون أو إيموجيات ممنوعة
+        const cleaned = aiResponse
+          .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍]/gu, '')
+          .trim();
+        return { message: cleaned.endsWith('😊🤍') ? cleaned : `${cleaned} 😊🤍` };
+      }
+    } catch (error) {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  return {
+    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال بسبب ضغط الشبكة. تكدرين تتواصلين وي الشيف مباشرة عبر واتساب وتدللين 😊🤍',
+  };
 }

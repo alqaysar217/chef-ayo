@@ -3,20 +3,35 @@
 import React from 'react';
 import { Truck, MessageCircle, Instagram, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { cleanAIResponse, applyStrictEmojiRule } from './messageTextUtils';
 
 interface MessageFormatterProps {
   text: string;
   isAI?: boolean;
 }
 
-export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  if (!isAI) return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
+/**
+ * دالة مساعدة لتنظيف الروابط من علامات الترقيم الطرفية
+ */
+const stripUrlPunctuation = (url: string) => url.replace(/[.,!?;:)]+$/, '');
 
-  const cleaned = cleanAIResponse(text);
-  const finalOutput = applyStrictEmojiRule(cleaned);
+/**
+ * استخراج الروابط من النص بشكل آمن
+ */
+const extractUrls = (text: string) => {
+  const urlPattern = /https?:\/\/[^\s]+/g;
+  return text.match(urlPattern) || [];
+};
+
+export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
+  if (!isAI) {
+    return <p className="whitespace-pre-wrap text-white text-right break-words leading-relaxed font-bold">{text}</p>;
+  }
+
+  // تنظيف الرد من كتل التفكير (Think Blocks)
+  const cleanedText = text.replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '').trim();
   
-  const paragraphs = finalOutput.split(/\n\n+/);
+  // تقسيم النص إلى فقرات
+  const paragraphs = cleanedText.split(/\n\n+/);
 
   return (
     <div className="space-y-4 w-full text-right" dir="rtl">
@@ -30,26 +45,27 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
 };
 
 function renderBlock(block: string) {
-  // تحسين التعرف على الروابط لاستثناء علامات الترقيم في النهاية
-  const urlPattern = /(https?:\/\/[^\s)]+)/g;
-  const hasUrl = urlPattern.test(block);
+  const urls = extractUrls(block);
+  const hasUrl = urls.length > 0;
 
-  if (hasUrl) {
-    const parts = block.split(urlPattern);
-    const urls = block.match(urlPattern) || [];
+  // إخفاء الروابط الخام من النص لعرضها كأزرار فقط
+  let displayableText = block;
+  urls.forEach(url => {
+    displayableText = displayableText.replace(url, '');
+  });
 
-    return (
-      <div className="space-y-3">
-        <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
-          {parts.map((part, i) => {
-            if (urlPattern.test(part)) return null;
-            return <React.Fragment key={i}>{formatTextHighlights(part)}</React.Fragment>;
-          })}
-        </p>
-        
-        <div className="flex flex-col gap-2">
+  return (
+    <div className="space-y-3">
+      {displayableText.trim() && (
+        <div className="text-[12px] font-medium leading-relaxed break-words text-foreground">
+          {formatTextHighlights(displayableText)}
+        </div>
+      )}
+      
+      {hasUrl && (
+        <div className="flex flex-col gap-2 mt-1">
           {urls.map((url, i) => {
-            const cleanUrl = url.replace(/[.,!?;:]+$/, '');
+            const cleanUrl = stripUrlPunctuation(url);
             const isWhatsapp = cleanUrl.includes('wa.me') || cleanUrl.includes('whatsapp.com');
             const isInstagram = cleanUrl.includes('instagram.com');
 
@@ -61,55 +77,72 @@ function renderBlock(block: string) {
                   target="_blank" 
                   rel="noopener noreferrer"
                   className={cn(
-                    "flex items-center justify-between p-3 rounded-md border border-border transition-all active:scale-[0.98] shadow-sm bg-[#f8f9fa]",
-                    "text-[#403332] hover:bg-secondary/10"
+                    "flex items-center justify-between p-3 rounded-md border border-border/60 transition-all active:scale-[0.98] shadow-sm bg-white/50",
+                    "text-foreground hover:bg-secondary/10"
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {isWhatsapp ? <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" /> : <Instagram className="w-4 h-4 shrink-0 text-[#403332]" />}
+                    {isWhatsapp ? (
+                      <MessageCircle className="w-4 h-4 shrink-0 text-[#25D366]" />
+                    ) : (
+                      <Instagram className="w-4 h-4 shrink-0 text-foreground" />
+                    )}
                     <span className="text-[11px] font-black truncate">
-                      {isWhatsapp ? 'تواصل واتساب للطلب' : 'تابعينا على إنستغرام'}
+                      {isWhatsapp ? 'تواصل واتساب للحجز' : 'تابعينا على إنستغرام'}
                     </span>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-40 shrink-0" />
+                  <ExternalLink className="w-3 h-3 opacity-40 shrink-0" />
                 </a>
               );
             }
             return null;
           })}
         </div>
-      </div>
-    );
-  }
+      )}
 
-  if (/(ديالى|توصيل|محافظة)/gi.test(block)) {
-    return (
-      <div className="flex items-start gap-2 py-1 text-[#403332]">
-        <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
-        <p className="text-[12px] font-medium leading-relaxed">
-          {formatTextHighlights(block)}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <p className="text-[12px] font-medium leading-relaxed break-words text-[#403332]">
-      {formatTextHighlights(block)}
-    </p>
+      {/* أيقونة توصيل ديالى */}
+      {/(ديالى|توصيل|محافظة)/gi.test(block) && !hasUrl && (
+        <div className="flex items-start gap-2 py-1 text-foreground/80">
+          <Truck className="w-4 h-4 shrink-0 mt-0.5 opacity-60" />
+          <p className="text-[11px] font-bold">متوفر توصيل داخل ديالى فقط</p>
+        </div>
+      )}
+    </div>
   );
 }
 
 function formatTextHighlights(text: string) {
   if (!text) return null;
-  const highlightPattern = /(كل مشكلة والها اكله تحلها)/gi;
-  const parts = text.split(highlightPattern);
+
+  // 1. تمييز العبارة الشهيرة
+  const sloganPattern = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
   
-  return parts.map((part, i) => {
-    if (!part) return null;
-    if (highlightPattern.test(part)) {
-      return <span key={i} className="font-black text-[#1a1a1a]">{part}</span>;
-    }
-    return part;
-  });
+  // 2. تمييز الأسعار
+  const pricePattern = /(\d+[,.]?\d*\s*د\.ع|حسب الطلب)/g;
+
+  let parts = [text];
+
+  const applyPattern = (currentParts: (string | JSX.Element)[], pattern: RegExp, className: string) => {
+    let newParts: (string | JSX.Element)[] = [];
+    currentParts.forEach(part => {
+      if (typeof part === 'string') {
+        const split = part.split(pattern);
+        const matches = part.match(pattern);
+        split.forEach((s, i) => {
+          newParts.push(s);
+          if (matches && matches[i]) {
+            newParts.push(<span key={`${className}-${i}`} className={className}>{matches[i]}</span>);
+          }
+        });
+      } else {
+        newParts.push(part);
+      }
+    });
+    return newParts;
+  };
+
+  let result = applyPattern(parts, sloganPattern, "font-black text-foreground text-[13px]");
+  result = applyPattern(result, pricePattern, "font-black underline decoration-primary/20 underline-offset-2");
+
+  return result;
 }
