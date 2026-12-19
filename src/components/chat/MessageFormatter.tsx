@@ -11,7 +11,8 @@ interface MessageFormatterProps {
 }
 
 export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI = true }) => {
-  if (!isAI) return <p className="whitespace-pre-wrap text-black">{text}</p>;
+  // للرسائل التي يكتبها المستخدم (الفقاعة الوردية)، نعرض النص باللون الأبيض
+  if (!isAI) return <p className="whitespace-pre-wrap text-white">{text}</p>;
 
   const cleaned = cleanAIResponse(text);
   const paragraphs = cleaned.split(/\n\n+/);
@@ -20,28 +21,28 @@ export const MessageFormatter: React.FC<MessageFormatterProps> = ({ text, isAI =
     <div className="space-y-3 w-full text-right" dir="rtl">
       {paragraphs.map((p, idx) => (
         <section key={idx} className="animate-in fade-in duration-300">
-          {renderBlock(p)}
+          {renderBlock(p, isAI)}
         </section>
       ))}
     </div>
   );
 };
 
-function renderBlock(block: string) {
-  // 1. كشف الشعار
+function renderBlock(block: string, isAI: boolean) {
+  // الكشف عن شعار المساعد
   const signatureRegex = /(كل مشكلة والها اكله تحلها|كل مشكلة ولها حل أفضل)/gi;
   if (signatureRegex.test(block)) {
     return (
-      <p className="text-[13px] font-black text-black italic py-1 border-r-2 border-primary/20 pr-2">
+      <p className="text-[13px] font-black italic py-1 border-r-2 border-primary/20 pr-2">
         {formatTextContent(block)}
       </p>
     );
   }
 
-  // 2. كشف معلومات التوصيل
+  // الكشف عن معلومات التوصيل وديالى
   if (/(ديالى|توصيل|محافظة)/gi.test(block) && block.includes('ديالى')) {
     return (
-      <div className="flex items-start gap-2 py-1.5 text-black font-black">
+      <div className="flex items-start gap-2 py-1.5 font-black">
         <Truck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
         <p className="text-[12px] leading-relaxed">
           {formatTextContent(block)}
@@ -50,7 +51,7 @@ function renderBlock(block: string) {
     );
   }
 
-  // 3. كشف الروابط
+  // الكشف عن روابط التواصل
   if (block.includes('http')) {
     const isWhatsapp = block.includes('wa.me') || block.includes('whatsapp.com');
     const isInstagram = block.includes('instagram.com');
@@ -77,21 +78,22 @@ function renderBlock(block: string) {
     }
   }
 
-  // 4. النص العادي بالأسود الواضح
+  // النص العادي مع مراعاة أن اللون الأساسي يتم توريثه من الأب (Page)
   return (
-    <p className="text-[12px] font-bold leading-[1.8] text-black">
+    <p className="text-[12px] font-bold leading-[1.8]">
       {formatTextContent(block)}
     </p>
   );
 }
 
 function formatTextContent(text: string) {
-  // استخدام الفلتر الصارم لضمان عدم ظهور إيموجيات غير (😊🤍)
+  // تطبيق فلتر الإيموجيات الصارم
   const filtered = applyEmojiStrictFilter(text);
   const parts = filtered.split(/((\d+,?\d*)\s+د\.ع|حسب الطلب)/g);
 
   return parts.map((part, i) => {
     if (part === undefined) return null;
+    // تلوين الأسعار بلون الهوية لجذب الانتباه
     if (part.match(/\d/) && filtered.includes(part + ' د.ع')) {
       return <span key={i} className="font-black text-primary text-[13px] underline decoration-primary/10">{part}</span>;
     }
