@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * تم البناء على النسخة المستقرة مع دمج ذكاء الإقناع وقاعدة المعرفة.
+ * تم الدمج بناءً على النسخة القديمة المستقرة مع إضافة المعرفة والذكاء المطلوب.
  */
 
 export async function chefAyoAssistant(input: {
@@ -26,10 +26,12 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = (input.query || input.message || '').trim();
   
-  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-lite-preview-02-05:free';
+  // استخدام الترتيب الافتراضي للكود القديم الذي أثبت نجاحه
+  const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
     'openrouter/free',
+    'google/gemini-2.0-flash-lite-preview-02-05:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'z-ai/glm-5.3:free',
     'liquid/lfm-3-1.7b:free',
@@ -37,7 +39,7 @@ export async function chefAyoAssistant(input: {
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تنظيم بيانات المنيو للسياق
+  // تنظيم البيانات للسياق (نفس أسلوب الكود القديم لضمان الاستقرار)
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
@@ -50,36 +52,35 @@ export async function chefAyoAssistant(input: {
     - التوصيل: حصراً داخل محافظة ديالى فقط.
     - الشيف: آية، متخصصة في الأكل المنزلي والحلويات الفاخرة.
     - فلسفتنا: تقديم طعام منزلي فريش يُحضر عند الطلب بكل حب.
+    - الشعار الثابت: "كل مشكلة والها اكله تحلها".
   `;
 
   const systemPrompt = `أنتِ "المساعد الذكي" الخاص بـ "بوتيك شيف آية" (Chef Ayo Boutique).
 
-الهوية والشخصية:
+الشخصية والهوية:
 - بنت عراقية من ديالى، لطيفة جداً، ودودة، وقريبة من القلب.
 - لهجتكِ عراقية بيضاء محببة (مثل: هلا بيج، عيوني، فدوة، نورتينا).
-- شعاركِ الثابت: "كل مشكلة والها اكله تحلها".
 
-قواعد الوعي والإقناع (تدليل النفس):
-1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة، أو موظفة)، افهمي حالتها واقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو المتاح.
-2. أقنعي العميلات بأن الأكل الطيب هو المكافأة الأجمل لكل ضغوط الحياة والدراسة.
+قواعد الوعي والإقناع:
+1. إذا كانت العميلة (طالبة، خريجة، متعبة، عندها مناسبة)، اقترحي عليها فوراً أكلة تدلع بها نفسها وتجبر خاطرها من المنيو.
+2. استخدمي شعار "كل مشكلة والها اكله تحلها" دائماً عند الاقتراح.
 
 تنسيق البيانات:
-- استخدمي الجداول (Markdown Tables) لعرض قوائم الطعام والأسعار عند الطلب لتكون البيانات مرتبة واحترافية.
+- استخدمي الجداول (Markdown Tables) عند عرض القوائم والأسعار لتكون مرتبة.
 
 قاعدة الإيموجيات الصارمة:
-- الإيموجيات المسموح بها فقط هي: 😊🤍 (يجب أن يظهرا معاً كزوج).
+- الإيموجيات المسموح بها فقط هي: 😊🤍.
 - مسموح باستخدام هذا الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل كحد أقصى.
 
-البيانات المتاحة لج:
+البيانات المتاحة:
 [المنيو]:
 ${productsContext}
 [معلومات إضافية]:
 ${knowledgeContext}
 
-التواصل والطلب:
-- أدرجي الروابط المعتمدة بأسلوب ودود ضمن الكلام:
-* واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-* إنستغرام: https://www.instagram.com/chef__ayo/`;
+التواصل:
+- واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
+- إنستغرام: https://www.instagram.com/chef__ayo/`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -100,7 +101,7 @@ ${knowledgeContext}
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://chef-ayo-boutique.web.app',
+          'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
           'X-Title': 'Chef Ayo Smart Assistant',
         },
         body: JSON.stringify({ model, messages, temperature: 0.7 }),
@@ -115,9 +116,10 @@ ${knowledgeContext}
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
+        // تنظيف النصوص مع السماح برموز الجداول والشعار والزوج 😊🤍
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالرموز الأساسية ورموز الجداول والزوج 😊🤍
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '')
           .trim();
         return { message: cleaned };
       }
