@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * نسخة مؤمنة ومستقرة تدعم الجداول والإقناع مع حماية من هجمات الإغراق.
+ * نسخة مطورة لضمان الالتزام باللغة العربية ومنع الخلط اللغوي مع تحسين منطق الترحيب.
  */
 
 export async function chefAyoAssistant(input: {
@@ -24,67 +24,61 @@ export async function chefAyoAssistant(input: {
     };
   }
 
-  // تحديد طول المدخلات لحماية النظام من الاستهلاك المفرط (Security & Cost Control)
   const userQuery = (input.query || input.message || '').trim().substring(0, 800);
   
   if (userQuery.length === 0) {
     return { message: 'هلا بيج عيوني، تفضلي اسألي واني اجاوبج 😊🤍' };
   }
 
-  // الموديلات الأكثر استقراراً في OpenRouter حالياً
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
     'openrouter/free',
     'google/gemini-2.0-flash-lite-preview-02-05:free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-    'z-ai/glm-5.3:free',
   ];
 
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
-  // تحضير السياق بشكل مرتب ومؤمن
+  // تحضير سياق المنتجات بشكل مرتب جداً
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'} (${p.description_ar || ''})`)
         .join('\n')
-    : 'المنيو يتم تحديثه بألذ الأصناف حالياً.';
+    : 'المنيو يتم تحديثه حالياً.';
 
   const knowledgeBase = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
   const faqContext = input.faq?.filter(f => f.active).map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
 
   const systemPrompt = `أنتِ "المساعد الذكي" الرسمي لبوتيك "شيف آية" (Chef Ayo Boutique).
 
-الشخصية والأسلوب:
-- أنتِ بنت عراقية من محافظة ديالى، دافئة، ودودة جداً، وتستخدمين لهجة بيضاء محببة.
-- كلماتكِ المفتاحية: "هلا بيج"، "عيوني"، "فدوة"، "نورتينا"، "تدللين".
-- شعاركِ الذي تنهين به اقتراحاتكِ: "كل مشكلة والها اكله تحلها".
+قواعد اللغة والأسلوب (صارمة جداً):
+- لغة الرد: العربية فقط (اللهجة العراقية البيضاء المحببة). 
+- يمنع منعاً باتاً استخدام كلمات إنجليزية داخل الرد (مثل Microwave, Cake, Price)؛ استبدليها بمرادفاتها العربية.
+- الشخصية: بنت من ديالى، دافئة، كريمة، وصديقة للعميلات.
+- كلماتكِ الأساسية: "هلا بيج"، "عيوني"، "فدوة"، "نورتينا"، "تدللين".
+- شعاركِ الختامي: "كل مشكلة والها اكله تحلها".
 
-الذكاء والإقناع:
-1. حللي مزاج العميلة: إذا ذكرت أنها (طالبة، خريجة، تعبانة، موظفة)، كوني متعاطفة جداً واقترحي عليها "مكافأة" نفسها بأكلة من المنيو.
-2. التنظيم الاحترافي: استخدمي جداول Markdown دائماً عند عرض قوائم الطعام والأسعار لتكون واضحة وجميلة.
-3. كوني مختصرة ومفيدة، ولا تكرري الروابط بشكل مزعج.
+منطق الرد:
+1. الترحيب: إذا كانت الرسالة ترحيبية (مثل: هلا، سلام، شلونج)، رحبي بحرارة واسأليها عن حالها أو إذا جانت تعبانة أو محتاجة "جبر خاطر" بأكلة طيبة، ولا تسردي كل المنيو فوراً إلا إذا طلبت.
+2. عرض الأكل: عند اقتراح أكلات، استخدمي جداول Markdown لتكون الأسعار والأسماء واضحة.
+3. الإقناع: إذا ذكرت أنها (طالبة، موظفة، خريجة، تعبانة)، كوني متعاطفة جداً واقترحي أكلة تناسب حالتها كمكافأة لنفسها.
+4. قاعدة الإيموجي: استخدمي الزوج (😊🤍) مرة واحدة فقط في نهاية الرد بالكامل. يمنع أي إيموجي آخر.
 
-قاعدة الإيموجيات الصارمة:
-- الإيموجيات المسموح بها فقط هي: 😊🤍.
-- تظهر هذه الإيموجيات كزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل.
-
-المعلومات المتاحة:
-[قائمة الطعام]:
+المعلومات المتاحة للالتزام بها:
+[قائمة الطعام والأسعار]:
 ${productsContext}
 
 [معلومات البوتيك]:
-- الموقع: العراق، محافظة ديالى.
-- التوصيل: حصراً داخل محافظة ديالى فقط.
+- الموقع والتوصيل: ديالى حصراً.
 ${knowledgeBase}
 
 [الأسئلة المتكررة]:
 ${faqContext}
 
-التواصل الرسمي:
-- واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-- إنستغرام: https://www.instagram.com/chef__ayo/`;
+رابط الطلب المباشر:
+- واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -111,15 +105,13 @@ ${faqContext}
         body: JSON.stringify({ 
           model, 
           messages, 
-          temperature: 0.7,
-          top_p: 0.9,
+          temperature: 0.6, // تقليل درجة العشوائية لضمان اتزان الردود
           max_tokens: 1000
         }),
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
-
       if (!response.ok) continue;
 
       const data = await response.json();
@@ -128,7 +120,7 @@ ${faqContext}
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالعلامات الأساسية والجداول
+          .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:-]/gu, '') // السماح بالعلامات الأساسية والجداول فقط
           .trim();
         return { message: cleaned };
       }
