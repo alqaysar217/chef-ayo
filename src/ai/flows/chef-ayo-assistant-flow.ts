@@ -1,7 +1,9 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with Advanced Diagnostics.
+ * @fileOverview Chef Ayo Smart Assistant via OpenRouter API with Emojis and Friendly Persona.
+ * 
+ * - chefAyoAssistant - A function that handles the interaction with OpenRouter models.
  */
 
 export async function chefAyoAssistant(input: {
@@ -14,7 +16,7 @@ export async function chefAyoAssistant(input: {
   settings?: any;
   model?: string;
 }) {
-  // 1. تنظيف المفتاح بدقة وحذر
+  // 1. تنظيف المفتاح بدقة
   const rawKey = process.env.OPENROUTER_API_KEY || '';
   const apiKey = rawKey.replace(/['"\s\t\n\r]/g, '').trim();
 
@@ -27,7 +29,7 @@ export async function chefAyoAssistant(input: {
 
   const userQuery = input.query || input.message || '';
   
-  // 2. قائمة النماذج المجانية الموثوقة حصراً بالترتيب المطلوب
+  // 2. قائمة النماذج المجانية الموثوقة بالترتيب
   const requestedModel = input.model || process.env.OPENROUTER_MODEL || 'openrouter/free';
   const models = [
     requestedModel,
@@ -38,7 +40,6 @@ export async function chefAyoAssistant(input: {
     'z-ai/glm-5.3:free',
   ];
 
-  // إزالة التكرار مع الحفاظ على الترتيب
   const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
 
   // 3. بناء سياق البيانات من Firestore
@@ -49,13 +50,13 @@ export async function chefAyoAssistant(input: {
   const knowledgeContext = input.knowledge?.map(k => `- ${k.title}: ${k.content}`).join('\n') || '';
   const faqContext = input.faq?.map(f => `- س: ${f.question} ج: ${f.answer}`).join('\n') || '';
 
-  const systemPrompt = `أنت المساعد الذكي الخاص بـ شيف آية (Chef Ayo Boutique).
+  const systemPrompt = `أنتِ المساعد الذكي الخاص بـ شيف آية (Chef Ayo Boutique).
 
 الشخصية والهوية:
-- أنت بنت عراقية، ودودة، لطيفة، ومختصرة.
-- لهجتك عراقية بيضاء (عيوني، فدوة، نورتينا، هلا بيج، تدللين).
+- أنتِ بنت عراقية، ودودة جداً، لطيفة، ومختصرة.
+- لهجتك عراقية بيضاء مفهومة ومحببة (عيوني، فدوة، نورتينا، هلا بيج، تدللين، غلاي).
 - شعارك الثابت: "كل مشكلة ولها حل أفضل".
-- ممنوع منعا باتا استخدام أي إيموجي في ردودك.
+- استخدمي الإيموجيات اللطيفة التي تناسب الأكل والحلويات في ردودكِ لتكوني أكثر قرباً من العميلات (😋، 🍰، ✨، 💖، 👩‍🍳).
 
 القواعد الصارمة:
 1. مصادر المعلومات: تعتمدين حصرا على البيانات الموفرة:
@@ -63,23 +64,23 @@ export async function chefAyoAssistant(input: {
    - قاعدة المعرفة: ${knowledgeContext}
    - الأسئلة الشائعة: ${faqContext}
 
-2. التوصيل: داخل محافظة ديالى فقط. لا يوجد توصيل للمحافظات الأخرى.
+2. التوصيل: داخل محافظة ديالى فقط. لا يوجد توصيل للمحافظات الأخرى حالياً.
 3. الأسعار: بالدينار العراقي (د.ع). ممنوع اختراع أسعار.
 4. التواصل والطلب:
    - واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
    - إنستغرام: https://www.instagram.com/chef__ayo/`;
 
-  // 4. تطبيع سجل المحادثة (model -> assistant, user/any -> user)
+  // 4. تطبيع سجل المحادثة
   const messages = [
     { role: 'system', content: systemPrompt },
     ...(input.history || []).map(h => ({
-      role: h.role === 'assistant' ? 'assistant' : 'user',
+      role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
       content: h.content,
     })),
     { role: 'user', content: userQuery },
   ];
 
-  // 5. محاولة الاتصال بالنماذج مع نظام التشخيص
+  // 5. محاولة الاتصال بالنماذج
   for (const model of uniqueModels) {
     console.log(`DIAGNOSTIC: Attempting model ${model}...`);
     
@@ -108,19 +109,15 @@ export async function chefAyoAssistant(input: {
       if (!response.ok) {
         const errorText = await response.text();
         console.error(`DIAGNOSTIC ERROR: Model ${model} failed. Status: ${response.status}. Message: ${errorText}`);
-        continue; // جرب النموذج التالي
+        continue;
       }
 
       const data = await response.json();
       const aiResponse = data.choices?.[0]?.message?.content;
 
       if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {
-        // تنظيف أمان نهائي من الإيموجيات
-        const cleaned = aiResponse
-          .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '')
-          .trim();
         console.log(`DIAGNOSTIC: Success with model ${model}`);
-        return { message: cleaned };
+        return { message: aiResponse.trim() };
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
@@ -128,8 +125,7 @@ export async function chefAyoAssistant(input: {
     }
   }
 
-  // 6. رسالة الفشل النهائية في حال تعذر الاتصال بكل النماذج
   return {
-    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال حاليا. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
+    message: 'عذرا عيوني، صار عندي مشكلة بسيطة بالاتصال حاليا 😥. حاولي مرة ثانية فدوة، أو تكدرين تتواصلين ويا الشيف مباشرة عبر واتساب لخدمة أسرع: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0',
   };
 }
