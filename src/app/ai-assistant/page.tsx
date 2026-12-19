@@ -64,8 +64,8 @@ export default function AIAssistantPage() {
         {
           id: '1',
           text: language === 'ar' 
-            ? 'هلا بيج عيوني بمطبخ شيف آية 😊💛 شعارنا كل مشكلة والها اكله تحلها 😋🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج 😋' 
-            : 'Welcome to Chef Ayo kitchen 😊💛 Our slogan is: Every problem has a meal to solve it. Tell me about your mood today and I will suggest a perfect dish for you 😋',
+            ? 'هلا بيج عيوني بمطبخ شيف آية. شعارنا كل مشكلة والها اكله تحلها 😊🤍.. صفِ لي مشكلتج أو مزاجج اليوم واني اقترحلج وجبة من أطباقنا تعدل مزاجج وتناسب ذوقج' 
+            : 'Welcome to Chef Ayo kitchen. Our slogan is: Every problem has a meal to solve it 😊🤍. Tell me about your mood today and I will suggest a perfect dish for you',
           sender: 'ai',
           timestamp: new Date()
         }
@@ -244,7 +244,7 @@ export default function AIAssistantPage() {
                   "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative max-w-[85%] break-words whitespace-pre-wrap",
                   isAI 
                     ? "bg-white text-foreground border border-border/10 rounded-br-none text-right ml-auto" 
-                    : "bg-primary text-white rounded-bl-none text-right mr-auto"
+                    : "bg-primary text-white rounded-bl-none text-left mr-auto"
                 )}>
                   {renderText(msg.text)}
                   <span className={cn(
