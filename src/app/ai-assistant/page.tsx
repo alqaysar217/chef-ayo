@@ -188,12 +188,12 @@ export default function AIAssistantPage() {
                     <HelpCircle className="w-3 h-3 text-muted-foreground/50" />
                     <p className="text-[9px] font-black text-muted-foreground/60 uppercase tracking-widest">أسئلة قد تهمكِ:</p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-col gap-2 items-start">
                     {activeFaqs.slice(0, 5).map((faq) => (
                       <button
                         key={faq.id}
                         onClick={() => handleSend(faq.question)}
-                        className="bg-white border border-border/40 px-3 py-2 rounded-xl text-[10px] font-black text-[#5c4a48] hover:bg-secondary/10 active:scale-95 transition-all text-right shadow-sm"
+                        className="bg-white border border-border/40 px-4 py-2.5 rounded-md text-[10px] font-black text-[#5c4a48] hover:bg-secondary/10 active:scale-95 transition-all text-right shadow-sm w-fit max-w-full"
                       >
                         {faq.question}
                       </button>
