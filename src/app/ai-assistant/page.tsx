@@ -71,7 +71,7 @@ export default function AIAssistantPage() {
         }
       ]);
     }
-  }, [isSettingsLoading, language]);
+  }, [isSettingsLoading, language, messages.length]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -197,30 +197,48 @@ export default function AIAssistantPage() {
           </svg>
         </div>
 
-        {messages.map((msg) => (
-          <div 
-            key={msg.id} 
-            className={cn(
-              "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
-              msg.sender === 'ai' ? "mr-0 ml-auto items-end text-right" : "ml-0 mr-auto items-start text-left"
-            )}
-            dir={msg.sender === 'ai' ? 'rtl' : 'ltr'}
-          >
-            <div className={cn(
-              "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
-              msg.sender === 'ai' 
-                ? "bg-white text-foreground border border-border/10 rounded-br-none" 
-                : "bg-accent text-white rounded-bl-none"
-            )}>
-              {msg.text}
-              <span className={cn(
-                "text-[8px] opacity-60 mt-1 block",
-                msg.sender === 'ai' ? "text-right" : "text-left"
+        {messages.map((msg, index) => (
+          <React.Fragment key={msg.id}>
+            <div 
+              className={cn(
+                "flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 relative z-10",
+                msg.sender === 'ai' ? "mr-0 ml-auto items-end text-right" : "ml-0 mr-auto items-start text-left"
+              )}
+              dir={msg.sender === 'ai' ? 'rtl' : 'ltr'}
+            >
+              <div className={cn(
+                "p-3 rounded-xl text-xs font-bold leading-relaxed shadow-sm relative",
+                msg.sender === 'ai' 
+                  ? "bg-white text-foreground border border-border/10 rounded-br-none" 
+                  : "bg-accent text-white rounded-bl-none"
               )}>
-                {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-              </span>
+                {msg.text}
+                <span className={cn(
+                  "text-[8px] opacity-60 mt-1 block",
+                  msg.sender === 'ai' ? "text-right" : "text-left"
+                )}>
+                  {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                </span>
+              </div>
             </div>
-          </div>
+
+            {/* عرض أزرار الأسئلة الشائعة مباشرة تحت رسالة الترحيب الأولى */}
+            {index === 0 && msg.sender === 'ai' && activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
+              <div className="flex flex-col gap-2 mr-0 ml-auto items-end w-full animate-in fade-in slide-in-from-top-2 duration-500 delay-300 relative z-10">
+                <div className="flex flex-wrap gap-2 justify-end pr-2">
+                  {activeFaqs.map((faq) => (
+                    <button
+                      key={faq.id}
+                      onClick={() => handleSend(faq.question)}
+                      className="px-3 py-2 rounded-xl bg-white/90 backdrop-blur-sm border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/10 transition-all shadow-sm active:scale-95 text-right"
+                    >
+                      {faq.question}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </React.Fragment>
         ))}
         {isLoading && (
           <div className="flex flex-col max-w-[85%] mr-0 ml-auto items-end animate-in fade-in duration-300 relative z-10">
@@ -231,21 +249,6 @@ export default function AIAssistantPage() {
           </div>
         )}
       </div>
-
-      {/* Quick Questions (FAQs) - Floating above input */}
-      {activeFaqs.length > 0 && messages.length === 1 && !isLoading && (
-        <div className="px-3 pb-2 pt-1 bg-white/50 backdrop-blur-sm flex gap-2 overflow-x-auto no-scrollbar border-t border-border/10">
-          {activeFaqs.map((faq) => (
-            <button
-              key={faq.id}
-              onClick={() => handleSend(faq.question)}
-              className="whitespace-nowrap px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black hover:bg-primary/20 transition-all active:scale-95"
-            >
-              {faq.question}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* Input Area */}
       <div className="p-3 border-t border-border/20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.02)] shrink-0 z-20">
