@@ -2,8 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Chef Ayo Smart Assistant via OpenRouter API.
- * نسخة محسنة: تركز على السرعة القصوى، عرض المنيو فوراً، وفهم كافة مسميات المأكولات.
+ * @fileOverview Chef Ayo Smart Assistant with Enhanced Stability and Fallback Logic.
  */
 
 export async function chefAyoAssistant(input: {
@@ -31,49 +30,40 @@ export async function chefAyoAssistant(input: {
     return { message: 'هلا وكل الهلا بيج عيوني، تفضلي أي سؤال بالج واني بخدمتج 😊🤍' };
   }
 
-  // استخدام أسرع النماذج المجانية المتاحة لضمان الاستجابة الفورية
+  // ترتيب الموديلات حسب السرعة والاستقرار لضمان الاستجابة
   const models = [
     'google/gemini-2.0-flash-lite-preview-02-05:free',
-    'openrouter/free',
     'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
     'z-ai/glm-5.3:free',
+    'openrouter/free'
   ];
 
-  const uniqueModels = models.filter((m, i) => m && models.indexOf(m) === i);
-
-  // تبسيط البيانات المرسلة للسرعة القصوى (فقط الاسم والسعر)
-  // هذا يقلل حجم الـ Payload ويمنع تعليق الموديل
+  // تبسيط البيانات المرسلة للسرعة القصوى
   const productsContext = input.products && input.products.length > 0
     ? input.products
         .filter(p => p.available && !p.isDeleted)
-        .slice(0, 45) 
+        .sort((a, b) => (a.order || 0) - (b.order || 0))
+        .slice(0, 50) 
         .map(p => `- ${p.name_ar}: ${p.priceOnRequest ? 'حسب الطلب' : p.price + ' د.ع'}`)
         .join('\n')
     : 'القائمة متوفرة في قسم المنيو.';
 
   const systemPrompt = `أنتِ "المساعد الذكي" لبوتيك "شيف آية" (Chef Ayo Boutique) في ديالى.
 
-شخصيتكِ (المضيفة السريعة والذكية):
-- ودودة جداً، عملية، وتدخل القلب بسرعة.
-- لهجتكِ: عراقية بيضاء (هلا بيج، عيوني، تدللين، نورتينا).
-- شعاركِ: "كل مشكلة والها اكله تحلها" (يُذكر فقط عند اقتراح أكلة محددة لإقناع العميلة).
+شخصيتكِ: مضيفة ودودة بلهجة عراقية بيضاء (نورتينا، عيوني، تدللين).
+شعاركِ: "كل مشكلة والها اكله تحلها" (يُذكر فقط عند اقتراح أكلة محددة).
 
-فهم طلبات الطعام (ذكاء المنيو الفوري):
-1. إذا سألت العميلة عن (الوجبات، الأكلات، الموكلات، المنيو، القائمة، المنتجات، الحلويات، المقبلات، الأطباق): اعرضي الأصناف المتاحة "فوراً" في "جدول Markdown" مرتب (العمود الأول: الصنف، العمود الثاني: السعر).
-2. لا تطيلي الكلام؛ كوني سريعة في إعطاء المعلومة المفيدة.
-3. التزمي بالأسعار الموجودة في القائمة المرفقة حرفياً.
+فهم الطلبات:
+- عند السؤال عن (الوجبات، المنيو، القائمة، الأكلات): اعرضي الأصناف في "جدول Markdown" مرتب (الصنف | السعر).
+- اللغة: العربية فقط.
+- الإيموجي: الزوج (😊🤍) لمرة واحدة في نهاية الرد.
+- التوصيل: داخل ديالى حصراً.
+- الطلب: عبر واتساب: https://wa.me/9647767060752
 
-قواعد اللغة والتواصل:
-- اللغة: العربية (اللهجة العراقية) فقط. ممنوع استخدام الإنجليزية.
-- قاعدة الإيموجي: الزوج (😊🤍) لمرة واحدة فقط في نهاية الرد بالكامل.
-- التوصيل: داخل محافظة ديالى حصراً.
-- الطلب: عبر واتساب: https://api.whatsapp.com/send/?phone=9647767060752&text&type=phone_number&app_absent=0
-
-المعلومات المتاحة حالياً:
-[المنيو والأسعار المعتمدة]:
+المعلومات المتاحة:
 ${productsContext}
 
-أجيبي بذكاء واختصار، واستخدمي الجداول دائماً عند عرض المنيو لضمان الترتيب.`;
+أجيبي باختصار وذكاء.`;
 
   const messages = [
     { role: 'system', content: systemPrompt },
@@ -84,11 +74,12 @@ ${productsContext}
     { role: 'user', content: userQuery },
   ];
 
-  for (const model of uniqueModels) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000); 
-
+  // محاولة الاتصال بالنماذج المتاحة بالتتابع (Fallback logic)
+  for (const model of models) {
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000); // مهلة 12 ثانية لكل محاولة
+
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -97,7 +88,7 @@ ${productsContext}
           'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
           'X-Title': 'Chef Ayo Boutique',
         },
-        body: JSON.stringify({ model, messages, temperature: 0.5 }), 
+        body: JSON.stringify({ model, messages, temperature: 0.6 }),
         signal: controller.signal,
       });
 
@@ -110,14 +101,12 @@ ${productsContext}
       if (aiResponse) {
         const cleaned = aiResponse
           .replace(/<(think|reasoning)>[\s\S]*?<\/\1>/gi, '')
-          // السماح بالرموز الضرورية للجداول والأسعار
           .replace(/[^\u0000-\u007F\u0600-\u06FF\s😊🤍|:.-]/gu, '')
           .trim();
         return { message: cleaned };
       }
     } catch (error) {
-      clearTimeout(timeoutId);
-      continue;
+      continue; // الانتقال للموديل التالي في حال حدوث خطأ أو انتهاء المهلة
     }
   }
 

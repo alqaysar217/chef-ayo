@@ -1,9 +1,10 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { 
   ShoppingBag, Heart, Star, Tag, MessageCircle, Plus, Minus, Share2, 
-  Quote, X, Sparkles 
+  Quote, X, Sparkles, Copy, Check
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -34,11 +35,13 @@ export function ProductDetailsModal({
   const { toast } = useToast();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [modalQty, setModalQty] = useState(1);
+  const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setActiveImageIdx(0);
       setModalQty(1);
+      setIsCopied(false);
     }
   }, [isOpen, product?.id]);
 
@@ -75,10 +78,13 @@ export function ProductDetailsModal({
   };
 
   const handleShare = async () => {
+    // رابط SEO الجديد للمشاركة
+    const shareUrl = `${window.location.origin}/product/${product.id}`;
+    
     const shareData = {
       title: language === 'ar' ? product.name_ar : product.name_en,
       text: language === 'ar' ? product.description_ar : product.description_en,
-      url: window.location.href,
+      url: shareUrl,
     };
 
     if (navigator.share) {
@@ -89,7 +95,9 @@ export function ProductDetailsModal({
       }
     } else {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(shareUrl);
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2000);
         toast({
           title: language === 'ar' ? 'تم نسخ الرابط' : 'Link copied',
           description: language === 'ar' ? 'يمكنكِ الآن مشاركة رابط المنتج مع من تحبين.' : 'Product link copied to clipboard.',
@@ -158,7 +166,7 @@ export function ProductDetailsModal({
                   onClick={handleShare}
                   className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
