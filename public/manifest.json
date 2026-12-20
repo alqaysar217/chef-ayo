@@ -1,0 +1,23 @@
+
+{
+  "name": "Chef Ayo Boutique",
+  "short_name": "Chef Ayo",
+  "description": "بوتيك شيف آية للأكلات والحلويات المنزلية الفاخرة",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F1",
+  "theme_color": "#D77C99",
+  "icons": [
+    {
+      "src": "/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/web-app-manifest-512x512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

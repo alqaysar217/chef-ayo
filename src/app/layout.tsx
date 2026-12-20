@@ -10,6 +10,7 @@ import { FloatingCart } from '@/components/layout/floating-cart';
 import BottomNav from '@/components/layout/BottomNav';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://chef-ayo.vercel.app/'),
   title: {
     default: 'بوتيك شيف آية | أكلات وحلويات منزلية فاخرة',
     template: '%s | شيف آية'
@@ -18,23 +19,45 @@ export const metadata: Metadata = {
   keywords: ['شيف آية', 'Chef Ayo', 'بوتيك شيف آية', 'أكلات منزلية ديالى', 'حلويات منزلية العراق', 'كيك مناسبات', 'طلب أكل واتساب ديالى'],
   authors: [{ name: 'Chef Ayo Boutique' }],
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0',
-  metadataBase: new URL('https://chef-ayo-boutique.vercel.app'),
+  manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'شيف آية',
+    statusBarStyle: 'default',
+  },
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    type: 'website',
-    locale: 'ar_IQ',
-    url: 'https://chef-ayo-boutique.vercel.app',
+    title: 'شيف آية | أكلات وحلويات منزلية فاخرة',
+    description: 'جودة عالية، نكهة لا تقاوم، وطلب مباشر عبر واتساب. كل مشكلة والها أكلة تحلها!',
+    url: 'https://chef-ayo.vercel.app/',
     siteName: 'Chef Ayo Boutique',
     images: [
       {
-        url: '/paner-7.png',
-        width: 1200,
-        height: 630,
+        url: '/logo.png',
+        width: 512,
+        height: 512,
         alt: 'بوتيك شيف آية - أكلات منزلية',
       },
     ],
+    locale: 'ar_IQ',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'شيف آية',
+    description: 'أكلات وحلويات منزلية فاخرة في ديالى',
+    images: ['/logo.png'],
   },
 };
 
@@ -43,12 +66,25 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Chef Ayo Boutique",
+    "url": "https://chef-ayo.vercel.app/",
+    "logo": "https://chef-ayo.vercel.app/logo.png",
+    "description": "أكلات وحلويات منزلية فاخرة محضّرة بكل حب في ديالى"
+  };
+
   return (
     <html lang="ar" dir="rtl">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body 
         className="antialiased selection:bg-primary/20 font-tajawal font-medium"
