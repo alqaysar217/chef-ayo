@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
@@ -9,9 +10,32 @@ import { FloatingCart } from '@/components/layout/floating-cart';
 import BottomNav from '@/components/layout/BottomNav';
 
 export const metadata: Metadata = {
-  title: 'CHEF AYO | Homemade Food & Desserts',
-  description: 'Homemade meals and desserts, carefully prepared with love to make every occasion special.',
+  title: {
+    default: 'بوتيك شيف آية | أكلات وحلويات منزلية فاخرة',
+    template: '%s | شيف آية'
+  },
+  description: 'اكتشفي عالم الشيف آية للأكلات والحلويات المنزلية في ديالى. جودة عالية، نكهة لا تقاوم، وطلب مباشر عبر واتساب. كل مشكلة والها أكلة تحلها!',
+  keywords: ['شيف آية', 'Chef Ayo', 'بوتيك شيف آية', 'أكلات منزلية ديالى', 'حلويات منزلية العراق', 'كيك مناسبات', 'طلب أكل واتساب ديالى'],
+  authors: [{ name: 'Chef Ayo Boutique' }],
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0',
+  metadataBase: new URL('https://chef-ayo-boutique.vercel.app'),
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'ar_IQ',
+    url: 'https://chef-ayo-boutique.vercel.app',
+    siteName: 'Chef Ayo Boutique',
+    images: [
+      {
+        url: '/paner-7.png',
+        width: 1200,
+        height: 630,
+        alt: 'بوتيك شيف آية - أكلات منزلية',
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
