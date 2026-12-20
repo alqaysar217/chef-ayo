@@ -154,6 +154,7 @@ export function ProductDetailsModal({
                 <button 
                   type="button"
                   onClick={handleToggleFavorite}
+                  title={language === 'ar' ? 'إضافة للمفضلة' : 'Add to favorites'}
                   className={cn(
                     "h-8 w-8 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm active:scale-90 transition-all border border-border/20",
                     isFavorite(product.id) ? "bg-primary text-white" : "bg-white/90 text-primary"
@@ -164,6 +165,7 @@ export function ProductDetailsModal({
                 <button
                   type="button"
                   onClick={handleShare}
+                  title={language === 'ar' ? 'مشاركة هذا الطبق' : 'Share this dish'}
                   className="h-8 w-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-primary shadow-sm active:scale-90 transition-all border border-border/20"
                 >
                   {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
